@@ -56,7 +56,7 @@ mentions or listings of the guide.
 | [Qwen3.8 adaptive 65 t/s validation request](https://www.reddit.com/r/StrixHalo/comments/1vxx51g/qwen38_27b_65_ts_decode_try_it_out/) | 2026-08-25 | A high-interest performance lead whose matching sidecar was not public when checked |
 | [PieBru Qwen3.8 evidence repository](https://github.com/PieBru/Qwen-3.8-27B_Strix-Halo_gfx1151) | 2026-08-25 | A quality-first external setup with committed evidence and explicit claim labels |
 | [Kyanite Labs Qwen3.8 package](https://github.com/KyaniteLabs/qwen38-27b-strix-halo) | 2026-08-25 | Corrected GMKtec long-context, image, and MTP/no-spec evidence |
-| [pablo-ross GMKtec EVO-X2 guide](https://github.com/pablo-ross/strix-halo-gmktec-evo-x2) | 2026-08-25 | A substantial adjacent community setup and reproduction surface |
+| pablo-ross GMKtec EVO-X2 guide (repository unavailable when checked 2026-11-16) | 2026-08-25 | A substantial adjacent community setup and reproduction surface |
 
 External numbers remain external. They become guide headlines only after the
 required artifacts, commands, versions, and evidence class are known.

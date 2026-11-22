@@ -1,0 +1,15 @@
+{
+  "number": 18512,
+  "state": "closed",
+  "merged": true,
+  "merged_at": "2026-09-17T21:21:29Z",
+  "html_url": "https://github.com/ollama/ollama/pull/18512",
+  "merge_commit_sha": "dfabde4539e42ba1e1eab50a3a50b88aea7958a0",
+  "ancestry_v0_40_16": {
+    "status": "ahead",
+    "ahead_by": 213,
+    "behind_by": 0,
+    "html_url": "https://github.com/ollama/ollama/compare/dfabde4539e42ba1e1eab50a3a50b88aea7958a0...v0.40.16"
+  },
+  "summary": "The merged registry change restricts redirect destinations."
+}

@@ -1,0 +1,2 @@
+Qwen3-Coder-30B-A3B-Instruct-UD-Q4_K_XL.gguf
+bytes=17665334432

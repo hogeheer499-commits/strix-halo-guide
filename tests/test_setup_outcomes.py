@@ -31,11 +31,91 @@ class SetupOutcomeTests(unittest.TestCase):
             payload = json.loads((directory / 'request.json').read_text())
             self.assertEqual(payload['prompt'], prompt)
             self.assertEqual(payload['model'], 'model"name')
+            # A thinking model can spend all 128 tokens on reasoning and return an empty response.
+            self.assertIs(payload['think'], False)
             for invalid in ('not json', '{}', json.dumps(dict(response, done=False)), json.dumps(dict(response, response=''))):
                 result = subprocess.run(command, env=dict(env, RESPONSE=invalid), capture_output=True)
                 self.assertNotEqual(result.returncode, 0)
             result = subprocess.run(command, env=dict(env, CURL_STATUS='22'), capture_output=True)
             self.assertNotEqual(result.returncode, 0)
+
+    def run_runtime_fixture(self, model_rows, **overrides):
+        block = SETUP.split("# Phase 5: Ollama Setup", 1)[1].split("# Create benchmark script", 1)[0]
+        prelude = r"""
+set -euo pipefail
+REBOOT_REQUIRED=0
+OLLAMA_VERSION=0.40.16
+log() { echo "$1"; }
+warn() { :; }
+info() { :; }
+err() { echo "$1" >&2; }
+configure_ollama() { :; }
+ollama() {
+    printf 'ollama %s: %s\n' "$OLLAMA_HOST" "$*" >&2
+    if [ "$1" = --version ]; then
+        printf 'fixture version on %s\n' "$OLLAMA_HOST"
+    elif [ "$1" = list ]; then
+        printf 'NAME ID SIZE MODIFIED\n%s\n' "$MODEL_ROWS"
+        return "${LIST_STATUS:-0}"
+    fi
+}
+curl() {
+    printf 'curl %s: %s\n' "$OLLAMA_HOST" "$*" >&2
+    case "$*" in
+        */api/tags) echo '{"models":[]}' ;;
+        */api/generate*) echo '{"done":true,"response":"text","prompt_eval_count":1,"prompt_eval_duration":1,"eval_count":1,"eval_duration":1}' ;;
+        *) return 21 ;;
+    esac
+}
+"""
+        return subprocess.run(
+            ['bash', '-c', prelude + block],
+            env={**os.environ, 'MODEL_ROWS': model_rows, 'LIST_STATUS': '0', **overrides},
+            capture_output=True, text=True,
+        )
+
+    def test_fallback_and_backup_are_not_the_target_tag(self):
+        fallback = "qwen3X6:35b-a3b id 23GB now\nqwen3.6:35b-a3b-backup id 23GB now"
+        result = self.run_runtime_fixture(fallback)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("ollama 127.0.0.1:11434: pull qwen3.6:35b-a3b\n", result.stderr)
+        result = self.run_runtime_fixture(fallback + "\nqwen3.6:35b-a3b id 23GB now")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("qwen3.6:35b-a3b already available", result.stdout)
+        self.assertNotIn(": pull ", result.stderr)
+
+    def test_client_override_cannot_redirect_list_pull_or_http_checks(self):
+        override = 'http://different-server.invalid:6200'
+        result = self.run_runtime_fixture('', OLLAMA_HOST=override)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertNotIn(override, result.stderr)
+        self.assertIn('fixture version on 127.0.0.1:11434', result.stdout)
+        for call in ('list', 'pull qwen3.6:35b-a3b'):
+            self.assertIn(f'ollama 127.0.0.1:11434: {call}\n', result.stderr)
+        for endpoint in ('tags', 'generate'):
+            self.assertIn(f'http://127.0.0.1:11434/api/{endpoint}', result.stderr)
+        self.assertEqual(result.stderr.count('curl 127.0.0.1:11434:'), 2)
+
+    def test_quick_start_commands_select_the_local_endpoint(self):
+        local = "OLLAMA_HOST=http://127.0.0.1:11434 ollama"
+        self.assertIn(f'{local} run qwen3.6:35b-a3b"', SETUP.split("# Summary", 1)[1])
+        readme = (ROOT / "README.md").read_text()
+        step = next(line for line in readme.splitlines() if line.startswith("6. **Chat:**"))
+        self.assertIn(f"`{local} run qwen3.6:35b-a3b`", step)
+        self.assertIn(f"`{local} ps`", step)
+        models = (ROOT / "docs/models.md").read_text()
+        rows = [line for line in models.splitlines() if line.startswith('| <a id="ram-')]
+        self.assertEqual(len(rows), 5)
+        for row in rows:
+            with self.subTest(row=row):
+                self.assertIn(f"`{local} run ", row)
+
+    def test_model_list_error_stops_before_download(self):
+        result = self.run_runtime_fixture('', LIST_STATUS='1')
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('Could not list models', result.stderr)
+        self.assertNotIn(': pull ', result.stderr)
+        self.assertNotIn('/api/generate', result.stderr)
 
     def test_grub_missing_conflicting_and_pending_rerun(self):
         block = SETUP.split('GRUB_FILE=', 1)[1].split('# Modprobe configuration', 1)[0]

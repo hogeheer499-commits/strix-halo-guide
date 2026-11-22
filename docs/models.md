@@ -1,12 +1,12 @@
 ---
 layout: default
-title: "What Can I Run on Strix Halo? Models for 32GB to 192GB"
-description: "Choose a Strix Halo model by RAM and task: one tested 128GB retrieval route, 96GB community results and clearly labeled untested candidates from 32GB to 192GB."
+title: "What to Run Today on Strix Halo: 32GB to 192GB"
+description: "One starting model and command per RAM size, with evidence limits, local hardware checks and useful community links. The 128GB starting route matches Quick Start."
 permalink: /strix-halo-models/
 canonical_url: "https://strixhaloguide.com/strix-halo-models/"
 sitemap: false
 date: "2026-08-30T00:00:00+02:00"
-last_modified_at: "2026-11-09T00:01:20+01:00"
+last_modified_at: "2026-11-22T01:11:12+01:00"
 image:
   path: "https://hogeheer499-commits.github.io/strix-halo-guide/assets/social-preview.png"
   height: 640
@@ -14,37 +14,127 @@ image:
   alt: "AMD Strix Halo model hub with measured evidence and published GGUF fit tiers"
 seo:
   type: "TechArticle"
-  date_modified: "2026-11-09T00:01:20+01:00"
+  date_modified: "2026-11-22T01:11:12+01:00"
 ---
 
-# AMD Strix Halo Model Hub
+# What to Run Today on Strix Halo
 
 ## What Can I Run With My RAM?
 
-Find your installed memory, then the task you want to try. **One row is tested
-here: Qwen3.8-27B on 128GB, finding exact information in a long prompt.** The
-other models are candidates to try, not installation or quality
-recommendations. Sources checked November 8, 2026; historical test dates stay
-attached to their results.
+**On 128GB with this guide's Ubuntu Quick Start, start with Qwen3.6 35B-A3B on
+Ollama 0.40.16, the default for new installations.**
+
+- **128GB:** follow [installation and checks](https://github.com/hogeheer499-commits/strix-halo-guide/blob/main/LOCAL_CHAT_START.md),
+  then run the command in your row.
+- **Any other RAM size:** use the [manual memory route](amd-strix-halo-setup.md#other-memory-sizes)
+  first, then run the command in your row. `setup.sh` supports only the 128GB profile.
+
+The rows are proposed starting points for local chat, not a model-quality
+ranking. Only the 128GB Ollama route was tested here; the other RAM sizes still
+need their own checks. An Ollama installation that already works keeps its
+version.
 
 [32GB](#ram-32gb) · [64GB](#ram-64gb) · [96GB](#ram-96gb) ·
 [128GB](#ram-128gb) · [192GB](#ram-192gb)
 
-| Installed RAM | Task to try | Exact model | Evidence |
+| Installed RAM | Model / tag and runtime | One command after setup | Evidence |
 | --- | --- | --- | --- |
-| <a id="ram-32gb"></a>**32GB** | Small coding and agent tasks | **MiMo-V2.6-Distill-Qwen-9B** `Q4_K_M` | **Publisher artifact; not tested here.** |
-| <a id="ram-64gb"></a>**64GB** | Screenshots, tools and documents | **Nemotron 3.5 Bolt 74B-A9B**, official IQ2/QAT `24GB` GGUF | **Publisher artifact; not tested here.** |
-| <a id="ram-96gb"></a>**96GB** | No separate first-party recommendation; community generation and prompt benchmarks exist | **Qwen3.6 35B-A3B** `UD-Q4_K_M` | **Community evidence only.** |
-| <a id="ram-128gb"></a>**128GB: tested task** | Find exact information in a long prompt | **Qwen3.8-27B** `Q4_K_M`, Ollama **0.32.13** | **Tested here, August 15:** exact retrieval through **50,059 prompt tokens**. |
-| **128GB: candidate** | Image and tool tasks | **Nemotron 3.5 Super VL 120B-A12B** `Q4_0` | **Publisher artifact; not tested here.** |
-| <a id="ram-192gb"></a>**192GB** | Higher weight precision | **Nemotron 3.5 Super VL 120B-A12B** `Q8_0` | **Capacity hypothesis; not tested here.** |
+| <a id="ram-32gb"></a>**32GB** | MiMo-V2.6-Distill-Qwen-9B `Q4_K_M`; `mimo-v2.6:9b`, Ollama 0.40.16 candidate / `llamacpp` runner | `OLLAMA_HOST=http://127.0.0.1:11434 ollama run mimo-v2.6:9b` | Publisher artifact; **runtime and 32GB fit not tested here**. [M] |
+| <a id="ram-64gb"></a>**64GB** | Qwen3.6 35B-A3B `Q4_K_M`; `qwen3.6:35b-a3b`, Ollama 0.40.16 candidate | `OLLAMA_HOST=http://127.0.0.1:11434 ollama run qwen3.6:35b-a3b` | **Not tested here at 64GB**; evidence is from 128GB. [Q] |
+| <a id="ram-96gb"></a>**96GB** | Qwen3.6 35B-A3B `Q4_K_M`; `qwen3.6:35b-a3b`, Ollama 0.40.16 candidate | `OLLAMA_HOST=http://127.0.0.1:11434 ollama run qwen3.6:35b-a3b` | **Community-tested at 96GB, not tested here**: `UD-Q4_K_M` on llama.cpp b9156, **not this Ollama command**. [C] |
+| <a id="ram-128gb"></a>**128GB** | Qwen3.6 35B-A3B `Q4_K_M`; `qwen3.6:35b-a3b`, Ollama 0.40.16 / Vulkan-RADV | `OLLAMA_HOST=http://127.0.0.1:11434 ollama run qwen3.6:35b-a3b` | **Tested here** on 128GB: isolated GPU-answer check, not a fresh installation. [Q] |
+| <a id="ram-192gb"></a>**192GB** | Qwen3.6 35B-A3B `Q4_K_M`; `qwen3.6:35b-a3b`, Ollama 0.40.16 candidate | `OLLAMA_HOST=http://127.0.0.1:11434 ollama run qwen3.6:35b-a3b` | **Not tested here at 192GB**; start with the smaller known route, not an untested larger model. [Q] |
 
-What each row rests on, and where to go next:
+**[Q] Source:** the [November 16 isolated check](https://github.com/hogeheer499-commits/strix-halo-guide/blob/main/data/raw/2026-11-16/ollama-upgrade-qualification/README.md)
+on the existing 128GB Beelink, API/embedded manifest `a7eb95c53bcf`, weight blob
+`d372de8e9348`. The new local wrapper has a different digest; see the artifact
+identity analysis in the bundle. Not yet tested on 0.40.16: a fresh install, a
+full reboot, normal service upgrade, browser integration and Qwen3.8. The boot
+check in that bundle failed on duplicate host arguments; see the
+[test scope](https://github.com/hogeheer499-commits/strix-halo-guide/blob/main/LOCAL_CHAT_START.md#version-and-security-status).
+Historical July/October/November 14 results keep their original runtime and
+scope; the July 60.57 t/s row used manifest `07d35212591f`.
+**Tags move:** compare your downloaded artifact before transferring a result.
+Read the [security limits](https://github.com/hogeheer499-commits/strix-halo-guide/blob/main/SECURITY.md#security-status-of-pinned-components);
+CVE-2026-85180 has no confirmed fixed release in the reviewed sources.
 
-- **32GB: MiMo-V2.6-Distill-Qwen-9B.** The route is Ollama 0.40.15 with the `llamacpp` runner and `Q4_K_M`. The [Ollama manifest](https://registry.ollama.ai/v2/library/mimo-v2.6/manifests/9b) lists 5.63GB of weights plus a 0.92GB projector. Those are download sizes, not measured RAM use. A Framework Max 385 has a smaller GPU than the measured Max+ 395, so do not transfer speeds. Next: [manual setup and memory limits](amd-strix-halo-setup.md#other-memory-sizes); the 128GB automatic profile does not apply.
+**[C] Source:** mottledMantis / GMKtec EVO-X2, measured 2026-05-14, [pinned data](https://github.com/hogeheer499-commits/strix-halo-guide/blob/f07ea4e7006881b5704e7a50b7dd712db56e94b5/data/raw/2026-05-14/community-gmktec-native-issue16/benchmark_native_vulkan_b9156.csv).
+External measurement: direct `llama-bench` on Ubuntu 26.04 with 96GB, not
+Ollama and not a completed chat task.
+
+**[M] Source:** publisher manifest, read 2026-11-09, [recorded artifact and blobs](#other-candidates-and-limits).
+Untested here: MiMo on Ollama 0.40.16, fit on 32GB and a completed task on
+32GB. The table proposes the current 0.40.16 pin; the earlier route named
+Ollama 0.40.15 and the `llamacpp` runner, which is not a verified
+minimum-version statement. For the test scope of 0.40.16 itself, see [Q].
+
+For tool integration, the [model evidence JSON export](https://raw.githubusercontent.com/hogeheer499-commits/strix-halo-guide/main/data/strix_halo_models.json)
+includes source rows and evidence labels for guide measurements, community
+reports and tracked candidates.
+
+**Not on 128GB?** For 32/64/96/192GB, use the [manual memory route](amd-strix-halo-setup.md#other-memory-sizes);
+the automatic installer and its boot values cover **128GB only**.
+**On Windows?** Use the [separate Windows route](https://github.com/hogeheer499-commits/strix-halo-guide/blob/main/WINDOWS_START.md).
+
+Qwen3.8 on Ollama 0.32.13 remains a [separate tested retrieval route](#other-candidates-and-limits).
+It is not the Quick Start model and not an automatic runtime upgrade.
+
+## Check Your Own Machine
+
+**Not sure what fits?** Install [llmfit](https://github.com/AlexsJones/llmfit#uv--pip)
+or [whichllm](https://github.com/Andyyyy64/whichllm#quick-start), then run its pair
+of commands below: a hardware check, then recommendations at 4,096 tokens.
+
+```bash
+llmfit system --json
+llmfit --max-context 4096 recommend --json --limit 3
+whichllm hardware --json
+whichllm --context-length 4096 --top 3 --json
+```
+
+- These are tool estimates, not guide measurements.
+- Our [128GB check on 2026-11-16](https://github.com/hogeheer499-commits/strix-halo-guide/blob/main/data/raw/2026-11-16/ram-fit-tools/README.md)
+  (llmfit **1.1.20**, whichllm **0.6.8**) confirmed Strix Halo/shared-memory
+  detection.
+- whichllm reported an inflated GPU-memory total in that check. Do not treat
+  that total as available RAM.
+
+## Useful Work From Others
+
+**Install**
+
+- [kyuz0's Strix Halo toolboxes](https://github.com/kyuz0/amd-strix-halo-toolboxes) provide container recipes when you want a managed runtime instead of building it yourself.
+- [AMD Lemonade](https://github.com/lemonade-sdk/lemonade) offers another local model server and installation path; check its supported platform and model list first.
+
+**Choose a model**
+
+- [llmfit](https://github.com/AlexsJones/llmfit) estimates model fit for your hardware and selected context before a download.
+- [whichllm](https://github.com/Andyyyy64/whichllm) combines hardware estimates with external model rankings. Neither tool is proof that your task will succeed.
+
+**Fix a problem**
+
+- [Strix Halo HomeLab Wiki](https://strixhalo.wiki/) collects owner guides and hardware-specific settings beyond this guide's Beelink.
+- Search the [toolbox issues](https://github.com/kyuz0/amd-strix-halo-toolboxes/issues) to check whether a container error has already been reported on your runtime.
+
+**Buy**
+
+- [The wiki's hardware list](https://strixhalo.wiki/Hardware/) helps compare chassis and memory configurations across vendors.
+- [Framework Desktop](https://frame.work/products/desktop) provides manufacturer specifications and configuration options; compare it with other systems rather than treating it as the default purchase.
+
+Links checked 2026-11-14. These are complementary resources, not endorsements
+or imported benchmark tables.
+
+## Other Candidates And Limits
+
+<details>
+<summary>Earlier candidate choices and their evidence (sources checked November 8–9, 2026)</summary>
+
+Earlier choices and their remaining limits:
+
+- **32GB: MiMo-V2.6-Distill-Qwen-9B.** The route recorded November 8–9 named Ollama 0.40.15 with the `llamacpp` runner and `Q4_K_M`; it did not establish a minimum version. The table above proposes 0.40.16, untested here for MiMo or 32GB. The [Ollama manifest](https://registry.ollama.ai/v2/library/mimo-v2.6/manifests/9b) lists 5.63GB of weights plus a 0.92GB projector. Those are download sizes, not measured RAM use. A Framework Max 385 has a smaller GPU than the measured Max+ 395, so do not transfer speeds. Next: [manual setup and memory limits](amd-strix-halo-setup.md#other-memory-sizes); the 128GB automatic profile does not apply.
 - **64GB: Nemotron 3.5 Bolt 74B-A9B.** The official IQ2/QAT `24GB` GGUF plus its projector: [pinned files](https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Bolt-74B-A9B-24GB-GGUF/tree/e0fecb69cb3e5e4c5e8a056fa2aec98c78e91246) of 22.02GB + 1.73GB. “24GB” is the publisher's target, not an AMD fit measurement or a completed-task result. Next: [manual setup and memory limits](amd-strix-halo-setup.md#other-memory-sizes); runtime and task acceptance remain open.
 - **96GB: community results.** Community generation and prompt benchmarks include Qwen3.6 35B-A3B `UD-Q4_K_M` with direct Vulkan on an EVO-X2, Ubuntu 26.04, llama.cpp b9156 (May 14). The [dated results](https://github.com/hogeheer499-commits/strix-halo-guide/blob/main/COMMUNITY_RESULTS.md) establish that 96GB systems are used; they do not measure the benefit over 64GB. No special 96GB boot profile is qualified here. Next: follow the exact community stack and the [manual setup limits](amd-strix-halo-setup.md#other-memory-sizes), not the 128GB installer values.
-- **128GB, tested: Qwen3.8-27B.** The route is `Q4_K_M` on Ollama **0.32.13**, Vulkan/RADV with Ollama-default MTP. The [raw context results](https://github.com/hogeheer499-commits/strix-halo-guide/blob/main/data/raw/2026-08-15/qwen38-27b-ollama-03213-vulkan-radv/qualification/context_results.csv) show exact retrieval through **50,059 prompt tokens**; a 56,051-token run hit a recoverable `ErrorDeviceLost`. The test covers finding exact information on that stack. It is not general document or coding quality, and not proof for another version or RAM size. Next: [Qwen route and context limits](https://github.com/hogeheer499-commits/strix-halo-guide/blob/main/QWEN38_STRIX_HALO.md) and the [128GB Ubuntu start route](https://github.com/hogeheer499-commits/strix-halo-guide/blob/main/LOCAL_CHAT_START.md). The installer pins a different Ollama version from the one measured.
+- **128GB, advanced retrieval alternative: Qwen3.8-27B.** The route is `Q4_K_M` on Ollama **0.32.13**, Vulkan/RADV with Ollama-default MTP. The [raw context results](https://github.com/hogeheer499-commits/strix-halo-guide/blob/main/data/raw/2026-08-15/qwen38-27b-ollama-03213-vulkan-radv/qualification/context_results.csv) show exact retrieval through **50,059 prompt tokens**; a 56,051-token run hit a recoverable `ErrorDeviceLost`. The test covers finding exact information on that stack. It is not general document or coding quality, and not proof for another version or RAM size. Next: [Qwen route and context limits](https://github.com/hogeheer499-commits/strix-halo-guide/blob/main/QWEN38_STRIX_HALO.md). This is separate from the Qwen3.6 / Ollama 0.40.16 default above; Qwen3.8 on 0.40.16 is untested here.
 - **128GB, candidate: Nemotron 3.5 Super VL 120B-A12B `Q4_0`.** With its BF16 projector: [pinned files](https://huggingface.co/ggml-org/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-GGUF/tree/99144d1d7a318f045f1412a85bbb807f3c8a17a0) of 71.93GB + 1.73GB. This is a different model from the measured Nemotron 3 Super below. No ready-tested command is supplied for this candidate. Next: read the [setup scope](amd-strix-halo-setup.md#start-with-one-local-chat-path), then qualify the exact runtime, projector and tasks.
 - **192GB: Nemotron 3.5 Super VL 120B-A12B `Q8_0`.** With its BF16 projector: [pinned files](https://huggingface.co/ggml-org/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-GGUF/tree/99144d1d7a318f045f1412a85bbb807f3c8a17a0) of 128.47GB (**119.65GiB**) of weights plus a 1.73GB projector. No 192GB result or quality gain is established. Next: [192GB hardware and setup limits](best-strix-halo-mini-pc.md#128gb-or-192gb). Do not reuse the 128GB boot profile.
 
@@ -71,6 +161,8 @@ this artifact.
 
 The deeper tables below preserve measured routes, dated listings and external
 capability scores; they are not a ranking of these new candidates.
+
+</details>
 
 **September 19 functional update:** the [scoped runtime qualification](https://github.com/hogeheer499-commits/strix-halo-guide/blob/main/RUNTIME_QUALIFICATION_2026-09-19.md)
 records text (Qwen3.6), image (Qwen2.5-VL), executed tools (Devstral) and pinned

@@ -13,8 +13,10 @@ pinned components are in [`SECURITY.md`](SECURITY.md#security-status-of-pinned-c
    2026-09-30), so the network is the only barrier.
 2. Do not rely on ufw alone: ports published by Docker bypass it, and Tailscale accepts tailnet
    traffic early (both documented below). Test from a second device.
-3. Open WebUI: the digest-pinned 0.10.2 image is the only qualified one, and 47 published advisories
-   include it; a patched release (0.11.4 or later) is not qualified here. Turn community sharing off
+3. Open WebUI: the optional browser command pins 0.11.4 by digest. GHSA-3vvh-g22g-jq6r still
+   includes 0.11.4 (patched in 0.12.2). Its isolated component test with Ollama 0.31.2 on
+   October 15 (login, closed signup, GPU answer, restart) is not a security qualification. The
+   older 0.10.2 image is historical and inside the range of 47 published advisories. Keep community sharing off
    (GHSA-vpq8-f445-hcq7); with default settings on an existing volume that means the admin
    settings, not the environment variable (from Open WebUI's source; not tested here).
 4. A shared `llama-server` can answer with another conversation's text (llama.cpp#27148). The
@@ -30,6 +32,14 @@ pinned components are in [`SECURITY.md`](SECURITY.md#security-status-of-pinned-c
 10. "Local" is not automatically "private": cloud model tags, logs, caches and tools can move data
     off the box.
 
+**New-install default, November 16:** Ollama 0.40.16 was checked in isolation on an existing host
+on 2026-11-16. A fresh install, a full reboot, normal service upgrade, browser integration and
+Qwen3.8 are not yet tested on it.
+The reviewed sources put 0.40.16 above the stated fixes for CVE-2026-108836
+(0.34.2) and CVE-2026-103663 (0.35.0); CVE-2026-85180 has no confirmed fixed
+release. See the [pin review](SECURITY.md#november-16-2026-ollama-pin-update)
+and [isolated evidence and boot-check failure](data/raw/2026-11-16/ollama-upgrade-qualification/).
+
 ## Network Exposure
 
 - **Bind address.** A native Ollama install binds `127.0.0.1:11434` by default
@@ -42,8 +52,10 @@ pinned components are in [`SECURITY.md`](SECURITY.md#security-status-of-pinned-c
 - **Open WebUI in Docker.** [The new Linux candidate](LOCAL_CHAT_START.md#2-optional-browser-ui-linux-docker-engine)
   uses a 0.11.4 registry digest, host networking, explicit `HOST=127.0.0.1`,
   `PORT=3000` and `OLLAMA_BASE_URL=http://127.0.0.1:11434`. It reaches native
-  loopback-only Ollama without publishing its API. It is source-reviewed, not
-  hardware/client/reboot-qualified here. Host networking shares the host network
+  loopback-only Ollama without publishing its API. The same digest passed an
+  [isolated component test on October 15](data/raw/2026-10-15/ollama-0312-webui-0114-isolated-acceptance/)
+  with Ollama 0.31.2 (browser login, GPU answer, UI and Ollama restart); a full host reboot and a fresh install were
+  not tested. Host networking shares the host network
   namespace and ignores `-p`; inspect both actual listeners and test from another
   device. The historical 0.10.2 bridge qualification used a LAN-reachable API
   and is not the new-install recipe. Decide the binding before adding a firewall.
@@ -51,10 +63,20 @@ pinned components are in [`SECURITY.md`](SECURITY.md#security-status-of-pinned-c
   `*` and `[::]` are reachable from other machines unless a firewall stops them.
   `curl -m 5 http://<box-address>:11434/api/version` from another device should time out; a check on
   the box itself cannot see what a LAN or tailnet sees.
+- **Quick self-check on the box.** From the guide checkout, run
+  `python3 scripts/check_local_ai.py --listeners`. It reads the local TCP tables and sends no request.
+  - `PASS`: port 11434 listens only on `127.0.0.1` in the current network namespace. This does
+    not replace the test from another device.
+  - `STOP`: a broader or IPv6 listener, no listener, or TCP tables that could not be read or
+    interpreted; the message explains the failure. `STOP` does not by itself prove network
+    exposure.
+  - For a native install, set `OLLAMA_HOST=127.0.0.1:11434` in the Ollama service override, as
+    `setup.sh` does, then restart Ollama.
 - **Docker and ufw.** Docker routes published ports through the nat table, before the INPUT chain
   that ufw uses, so ufw rules do not apply to them
   ([Docker docs](https://docs.docker.com/engine/network/packet-filtering-firewalls/), checked
-  2026-09-30). Publish to loopback, as the README does: `-p 127.0.0.1:3000:8080`.
+  2026-09-30). If you publish a container port, publish it to loopback: `-p 127.0.0.1:3000:8080`. The guide's
+  Open WebUI command uses host networking with `HOST=127.0.0.1` instead and publishes no port.
 - **Tailscale and ufw.** In the default netfilter mode Tailscale's firewall rules accept traffic
   arriving on `tailscale0` early
   ([netfilter modes](https://tailscale.com/docs/reference/netfilter-modes), checked 2026-09-30). A
@@ -78,7 +100,10 @@ pinned components are in [`SECURITY.md`](SECURITY.md#security-status-of-pinned-c
 One box serving people or agents of different trust has more risks than a single-user box.
 Everything below is a claim from a public source, not a result of this guide.
 
-- **Open WebUI.** 47 published advisories include the pinned 0.10.2 image (count of published
+- **Open WebUI.** The current 0.11.4 pin is inside
+  [GHSA-3vvh-g22g-jq6r](https://github.com/open-webui/open-webui/security/advisories/GHSA-3vvh-g22g-jq6r)
+  (channel webhooks; patched in 0.12.2); keep channels and webhooks off. 47 published advisories
+  include the historical 0.10.2 image (count of published
   advisories whose affected range includes 0.10.2, Open WebUI's GitHub security advisories, checked 2026-10-02): 15
   high, 31 medium, 1 low. 13 of them are in the batch of 19 published on 2026-09-27 and 2026-09-28,
   which list 0.11.4 as the patched version; the other 34 list 0.11.0 or 0.11.1. GHSA-vpq8-f445-hcq7
@@ -277,8 +302,8 @@ contains them. The bulletins, minimum versions and update routes per brand are i
 
 - No exploit, advisory or leak described on this page was reproduced on this guide's hardware; every
   claim above is from the cited public source.
-- A patched Open WebUI release (0.11.4 or later), `ENABLE_COMMUNITY_SHARING=False` and the admin
-  settings switch, `OLLAMA_NO_CLOUD=1`, and the `--cache-ram 0 --no-cache-idle-slots` flags are
+- Open WebUI beyond the October 15 component test of 0.11.4 (newer releases, a host reboot, a fresh
+  install), the admin settings switch for community sharing on an existing volume, `OLLAMA_NO_CLOUD=1`, and the `--cache-ram 0 --no-cache-idle-slots` flags are
   documented or reported by others, not qualified here.
 - Tailscale and ufw interaction, IPv6 exposure, and the SSH and ufw checks have no published test in
   this guide.

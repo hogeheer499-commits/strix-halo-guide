@@ -1,0 +1,6 @@
+{
+  "name": "ollama-linux-amd64.tar.zst",
+  "size": 1435434289,
+  "digest": "sha256:2c88f0f31a959bac5a3cad4cc5296ec568551d4aa79f548f554adb2b575b3133",
+  "browser_download_url": "https://github.com/ollama/ollama/releases/download/v0.31.2/ollama-linux-amd64.tar.zst"
+}

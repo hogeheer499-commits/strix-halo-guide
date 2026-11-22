@@ -1,0 +1,5 @@
+2026-11-14T23:46:02.322928+01:00
+root: total_bytes=1440720384000 used_bytes=1317759909888 free_bytes=49700347904
+model filesystem: total_bytes=491002707968 used_bytes=210844909568 free_bytes=280141021184
+Before runtime/model download: root ~47 GiB available; model filesystem ~263 GiB available, inodes 99% free.
+Official manifest: 22621314381 bytes of blobs; runtime archive 1435434289 bytes. No existing model removed.

@@ -1,0 +1,14 @@
+{
+  "series": "quickstart-visible",
+  "source": "Derived from all ten persisted raw response JSON files after the unchanged harness failed at its final CLI ps step; API requests and counters were already complete.",
+  "cold_generation_tps": 55.4143808234577,
+  "warm_repeats": 9,
+  "warm_generation_tps_mean": 85.24067517789139,
+  "warm_generation_tps_min": 79.66104226516174,
+  "warm_generation_tps_max": 92.34695590852614,
+  "output_tokens_min": 20,
+  "output_tokens_max": 48,
+  "visible_replies": 10,
+  "done_reason_stop": 10,
+  "headline_eligible": false
+}

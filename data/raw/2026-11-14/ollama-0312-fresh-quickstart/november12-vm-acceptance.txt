@@ -1,0 +1,23 @@
+Excerpt from 2026-11-12 vm/after-reboot.clean.txt (ANSI controls removed).
+
+### boot check
+OK amdgpu.gttsize=131072
+OK ttm.pages_limit=31457280
+OK amdgpu.cwsr_enable=0
+OK render in current session
+OK video in current session
+PASS
+boot exit 0
+### vulkan devices
+	deviceType         = PHYSICAL_DEVICE_TYPE_CPU
+	deviceName         = llvmpipe (LLVM 21.1.8, 256 bits)
+	driverInfo         = Mesa 26.2.6 - kisak-mesa PPA (LLVM 21.1.8)
+### answer check
+OK listener: 127.0.0.1:11434 only
+Answer: STRIX_CHECK=391
+Completion: True stop
+PASS
+answer exit 0
+### ollama ps
+NAME               ID              SIZE     PROCESSOR    CONTEXT    UNTIL
+qwen3.6:35b-a3b    a7eb95c53bcf    22 GB    100% CPU     8192       4 minutes from now

@@ -1,0 +1,27 @@
+{
+  "reviewed_on": "2026-11-16",
+  "sources": [
+    {
+      "revision": "v0.40.16",
+      "url": "https://github.com/ollama/ollama/blob/v0.40.16/cmd/cmd.go",
+      "finding": "The run command submits chat requests. The process listing reports CPU, GPU or split placement from loaded-model size and GPU allocation."
+    },
+    {
+      "revision": "v0.40.16",
+      "url": "https://github.com/ollama/ollama/blob/v0.40.16/envconfig/config.go",
+      "finding": "An explicit HTTP URL without a port defaults to port 80. A host without scheme or port defaults to 11434.",
+      "checked_on": "2026-11-22"
+    },
+    {
+      "revision": "v0.31.2",
+      "url": "https://github.com/ollama/ollama/blob/v0.31.2/envconfig/config.go",
+      "finding": "An explicit HTTP URL without a port defaults to port 80. A host without scheme or port defaults to 11434.",
+      "checked_on": "2026-11-22"
+    },
+    {
+      "revision": "v0.40.16",
+      "url": "https://github.com/ollama/ollama/releases/download/v0.40.16/install.sh",
+      "finding": "The release installer handles the Linux archive. The local qualification unpacked the archive without running that installer."
+    }
+  ]
+}

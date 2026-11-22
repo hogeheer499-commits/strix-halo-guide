@@ -1,5 +1,6 @@
 """Targeted editorial regression guards, not a whole-guide fact checker."""
 import csv
+import json
 import re
 import unittest
 from pathlib import Path
@@ -93,7 +94,9 @@ class ActiveGuidanceTests(unittest.TestCase):
     def test_client_privacy_and_runtime_status(self):
         text = (ROOT / "README.md").read_text()
         self.assertIn("Cursor is not an offline-local guarantee", text)
-        self.assertIn("reboot-qualified general baseline remains 0.31.2", text)
+        self.assertIn("**0.40.16 is the default for new installations**", text)
+        self.assertIn("Ollama 0.40.16 passed an isolated existing-host check on 2026-11-16 (100% GPU, known-answer and listener checks); a fresh install and a full reboot on 0.40.16 are not yet tested.", text)
+        self.assertIn("Qwen3.8 on 0.40.16 is untested here", text)
         self.assertIn("passed the scoped direct/server acceptance controls", text)
         self.assertNotIn("open-webui:main", active_readme(text))
         self.assertNotIn("**Recommendation tiers:**", active_readme(text))
@@ -112,3 +115,15 @@ class ActiveGuidanceTests(unittest.TestCase):
             self.assertIn(fragment, buyer)
         self.assertEqual(len(list(csv.DictReader(
             (ROOT / "data/affiliate_link_registry.csv").read_text().splitlines()))), 0)
+
+    def test_new_pin_keeps_historical_reboot_and_model_limits(self):
+        runtime = json.loads((ROOT / "data/public_state.json").read_text())["runtime"]
+        self.assertEqual(runtime["ollama_fresh_install_default"], "0.40.16")
+        self.assertEqual(runtime["ollama_reboot_qualified_default"], "0.31.2")
+        evidence = runtime["ollama_isolated_quickstart_check"]
+        self.assertEqual(evidence["version"], "0.40.16")
+        self.assertEqual(evidence["full_host_reboot"], "not tested")
+        text = (ROOT / "docs/models.md").read_text()
+        self.assertIn("`setup.sh` supports only the 128GB profile", text)
+        self.assertIn("Ollama 0.40.16 candidate / `llamacpp` runner", text)
+        self.assertIn("runtime and 32GB fit not tested here", text)

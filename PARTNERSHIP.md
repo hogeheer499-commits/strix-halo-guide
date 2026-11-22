@@ -18,6 +18,10 @@ Strix Halo local-AI hardware is powerful, but the setup path is fragmented, conf
 
 That uncertainty creates adoption friction. A technically strong AI PC can still be commercially under-leveraged if buyers cannot easily reproduce good results or understand which results apply to their workflow.
 
+**New-install pin, November 16:** Ollama 0.40.16 passed an isolated existing-host check on 2026-11-16 (100% GPU, known-answer and listener checks); a fresh install and a full reboot on 0.40.16 are not yet tested. Normal service upgrade, browser integration and Qwen3.8 compatibility on 0.40.16 are also untested.
+[Raw evidence and duplicate-argument boot failure](data/raw/2026-11-16/ollama-upgrade-qualification/).
+The older runtime, speed and reboot records below retain their measured versions.
+
 ## Value Proposition
 
 This guide reduces setup friction, provides reproducible benchmark evidence, and helps buyers evaluate AMD local-AI hardware with clearer expectations. It gives developers and buyers a practical path from "what should I install?" to "which backend, model, and settings should I try first?"

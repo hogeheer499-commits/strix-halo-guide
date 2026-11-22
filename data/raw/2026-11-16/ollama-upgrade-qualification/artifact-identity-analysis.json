@@ -1,0 +1,15 @@
+{
+  "old_local_manifest_sha256": "a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c",
+  "new_local_wrapper_manifest_sha256": "0045084c714238cfcba2f06e6ce1112dacc299798b34535196efd7f04ae8ec4f",
+  "local_manifest_byte_equal": false,
+  "api_model_manifest_id": "a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c",
+  "old_layer_digest_matches": {
+    "application/vnd.ollama.image.model": true,
+    "application/vnd.ollama.image.projector": true,
+    "application/vnd.ollama.image.license": true,
+    "application/vnd.ollama.image.params": true
+  },
+  "config_digest_matches": true,
+  "new_wrapper_contains_old_manifest_layer": true,
+  "interpretation": "Local manifest bytes changed: the new wrapper adds runner/format and manifest metadata layers. API model ID remains the old a7eb manifest, and all original model/projector/license/parameter layer digests and config match. Do not conflate wrapper SHA with API model identity."
+}

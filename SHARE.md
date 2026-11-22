@@ -30,6 +30,9 @@ Share images:
 
 The images can be regenerated with `python3 generate_preview.py`.
 
+**New-install default, November 16:** Ollama 0.40.16 passed an isolated existing-host check on 2026-11-16 (100% GPU, known-answer and listener checks); a fresh install and a full reboot on 0.40.16 are not yet tested. Normal service upgrade, browser integration and Qwen3.8 compatibility on 0.40.16 are also untested.
+[Raw evidence and boot-check limits](data/raw/2026-11-16/ollama-upgrade-qualification/). Historical speed and reboot rows keep their original runtimes.
+
 ## Share Responsibly
 
 - Share the guide only where it directly helps answer the conversation.

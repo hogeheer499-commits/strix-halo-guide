@@ -77,6 +77,24 @@ advisory lists and issue trackers, [NVD](https://nvd.nist.gov/) and AMD
 [Product Security](https://www.amd.com/en/resources/product-security.html).
 Practical exposure guidance is in [SECURE_LOCAL_AI.md](SECURE_LOCAL_AI.md).
 
+### November 16, 2026 Ollama Pin Update
+
+**New-install default: Ollama 0.40.16.** Ollama 0.40.16 passed an isolated existing-host check on 2026-11-16 (100% GPU, known-answer and listener checks); a fresh install and a full reboot on 0.40.16 are not yet tested. Normal service upgrade, browser integration and Qwen3.8 compatibility on 0.40.16 are also untested. The boot check failed because the host had three identical `amdgpu.cwsr_enable=0` arguments; no boot configuration was changed.
+[Raw qualification and retained CNA records](data/raw/2026-11-16/ollama-upgrade-qualification/).
+
+- **CVE-2026-108836:** the reviewed CNA record names **0.34.2** as fixed;
+  0.40.16 is above that boundary and includes PR #18512.
+- **CVE-2026-103663:** the reviewed CNA description names **0.35.0** as fixed,
+  below 0.40.16. Its structured affected range starts at 0.34.2, with earlier
+  versions unknown; this record alone does not prove 0.31.2 affected.
+- **CVE-2026-85180:** **no confirmed fixed release** in the reviewed records.
+  PRs #18512/#18533 are included in 0.40.16, but that does not establish a fix
+  for this distinct CVE. Issue #17041 remained open.
+
+This is a source review, not an exploit test or a blanket security clearance.
+Keep the API on loopback and do not pull untrusted artifacts. The dated
+reviews below retain their historical versions and source limits.
+
 ### November 9, 2026 Recheck
 
 **The tested pins are not a current security recommendation.** The NVD keyword
@@ -87,7 +105,7 @@ Newly published relevant reports since the September 30 check include:
 
 | Component / report | Published report and boundary | Consequence for this guide |
 | --- | --- | --- |
-| Ollama [CVE-2026-103663](https://nvd.nist.gov/vuln/detail/CVE-2026-103663) (October 8; NVD Awaiting Analysis) | Path traversal in `/api/pull` via layer digests; possible code execution on restart if the process can write the runtime library directory, including root in the Docker configuration described by NVD. NVD names **0.35.0** as fixed. The linked CERT.PL page returned HTTP 403 in this check, so its text was not independently read. | The older 0.31.2, 0.32.13 and 0.32.15 functional pins predate that boundary. Do not expose their API or accept model-pull requests from untrusted users; loopback does not make an untrusted pull safe. No exploit or patched replacement was qualified here. |
+| Ollama [CVE-2026-103663](https://nvd.nist.gov/vuln/detail/CVE-2026-103663) (October 8; NVD Awaiting Analysis) | Path traversal in `/api/pull` via layer digests; possible code execution on restart if the process can write the runtime library directory, including root in the Docker configuration described by NVD. The CNA lists **0.34.2 to before 0.35.0** as affected; earlier versions are unknown. The linked CERT.PL page returned HTTP 403 in this check, so its text was not independently read. | The affected range does not establish whether the older 0.31.2, 0.32.13 and 0.32.15 functional pins are affected. Do not expose their API or accept model-pull requests from untrusted users; loopback does not make an untrusted pull safe. No exploit or patched replacement was qualified here. |
 | Ollama [CVE-2026-108836](https://nvd.nist.gov/vuln/detail/CVE-2026-108836) (October 12; Deferred) | Pull-API SSRF through model-name validation, through 0.34.1; NVD names 0.34.2 / [PR #18512](https://github.com/ollama/ollama/pull/18512) as the fix. | Includes the older pins. This is a separate CVE from CVE-2026-85180; it does not establish that the latter is fixed. |
 | llama.cpp [CVE-2026-107183](https://nvd.nist.gov/vuln/detail/CVE-2026-107183) (October 7; Awaiting Analysis) | Chat-parser use-after-free / double-free before **b11393**, reachable through a crafted `/completion` request. [PR #29942](https://github.com/ggml-org/llama.cpp/pull/29942) merged October 4. | Older measured builds are not cleared for untrusted server requests by their functional checks. |
 | llama.cpp [CVE-2026-116829](https://nvd.nist.gov/vuln/detail/CVE-2026-116829) and [CVE-2026-116840](https://nvd.nist.gov/vuln/detail/CVE-2026-116840) (October 27; Awaiting Analysis) | GGUF integer overflows: **b10398 before b11301**, and **b5854 before b11275**, respectively. [PR #29384](https://github.com/ggml-org/llama.cpp/pull/29384) and [PR #26979](https://github.com/ggml-org/llama.cpp/pull/26979) are merged. | Both ranges include the b10687 and b11146 measurements. A measured speed does not make a build suitable for loading untrusted GGUF files. |
@@ -137,7 +155,7 @@ security clearance.
 [Review scope](MAINTENANCE_REVIEW_2026-11-08.md). Older counts below retain their
 original check dates.
 
-- **47 published advisories include the pinned 0.10.2 image (counted 2026-10-02).**
+- **47 published advisories include the historical 0.10.2 image (counted 2026-10-02).**
   Method: the count of published advisories whose affected-version range includes
   0.10.2, taken from Open WebUI's GitHub security advisories
   ([advisory list](https://github.com/open-webui/open-webui/security/advisories),
@@ -153,7 +171,7 @@ original check dates.
   the patched version. The other 34 (12 high, 21 medium, 1 low) were published between
   2026-08-02 and 2026-09-09 and list 0.11.0 or 0.11.1 as the patched version.
   CVE-2026-70491 (0.10.2 and earlier, fixed in 0.11.0; checked 2026-09-25) is one of the
-  34. The digest-pinned 0.10.2 image in the README is in the affected range of all 47.
+  34. The digest-pinned 0.10.2 image from the September 19 qualification is in the affected range of all 47; the current optional browser command pins 0.11.4.
 - **[GHSA-vpq8-f445-hcq7](https://github.com/open-webui/open-webui/security/advisories/GHSA-vpq8-f445-hcq7)**
   (high, CVSS 8.1, affects 0.7.0 up to but excluding 0.11.4): the community-stats
   message listener does not check `event.origin`. According to the advisory, any
@@ -197,7 +215,7 @@ original check dates.
 - **CVE-2026-85180** (SSRF through cross-host redirects when pulling tensor
   layers): NVD status "Awaiting Analysis" (last modified 2026-09-10, checked
   2026-09-30). The linked VulnCheck advisory lists Ollama 0.30.0 through 0.33.2 as
-  affected. That range includes the `setup.sh` fresh-install default 0.31.2, the
+  affected. That range includes the historical `setup.sh` default 0.31.2, the
   Qwen3.8 route on 0.32.13 and the qualified existing 0.32.15 service.
   [ollama#17041](https://github.com/ollama/ollama/issues/17041) was still open on
   2026-09-30. NVD, VulnCheck and Ollama name no fixed release.

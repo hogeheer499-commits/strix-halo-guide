@@ -1,0 +1,15 @@
+{
+  "OLLAMA_HOST": "127.0.0.1:11445",
+  "OLLAMA_MODELS": "<isolated-test-directory>/models",
+  "OLLAMA_VULKAN": "1",
+  "OLLAMA_IGPU_ENABLE": "1",
+  "HIP_VISIBLE_DEVICES": "-1",
+  "OLLAMA_FLASH_ATTENTION": "1",
+  "OLLAMA_CONTEXT_LENGTH": "8192",
+  "AMD_VULKAN_ICD": "RADV",
+  "VK_ICD_FILENAMES": "/usr/share/vulkan/icd.d/radeon_icd.json",
+  "OLLAMA_NUM_PARALLEL": "1",
+  "OLLAMA_MAX_LOADED_MODELS": "1",
+  "OLLAMA_NOPRUNE": "1",
+  "OLLAMA_NO_CLOUD": "1"
+}

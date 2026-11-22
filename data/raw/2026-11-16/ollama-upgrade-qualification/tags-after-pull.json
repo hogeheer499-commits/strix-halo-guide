@@ -1,0 +1,30 @@
+{
+  "models": [
+    {
+      "name": "qwen3.6:35b-a3b",
+      "model": "qwen3.6:35b-a3b",
+      "modified_at": "2026-11-16T01:42:14.349224861+01:00",
+      "size": 22621314381,
+      "digest": "a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c",
+      "details": {
+        "parent_model": "qwen3.6-source:35b-a3b-mtp-q4_K_M-20260824",
+        "format": "gguf",
+        "family": "qwen35moe",
+        "families": [
+          "qwen35moe"
+        ],
+        "parameter_size": "35.5B",
+        "quantization_level": "Q4_K_M",
+        "context_length": 262144,
+        "embedding_length": 2048,
+        "runner": "llamacpp"
+      },
+      "capabilities": [
+        "completion",
+        "vision",
+        "tools",
+        "thinking"
+      ]
+    }
+  ]
+}

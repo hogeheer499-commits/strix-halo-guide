@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
+import argparse
 from pathlib import Path
+import sys
 
 from PIL import Image, ImageDraw, ImageFont
 
@@ -12,6 +14,36 @@ WHITE = "#ffffff"
 ACCENT = "#58a6ff"  # GitHub blue accent
 DIM = "#8b949e"     # GitHub muted text
 
+
+def render_terminal(transcript, output):
+    """Render a saved real transcript without regenerating any share cards."""
+    lines = transcript.read_text(encoding="utf-8").splitlines()
+    if not lines or any(not char.isprintable() for line in lines for char in line):
+        raise ValueError("Terminal transcript must contain plain printable text")
+    font = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf", 18)
+    measure = ImageDraw.Draw(Image.new("RGB", (1, 1)))
+    width = max(1280, int(max(measure.textlength(line, font=font) for line in lines)) + 80)
+    terminal = Image.new("RGB", (width, 80 + len(lines) * 30), BG)
+    pen = ImageDraw.Draw(terminal)
+    pen.rectangle([0, 0, width, 4], fill=ACCENT)
+    for index, line in enumerate(lines):
+        color = ACCENT if line.startswith("$") else WHITE
+        if line == "STRIX_CHECK=391" or "100% GPU" in line:
+            color = "#7ee787"
+        pen.text((40, 35 + index * 30), line, font=font, fill=color)
+    output.parent.mkdir(parents=True, exist_ok=True)
+    terminal.save(output, "PNG", optimize=True)
+
+
+if len(sys.argv) > 1:
+    parser = argparse.ArgumentParser(description="Generate share cards or render a real terminal transcript")
+    parser.add_argument("--terminal-transcript", type=Path, required=True)
+    parser.add_argument("--terminal-output", type=Path, required=True)
+    args = parser.parse_args()
+    render_terminal(args.terminal_transcript, args.terminal_output)
+    print(f"Saved {args.terminal_output}")
+    sys.exit(0)
+
 img = Image.new("RGB", (W, H), BG)
 draw = ImageDraw.Draw(img)
 
@@ -22,18 +54,17 @@ font_reg = lambda s: ImageFont.truetype("/usr/share/fonts/truetype/noto/NotoSans
 # Subtle top border accent line
 draw.rectangle([0, 0, W, 4], fill=ACCENT)
 
-# Three big numbers side by side
+# Two measured results side by side
 stats = [
-    ("101.0", "t/s", "Qwen3-Coder Q4_K_S direct"),
-    ("140.4", "t/s", "CHADROCK MTP server"),
-    ("128", "GB", "unified memory"),
+    ("55.6", "t/s", "120B model · llama.cpp"),
+    ("284", "B", "capacity proof · 13.3 t/s"),
 ]
 
 num_font = font_black(82)
 unit_font = font_bold(40)
 label_font = font_reg(20)
 
-section_w = W // 3
+section_w = W // len(stats)
 y_numbers = 160
 
 for i, (num, unit, label) in enumerate(stats):
@@ -61,8 +92,8 @@ for i, (num, unit, label) in enumerate(stats):
     label_w = label_bbox[2] - label_bbox[0]
     draw.text((cx - label_w // 2, y_numbers + 95), label, fill=DIM, font=label_font)
 
-# Material profile qualification belongs on the card, not only behind a link.
-qualifier = "experimental · high acceptance"
+# The measurement scope belongs on the card, not only behind a link.
+qualifier = "single stream · one 128GB Beelink GTR9 Pro · Vulkan/RADV"
 qualifier_font = font_reg(18)
 qualifier_box = draw.textbbox((0, 0), qualifier, font=qualifier_font)
 draw.text(((W - qualifier_box[2] + qualifier_box[0]) // 2, 292), qualifier,
@@ -79,7 +110,7 @@ bbox = draw.textbbox((0, 0), title, font=title_font)
 draw.text(((W - bbox[2] + bbox[0]) // 2, 380), title, fill=WHITE, font=title_font)
 
 # Punchline
-punch = "Copyable setup · first-party + community evidence"
+punch = "One setup script · measured results with raw logs"
 punch_font = font_reg(26)
 bbox = draw.textbbox((0, 0), punch, font=punch_font)
 draw.text(((W - bbox[2] + bbox[0]) // 2, 435), punch, fill=ACCENT, font=punch_font)

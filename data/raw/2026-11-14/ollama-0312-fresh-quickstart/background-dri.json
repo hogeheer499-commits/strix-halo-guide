@@ -1,0 +1,19 @@
+{
+  "captured": "2026-11-14T23:52:06.817454+01:00",
+  "observed": {
+    "python": {
+      "processes": 30,
+      "dri_holders": 0
+    },
+    "desktop": {
+      "processes": 1,
+      "dri_holders": 1
+    },
+    "inference": {
+      "processes": 1,
+      "dri_holders": 0
+    }
+  },
+  "unreadable": 7,
+  "scope": "Read-only aggregate file-descriptor check; no process identifiers, command lines or names retained. Open GPU handles do not establish active compute."
+}

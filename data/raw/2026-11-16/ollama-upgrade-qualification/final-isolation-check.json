@@ -1,0 +1,25 @@
+{
+  "timestamp": "2026-11-16T01:55:37.864358+01:00",
+  "own_pids": [
+    3631837,
+    3838453
+  ],
+  "own_pid_executable_present": {
+    "3631837": false,
+    "3838453": false
+  },
+  "own_api_and_internal_runner_ports": {
+    "11446": {
+      "listener_present": false
+    },
+    "43883": {
+      "listener_present": false
+    },
+    "45185": {
+      "listener_present": false
+    }
+  },
+  "shared_service_actions": false,
+  "boot_configuration_changed": false,
+  "free_g": "               total        used        free      shared  buff/cache   available\nMem:             124          21          36           2          71         103\nSwap:              7           6           1\n"
+}

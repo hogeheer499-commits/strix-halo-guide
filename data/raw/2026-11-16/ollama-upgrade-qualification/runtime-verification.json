@@ -1,0 +1,26 @@
+{
+  "checks": [
+    {
+      "file": "ollama-linux-amd64.tar.zst",
+      "size": 1545767640,
+      "sha256": "87bfafb2acbc89b2e6a1be0a9043de6aa75fb450696f86bc426e65fc448f788d",
+      "github_digest": "sha256:87bfafb2acbc89b2e6a1be0a9043de6aa75fb450696f86bc426e65fc448f788d",
+      "match": true
+    },
+    {
+      "file": "install.sh",
+      "size": 15902,
+      "sha256": "25f64b810b947145095956533e1bdf56eacea2673c55a7e586be4515fc882c9f",
+      "github_digest": "sha256:25f64b810b947145095956533e1bdf56eacea2673c55a7e586be4515fc882c9f",
+      "match": true
+    },
+    {
+      "file": "sha256sum.txt",
+      "size": 1472,
+      "sha256": "99d2505da1bfa40d582e295825d232763823667b495bd73e2145e94671c28eb9",
+      "github_digest": "sha256:99d2505da1bfa40d582e295825d232763823667b495bd73e2145e94671c28eb9",
+      "match": true
+    }
+  ],
+  "published_sha256sum_entry": "87bfafb2acbc89b2e6a1be0a9043de6aa75fb450696f86bc426e65fc448f788d  ./ollama-linux-amd64.tar.zst"
+}

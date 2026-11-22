@@ -21,8 +21,9 @@ class DensityTests(unittest.TestCase):
                 expected = list(csv.DictReader(handle))
             key = lambda row: tuple(row[field] for field in ('date', 'system', 'model', 'tool_route', 'concurrency', 'source'))
             self.assertEqual({key(row): row for row in actual}, {key(row): row for row in expected})
-            self.assertEqual(len(actual), 92)
+            self.assertEqual(len(actual), 96)
             self.assertEqual(len([row for row in actual if row['date'] == '2026-07-16']), 4)
+            self.assertEqual(len([row for row in actual if row['date'] == '2026-11-12']), 4)
             self.assertEqual(detail.read_bytes(), density.DETAIL.read_bytes())
 
 

@@ -6,7 +6,7 @@ permalink: /troubleshooting/
 canonical_url: "https://strixhaloguide.com/troubleshooting/"
 sitemap: false
 date: "2026-08-30T00:00:00+02:00"
-last_modified_at: "2026-11-09T00:01:20+01:00"
+last_modified_at: "2026-11-16T03:00:00+01:00"
 image:
   path: "https://hogeheer499-commits.github.io/strix-halo-guide/assets/social-preview.png"
   height: 640
@@ -14,7 +14,7 @@ image:
   alt: "AMD Strix Halo local LLM troubleshooting for Ollama, Vulkan, ROCm, and unified memory"
 seo:
   type: "TechArticle"
-  date_modified: "2026-11-09T00:01:20+01:00"
+  date_modified: "2026-11-16T03:00:00+01:00"
 ---
 
 # AMD Strix Halo Local LLM Troubleshooting
@@ -32,10 +32,15 @@ not qualify every model, long-context shape or maximum-memory allocation.
 **Security sources rechecked November 9:** the start route uses a component-tested
 Open WebUI **0.11.4 candidate**, not the historical 0.10.2 image. A later
 channel-webhook advisory includes 0.11.4, and published Ollama advisories include
-the historical 0.31.2 installer pin, including a pull-API path traversal report
-with possible code execution. Older llama.cpp builds also have new parser, GGUF
+the historical 0.31.2 installer pin. The pull-API path traversal record
+(CVE-2026-103663) lists 0.34.2 through versions before 0.35.0 as affected;
+its status for 0.31.2 is unknown. Older llama.cpp builds also have new parser, GGUF
 and RPC reports. These are published reports, not exploits tested by this guide. The exact conditions and acceptance limits
 are in [Security status of pinned components](https://github.com/hogeheer499-commits/strix-halo-guide/blob/main/SECURITY.md#security-status-of-pinned-components).
+
+**New-install default, November 16:** Ollama 0.40.16 passed an isolated existing-host check on 2026-11-16 (100% GPU, known-answer and listener checks); a fresh install and a full reboot on 0.40.16 are not yet tested. Normal service upgrade, browser integration and Qwen3.8 compatibility on 0.40.16 are also untested.
+[Raw evidence and boot-check failure](https://github.com/hogeheer499-commits/strix-halo-guide/blob/main/data/raw/2026-11-16/ollama-upgrade-qualification/README.md);
+[CVE review and limits](https://github.com/hogeheer499-commits/strix-halo-guide/blob/main/SECURITY.md#november-16-2026-ollama-pin-update).
 
 This page extracts the most useful checks from the canonical
 [README troubleshooting](https://github.com/hogeheer499-commits/strix-halo-guide/blob/main/README.md#troubleshooting),

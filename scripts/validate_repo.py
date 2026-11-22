@@ -212,8 +212,23 @@ def check_current_stack_import(errors: list[str]) -> None:
     state = json.loads((ROOT / "data/public_state.json").read_text())
     setup = (ROOT / "setup.sh").read_text()
     pinned = re.search(r'OLLAMA_VERSION="\$\{OLLAMA_VERSION:-([^}]+)\}"', setup)
-    if not pinned or pinned[1] != state["runtime"]["ollama_reboot_qualified_default"]:
-        errors.append("setup.sh fresh-install version differs from the reboot-qualified runtime")
+    runtime = state["runtime"]
+    if not pinned or pinned[1] != runtime["ollama_fresh_install_default"]:
+        errors.append("setup.sh fresh-install version differs from the declared install pin")
+    isolated = runtime["ollama_isolated_quickstart_check"]
+    if isolated["version"] != runtime["ollama_fresh_install_default"]:
+        errors.append("Ollama install pin differs from its isolated runtime evidence")
+    if (isolated["known_answer"], isolated["listeners"], isolated["gpu"]) != ("PASS", "PASS", "100% GPU"):
+        errors.append("Ollama install pin lacks isolated answer/listener/GPU acceptance")
+    if any(isolated[key] != "not tested" for key in
+           ("fresh_install", "normal_service_upgrade", "full_host_reboot", "qwen38", "browser")):
+        errors.append("Ollama isolated evidence must not imply install/upgrade/reboot/model/browser qualification")
+    if not (ROOT / isolated["evidence"] / "README.md").is_file():
+        errors.append("Ollama isolated runtime evidence path is missing")
+    with (ROOT / "data/best_known_profiles.csv").open(newline="") as handle:
+        historical = next(row for row in csv.DictReader(handle) if row["profile_id"] == "easy-private-chat")
+    if historical["runtime"] != f"Ollama {runtime['ollama_reboot_qualified_default']} system service":
+        errors.append("historical Ollama reboot version differs from its measured profile")
     with (ROOT / "data/current_test_queue.csv").open(newline="") as handle:
         targets = [row for row in csv.reader(handle) if any("normal service qualification" in cell for cell in row)]
     version = state["runtime"]["ollama_current_checked"]

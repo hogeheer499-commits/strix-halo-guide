@@ -91,3 +91,7 @@ date,system,model,tool_route,concurrency,n,mean_aggregate_decode_tps,stddev_aggr
 2026-07-16,Beelink GTR9 Pro,Qwen3-Coder 30B-A3B,vulkan-b10034-stock-sentinel,9,3,145.795,0.167,145.613,145.941,79.0,113.504,data/raw/2026-07-16/llamacpp-b10034-vulkan-sentinel
 2026-07-16,Beelink GTR9 Pro,Qwen3-Next 80B-A3B,vulkan-b10034-stock-sentinel,8,3,144.607,2.760,141.542,146.896,76.0,72.319,data/raw/2026-07-16/llamacpp-b10034-vulkan-sentinel
 2026-07-16,Beelink GTR9 Pro,Qwen3-Next 80B-A3B,vulkan-b10034-stock-sentinel,9,3,98.781,0.389,98.486,99.222,76.0,72.319,data/raw/2026-07-16/llamacpp-b10034-vulkan-sentinel
+2026-11-12,Beelink GTR9 Pro,Qwen3-Coder 30B-A3B,vulkan-b10034-stock-control-2026-11-12,8,3,238.310,0.775,237.568,239.115,65.0,100.194,data/raw/2026-11-12/llamacpp-b12321-vulkan-sentinel
+2026-11-12,Beelink GTR9 Pro,Qwen3-Coder 30B-A3B,vulkan-b10034-stock-control-2026-11-12,9,3,143.968,1.171,142.658,144.911,65.0,100.194,data/raw/2026-11-12/llamacpp-b12321-vulkan-sentinel
+2026-11-12,Beelink GTR9 Pro,Qwen3-Coder 30B-A3B,vulkan-b12321-stock-sentinel,8,8,256.304,11.701,229.462,264.282,66.0,90.973,data/raw/2026-11-12/llamacpp-b12321-vulkan-sentinel
+2026-11-12,Beelink GTR9 Pro,Qwen3-Coder 30B-A3B,vulkan-b12321-stock-sentinel,9,8,162.060,1.142,159.246,162.599,66.0,90.973,data/raw/2026-11-12/llamacpp-b12321-vulkan-sentinel

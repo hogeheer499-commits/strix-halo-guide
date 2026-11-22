@@ -1,0 +1,21 @@
+Excerpt from 2026-11-12 container/steps2.log (ANSI controls removed).
+
+===== 2026-11-12T19:28:57+00:00 Mesa after apt upgrade =====
+	deviceType         = PHYSICAL_DEVICE_TYPE_INTEGRATED_GPU
+	deviceName         = AMD Radeon 8060S Graphics (RADV STRIX_HALO)
+	driverInfo         = Mesa 26.2.6 - kisak-mesa PPA
+	deviceType         = PHYSICAL_DEVICE_TYPE_CPU
+	deviceName         = llvmpipe (LLVM 21.1.8, 256 bits)
+	driverInfo         = Mesa 26.2.6 - kisak-mesa PPA (LLVM 21.1.8)
+
+===== 2026-11-12T19:28:58+00:00 start Ollama with the guide's service environment =====
+{"version":"0.31.2"}
+===== 2026-11-12T19:28:59+00:00 known-answer check =====
+OK listener: 127.0.0.1:11434 only
+Answer: STRIX_CHECK=391
+Completion: True stop
+PASS
+
+===== 2026-11-12T19:29:06+00:00 ollama ps =====
+NAME               ID              SIZE     PROCESSOR    CONTEXT    UNTIL
+qwen3.6:35b-a3b    a7eb95c53bcf    22 GB    100% GPU     8192       4 minutes from now

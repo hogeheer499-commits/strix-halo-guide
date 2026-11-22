@@ -1,0 +1,9 @@
+{
+  "repository": "https://github.com/kyuz0/amd-strix-halo-toolboxes",
+  "commit": "52563952ec9deb759faf3b8a1c7c69f1ac05adab",
+  "commit_date": "2026-11-07T16:51:06Z",
+  "checked_date": "2026-11-16",
+  "readme_command": "gh api repos/kyuz0/amd-strix-halo-toolboxes/readme?ref=52563952ec9deb759faf3b8a1c7c69f1ac05adab --jq .content | base64 -d",
+  "license_check_command": "gh api repos/kyuz0/amd-strix-halo-toolboxes/git/trees/52563952ec9deb759faf3b8a1c7c69f1ac05adab?recursive=1; search tree paths for LICENSE, LICENCE, COPYING, NOTICE",
+  "license_result": "GitHub repository license field is null; no matching license-file paths in recursive tree"
+}

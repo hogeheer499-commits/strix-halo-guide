@@ -1,0 +1,19 @@
+{
+  "validate_repo": {
+    "exit": 0,
+    "output_file": "validator.txt"
+  },
+  "unittest": {
+    "exit": 0,
+    "output_file": "tests.txt"
+  },
+  "diff_check": {
+    "exit": 0,
+    "output_file": "diff-check.txt"
+  },
+  "guide_head_at_checks": "0071816213305f7aebec3757f7309c9cbb6b9835",
+  "measured_head_snapshot": "92163dbf643a7759c8a2dee3c134937ad449e8df",
+  "unittest_count": 115,
+  "validation_tracked_file_count": 3613,
+  "note": "The shared checkout advanced during this probe. Tests validate the current checkout; no foreign change was reverted. Runtime acceptance remains incomplete."
+}

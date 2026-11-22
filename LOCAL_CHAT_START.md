@@ -15,10 +15,11 @@ BIOS can show the same amount and is still not covered. For another memory size,
 Windows or another operating system, use the [manual reference](README.md#phase-1-bios-configuration)
 or the [Windows route](WINDOWS_START.md); each has its own checks.
 
-Where this route stands: the current setup script has **not yet been run from
-start to finish on a freshly installed Strix Halo**. Parts of it were checked
-separately; see [what has been checked](#version-and-security-status). Read the
-result of every step instead of assuming it worked.
+**Tested in stages on Ollama 0.31.2; these checks do not qualify the new
+0.40.16 default.** A fresh Ubuntu VM (no GPU), a clean GPU container and the
+existing host passed their checks on November 12 and 14. A full fresh install
+on the hardware itself, via USB, is still pending.
+[Evidence and limits](#version-and-security-status).
 
 ## Before You Install
 
@@ -38,10 +39,13 @@ does not change BIOS settings; the BIOS is yours to set in step 1.
   loopback address). Do not open them to your home network, a tailnet or the
   internet. A firewall alone does not prove this boundary. Step 5 checks the
   current Ollama listener; the optional browser interface has its own checks.
-- **A fresh machine gets Ollama 0.31.2.** That is the version this guide
-  measured through a full reboot, but it also falls inside published security
-  advisories. Read the [security status](SECURITY.md#security-status-of-pinned-components)
-  before you continue, so the choice is yours. The November 9 recheck adds a pull-API path traversal report with possible code execution; NVD names 0.35.0 as fixed. Keep the API isolated and do not pull untrusted artifacts. No replacement has completed this route's hardware acceptance.
+- **A fresh machine gets Ollama 0.40.16.** This version was checked in
+  isolation on an existing host on 2026-11-16. A fresh install, a full reboot,
+  a normal service upgrade, browser integration and Qwen3.8 are not yet tested
+  on it ([test scope](#version-and-security-status)). CVE-2026-85180 has no
+  confirmed fixed release in the reviewed sources
+  ([security status](SECURITY.md#security-status-of-pinned-components)).
+  Keep the API isolated and do not pull untrusted artifacts.
 - **Already have Ollama working?** The script keeps your existing Ollama
   version. Before you change anything, [write down what you have and test your backup](#existing-installations-and-upgrades).
 
@@ -50,18 +54,27 @@ read-only checks:
 
 ```bash
 cat /etc/os-release
+uname -r
 free -h
 LC_ALL=C lscpu | grep 'Model name'
 df -h / /usr/local /usr/share /var "$HOME"
 df -i / /usr/local /usr/share /var "$HOME"
 ```
 
-**Continue when:** the output shows Ubuntu 24.04, a Ryzen AI MAX+ 395 and
-roughly 120–136Gi of memory, and every filesystem in the two `df` lists has
-plenty of free space (`df -h`) and free inodes (`df -i`). Inodes are a
-filesystem's limit on the number of files; a disk can run out of them before it
-runs out of bytes. If you keep models or backups somewhere else, run both `df`
-commands on that directory as well.
+**Continue when:** the output shows all of this:
+
+- **Ubuntu 24.04** on its current supported
+  [Ubuntu HWE kernel](https://ubuntu.com/kernel/lifecycle). If `uname -r`
+  shows 6.8 (the GA track, the Server default), install
+  `linux-generic-hwe-24.04` and reboot first; `apt upgrade` alone does not
+  move a GA installation to HWE.
+- **A Ryzen AI MAX+ 395** and roughly 120–136Gi of memory.
+- **Plenty of free space** (`df -h`) and free inodes (`df -i`) on every
+  filesystem in the two `df` lists. Inodes are a filesystem's limit on the
+  number of files; a disk can run out of them before it runs out of bytes. If
+  you keep models or backups somewhere else, run both `df` commands on that
+  directory as well.
+
 **Stop if:** any of those filesystems is nearly full or out of inodes, or you
 cannot see room for the model download, the package upgrade and a recovery
 copy. Do not make room by deleting models or backups to pass this check.
@@ -143,7 +156,7 @@ command. By default the script leaves your power settings alone. It configures O
 use the GPU through Vulkan/RADV and downloads a model that the next steps use
 to check the installation; you pick a model for real work later.
 
-**Good:** the output ends with `Configuration run finished; qualification pending`.
+**Good:** the summary includes `Configuration run finished; qualification pending`, and the script finishes without an error.
 That line means the configuration was written; steps 4 to 7 show whether it
 works. **If not:** note the first error message, not the last, and look it up
 in [If A Step Fails](#if-a-step-fails). Changes made before the error are still
@@ -199,8 +212,10 @@ question with one right answer: 17 × 23. The listener check describes that
 moment; it does not test a browser interface or access from a second device.
 **Good:** you see `Answer: STRIX_CHECK=391`, `Completion: True stop` and
 `PASS`. That means the model answered, answered correctly, and finished
-normally. On October 15 this checker passed with an isolated 0.31.2 runtime
-on a separate port; a fresh native installation remains unverified.
+normally. With Ollama 0.31.2, this check passed in a fresh VM (CPU only), a
+clean GPU container and on the existing host (November 12 and 14). A full
+fresh hardware install remains open;
+[evidence and limits](#version-and-security-status).
 **If not:** stop at the error line, which is written to be readable, and look it
 up in [the failure table](#if-a-step-fails). Do not "fix" a listener warning by
 opening Ollama to the network, and do not treat a speed figure as a substitute
@@ -353,6 +368,15 @@ Listener / second-device denial: pass | fail | not tested
 Browser UI: not installed | pass | fail | not tested
 ```
 
+For a copyable Markdown card, run `python3 scripts/check_local_ai.py --share`.
+It runs one fixed known-answer check on the exact local Ollama profile and
+reports model allocation, visible RAM class, numeric versions and Ollama's
+listener exposure in the current network namespace. It leaves out hostnames,
+account names, paths, addresses and answer text. Unavailable fields are marked
+`unknown`. The card says `Verified` when the answer and listener checks pass,
+all metadata is available and Ollama reports full GPU allocation. Otherwise
+it shows the check status. Copy and post the card yourself.
+
 Share a [benchmark report](https://github.com/hogeheer499-commits/strix-halo-guide/issues/new?template=benchmark-report.md)
 or a [Discussion](https://github.com/hogeheer499-commits/strix-halo-guide/discussions);
 [Share This Guide](SHARE.md) has reusable links. Reproducible community results
@@ -369,12 +393,19 @@ an update you install later.
 
 For everyday use, you may prefer a chat window in the browser to a
 terminal. Open WebUI is one option; nothing above depends on it, and it is not
-the only choice. **The pinned version passed an isolated hardware check on
-October 15:** a new data directory, first admin account, login, local model,
-correct answer, loopback listeners and a restart of both the UI and Ollama.
-Follow the checks below on your own machine too. Docker installation, a fresh
-native setup and a full computer reboot remain unverified; this is not a
-current security qualification. [See the test and its limits](data/raw/2026-10-15/ollama-0312-webui-0114-isolated-acceptance/).
+the only choice. `setup.sh` does not install it. The command below pins
+**Open WebUI 0.11.4**.
+
+- **Tested:** on October 15, with Ollama 0.31.2, this version passed an
+  isolated hardware check: a new data directory, first admin account, login,
+  local model, correct answer, loopback listeners and a restart of both the UI
+  and Ollama.
+- **Not tested:** browser integration with the new Ollama 0.40.16 default,
+  Docker installation, a fresh native setup and a full computer reboot. This
+  is not a current security qualification.
+
+Follow the checks below on your own machine too.
+[See the test and its limits](data/raw/2026-10-15/ollama-0312-webui-0114-isolated-acceptance/).
 
 **Scoped security recheck November 8:** the [October 18 channel-webhook advisory](https://github.com/open-webui/open-webui/security/advisories/GHSA-3vvh-g22g-jq6r)
 includes this 0.11.4 pin (affected: >=0.7.0,<0.12.2; patched: 0.12.2).
@@ -597,6 +628,18 @@ or rollback is unclear; a newer version number alone does not qualify a route.
 
 ## Version And Security Status
 
+**New-install default: Ollama 0.40.16.**
+
+- **Passed:** an isolated existing-host check on 2026-11-16 (100% GPU,
+  known-answer and listener checks).
+- **Not yet tested on 0.40.16:** a fresh install, a full reboot, normal service
+  upgrade, browser integration and Qwen3.8 compatibility.
+- **Failed:** the boot check, because the host had three identical
+  `amdgpu.cwsr_enable=0` arguments; no boot configuration was changed.
+
+[Raw evidence](data/raw/2026-11-16/ollama-upgrade-qualification/). Historical
+rows below retain their measured versions.
+
 **November 9 source review:** [new published advisory observations](SECURITY.md#november-9-2026-recheck) include the older Ollama pins. Ollama 0.40.15 and Open WebUI 0.13.3 are available, not qualified here. The functional rows below do not certify current security.
 
 Component acceptance added 2026-10-15; scoped release/advisory check added
@@ -605,10 +648,30 @@ Component acceptance added 2026-10-15; scoped release/advisory check added
 
 | Component | What is established | What is still open |
 |---|---|---|
-| Ollama 0.31.2 | Historical text/vision/service/full-reboot qualification; October 14 clean VM installation and model download; October 15 isolated known-answer/GPU/browser and runtime-restart acceptance | Known advisory ranges include it; the VM boot check failed as described below. The revised fresh Strix Halo installation and recovery still need qualification |
+| Ollama 0.40.16 (new-install default) | November 16 isolated existing-host check: 100% GPU, known-answer and listeners passed; [raw evidence](data/raw/2026-11-16/ollama-upgrade-qualification/) | Fresh install, normal service upgrade, full reboot, browser and Qwen3.8 untested; boot check failed on duplicate host arguments; CVE-2026-85180 fix unconfirmed |
+| Ollama 0.31.2 | Historical text/vision/service/full-reboot qualification; October 15 isolated GPU/browser acceptance; November 12 fresh Ubuntu 24.04.5 VM install/reboot with boot and answer PASS (no GPU), plus separate clean-container answer PASS with 100% GPU; November 14 fresh-pull host answer/speed checks with 100% GPU | Known advisory ranges include it. Full fresh hardware installation via USB and recovery remain open; the earlier October VM failure is preserved below |
 | Existing Ollama 0.32.15 | Scoped September 19 text/image/tool/client acceptance after service restart; October 14 isolated loopback task/GPU check using an existing model cache | No new full-host reboot or fresh install; the earlier shared-service client result was LAN-reachable |
 | Ollama 0.40.7 | Stable release observed 2026-10-21; release notes and scoped source read | Background model upgrade is paused; previously migrated stores need identity/rollback review. No local upgrade/client/reboot qualification or confirmed fix for CVE-2026-85180 established |
-| Open WebUI 0.11.4 | October 15 pinned-image startup with new data, first admin/login, visible GPU answer, closed signup, anonymous-request rejection, loopback listeners and UI/runtime restart | Docker installation, the exact default-port/named-volume command, host reboot and restore remain open; the October 18 channel-webhook advisory includes this pin (see above) |
+| Open WebUI 0.11.4 | October 15 pinned-image test with Ollama 0.31.2: startup with new data, first admin/login, visible GPU answer, closed signup, anonymous-request rejection, loopback listeners and UI/runtime restart | Docker installation, the exact default-port/named-volume command, host reboot, restore and browser integration with Ollama 0.40.16 remain open; the October 18 channel-webhook advisory includes this pin (see above) |
+
+**November 12 installation checks and November 14 host recheck: [evidence bundle](data/raw/2026-11-14/ollama-0312-fresh-quickstart/).**
+
+- **Fresh VM, November 12.** The retained excerpt from a fresh Ubuntu 24.04.5
+  desktop VM shows both the boot check and the known-answer check passing after
+  a guest reboot. That VM had no GPU (`100% CPU`).
+- **Clean container, November 12.** A clean Ubuntu container with the real
+  Radeon 8060S, Mesa 26.2.6, Ollama 0.31.2 and the model separately passed the
+  known-answer check with `100% GPU`. The repaired speed helper also passed in
+  that container.
+- **Existing host, November 14.** The existing Beelink host was then checked
+  with the official 0.31.2 runtime and a new model directory and pull (manifest
+  `a7eb95c53bcf`, weight blob `d372de8e9348`). The repaired speed helper, the
+  known-answer check and a terminal answer passed with `100% GPU`. The raw runs
+  record the workload and drafting mode.
+
+The host checks used a separate loopback port. Neither they nor the container
+exercised BIOS changes, a full fresh hardware install, recovery or a browser.
+A full fresh hardware install via USB remains pending.
 
 **October 15 hardware check: [isolated Ollama 0.31.2 + browser evidence](data/raw/2026-10-15/ollama-0312-webui-0114-isolated-acceptance/).**
 The guide's checker and the pinned browser UI both returned the correct known
@@ -641,8 +704,9 @@ manual review, including harmless ones. There was no GPU passthrough, so
 Ollama's GPU-specific installer path was not exercised. No inference or browser
 test ran; neither VM qualifies a fresh Strix Halo installation.
 
-The revised script has offline fixture coverage, not fresh-install/upgrade
-hardware qualification. Required-tool checks do not establish sufficient disk
+The revised script has offline fixture coverage and the separate VM/container
+checks above; full fresh-install/upgrade hardware qualification remains open.
+Required-tool checks do not establish sufficient disk
 space or make the upstream installer transactional. Consult
 [security status](SECURITY.md#security-status-of-pinned-components) before any
 runtime choice. Keep credentials and private documents out of reports.

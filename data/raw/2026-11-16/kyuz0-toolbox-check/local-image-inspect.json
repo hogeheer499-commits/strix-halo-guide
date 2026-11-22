@@ -1,0 +1,19 @@
+{
+  "tested_on": "2026-11-16",
+  "source": "https://github.com/kyuz0/amd-strix-halo-toolboxes",
+  "tested_tag": "docker.io/kyuz0/amd-strix-halo-toolboxes:vulkan-radv",
+  "manifest_digest": "sha256:dd3f8423e847d98752d799ba04fc30139a152f27e1e13e8684ad52ab7e4d39f2",
+  "image_id": "sha256:67407c6f3a8a91a04a1af1e483669a4531e5a70dd41638465e622843cc571867",
+  "architecture": "amd64",
+  "os": "linux",
+  "size_bytes": 1972386863,
+  "created_at": "2026-07-29T17:27:26.776884527Z",
+  "run": {
+    "exit_code": 0,
+    "device": "Radeon 8060S (Vulkan/RADV)",
+    "pp512_tps": 1224.579601,
+    "tg128_tps": 93.210391,
+    "repetitions": 3,
+    "own_containers_remaining": 0
+  }
+}

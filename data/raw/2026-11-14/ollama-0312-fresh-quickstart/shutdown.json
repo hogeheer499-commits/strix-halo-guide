@@ -1,0 +1,10 @@
+{
+  "checked": "2026-11-14T23:57:13.017239+01:00",
+  "isolated_port_11445_closed": true,
+  "isolated_server_executable_present_in_proc": false,
+  "system_ollama_ps_after": {
+    "models": []
+  },
+  "gpu_busy_percent": 1,
+  "models_retained": true
+}

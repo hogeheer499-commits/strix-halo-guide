@@ -1,46 +1,57 @@
 # Strix Halo Guide: AMD Ryzen AI MAX+ 395 Local LLM Setup & Benchmarks
 
-### By a contributor to llama.cpp, Lemonade, OpenAI's .NET SDK and NVIDIA AICR
+| Model | Generation speed | Measured with |
+|---|---|---|
+| gpt-oss-120b | **55.6 t/s** | llama.cpp b9049 · [long-context campaign](data/raw/2026-05-07/max-performance-campaign/benchmarks/gpt-oss-120b-long-context-vulkan/) · 2026-05-07 |
+| DeepSeek V4 Flash 284B (capacity proof, not a daily driver) | **13.3 t/s** | llama.cpp b10034 · [capacity-check evidence](data/raw/2026-07-16/deepseek-v4-flash-ud-iq2-xxs/) · 2026-07-16 |
 
-[![Merged upstream: 19 pull requests in 13 open-source projects](https://img.shields.io/badge/merged_upstream-24292f?style=for-the-badge&logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxNiAxNiI%2BPHBhdGggZmlsbD0id2hpdGUiIGQ9Ik01LjQ1IDUuMTU0QTQuMjUgNC4yNSAwIDAgMCA5LjI1IDcuNWgxLjM3OGEyLjI1MSAyLjI1MSAwIDEgMSAwIDEuNUg5LjI1QTUuNzM0IDUuNzM0IDAgMCAxIDUgNy4xMjN2My41MDVhMi4yNSAyLjI1IDAgMSAxLTEuNSAwVjUuMzcyYTIuMjUgMi4yNSAwIDEgMSAxLjk1LS4yMThaTTQuMjUgMTMuNWEuNzUuNzUgMCAxIDAgMC0xLjUuNzUuNzUgMCAwIDAgMCAxLjVabTguNS00LjVhLjc1Ljc1IDAgMSAwIDAtMS41Ljc1Ljc1IDAgMCAwIDAgMS41Wk01IDMuMjVhLjc1Ljc1IDAgMSAwIDAgLjAwNVYzLjI1WiIvPjwvc3ZnPg%3D%3D)](UPSTREAM_CONTRIBUTIONS.md)
-[![llama.cpp: pull request merged](https://img.shields.io/badge/llama.cpp-8250df?style=for-the-badge&logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxNiAxNiI%2BPHBhdGggZmlsbD0id2hpdGUiIGQ9Ik01LjQ1IDUuMTU0QTQuMjUgNC4yNSAwIDAgMCA5LjI1IDcuNWgxLjM3OGEyLjI1MSAyLjI1MSAwIDEgMSAwIDEuNUg5LjI1QTUuNzM0IDUuNzM0IDAgMCAxIDUgNy4xMjN2My41MDVhMi4yNSAyLjI1IDAgMSAxLTEuNSAwVjUuMzcyYTIuMjUgMi4yNSAwIDEgMSAxLjk1LS4yMThaTTQuMjUgMTMuNWEuNzUuNzUgMCAxIDAgMC0xLjUuNzUuNzUgMCAwIDAgMCAxLjVabTguNS00LjVhLjc1Ljc1IDAgMSAwIDAtMS41Ljc1Ljc1IDAgMCAwIDAgMS41Wk01IDMuMjVhLjc1Ljc1IDAgMSAwIDAgLjAwNVYzLjI1WiIvPjwvc3ZnPg%3D%3D)](UPSTREAM_CONTRIBUTIONS.md#strix-halo-and-local-runtime-work-most-relevant-to-this-guide)
-[![Lemonade, the AMD-sponsored local AI server: pull request merged](https://img.shields.io/badge/Lemonade-8250df?style=for-the-badge&logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxNiAxNiI%2BPHBhdGggZmlsbD0id2hpdGUiIGQ9Ik01LjQ1IDUuMTU0QTQuMjUgNC4yNSAwIDAgMCA5LjI1IDcuNWgxLjM3OGEyLjI1MSAyLjI1MSAwIDEgMSAwIDEuNUg5LjI1QTUuNzM0IDUuNzM0IDAgMCAxIDUgNy4xMjN2My41MDVhMi4yNSAyLjI1IDAgMSAxLTEuNSAwVjUuMzcyYTIuMjUgMi4yNSAwIDEgMSAxLjk1LS4yMThaTTQuMjUgMTMuNWEuNzUuNzUgMCAxIDAgMC0xLjUuNzUuNzUgMCAwIDAgMCAxLjVabTguNS00LjVhLjc1Ljc1IDAgMSAwIDAtMS41Ljc1Ljc1IDAgMCAwIDAgMS41Wk01IDMuMjVhLjc1Ljc1IDAgMSAwIDAgLjAwNVYzLjI1WiIvPjwvc3ZnPg%3D%3D)](https://github.com/lemonade-sdk/lemonade/pull/3004)
-[![OpenAI's official .NET SDK: 2 pull requests merged](https://img.shields.io/badge/OpenAI_.NET_SDK-8250df?style=for-the-badge&logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxNiAxNiI%2BPHBhdGggZmlsbD0id2hpdGUiIGQ9Ik01LjQ1IDUuMTU0QTQuMjUgNC4yNSAwIDAgMCA5LjI1IDcuNWgxLjM3OGEyLjI1MSAyLjI1MSAwIDEgMSAwIDEuNUg5LjI1QTUuNzM0IDUuNzM0IDAgMCAxIDUgNy4xMjN2My41MDVhMi4yNSAyLjI1IDAgMSAxLTEuNSAwVjUuMzcyYTIuMjUgMi4yNSAwIDEgMSAxLjk1LS4yMThaTTQuMjUgMTMuNWEuNzUuNzUgMCAxIDAgMC0xLjUuNzUuNzUgMCAwIDAgMCAxLjVabTguNS00LjVhLjc1Ljc1IDAgMSAwIDAtMS41Ljc1Ljc1IDAgMCAwIDAgMS41Wk01IDMuMjVhLjc1Ljc1IDAgMSAwIDAgLjAwNVYzLjI1WiIvPjwvc3ZnPg%3D%3D)](https://github.com/openai/openai-dotnet/pull/1256)
-[![NVIDIA AICR: pull request merged](https://img.shields.io/badge/NVIDIA_AICR-8250df?style=for-the-badge&logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxNiAxNiI%2BPHBhdGggZmlsbD0id2hpdGUiIGQ9Ik01LjQ1IDUuMTU0QTQuMjUgNC4yNSAwIDAgMCA5LjI1IDcuNWgxLjM3OGEyLjI1MSAyLjI1MSAwIDEgMSAwIDEuNUg5LjI1QTUuNzM0IDUuNzM0IDAgMCAxIDUgNy4xMjN2My41MDVhMi4yNSAyLjI1IDAgMSAxLTEuNSAwVjUuMzcyYTIuMjUgMi4yNSAwIDEgMSAxLjk1LS4yMThaTTQuMjUgMTMuNWEuNzUuNzUgMCAxIDAgMC0xLjUuNzUuNzUgMCAwIDAgMCAxLjVabTguNS00LjVhLjc1Ljc1IDAgMSAwIDAtMS41Ljc1Ljc1IDAgMCAwIDAgMS41Wk01IDMuMjVhLjc1Ljc1IDAgMSAwIDAgLjAwNVYzLjI1WiIvPjwvc3ZnPg%3D%3D)](https://github.com/NVIDIA/aicr/pull/1730)
-[![Qwen Code: 5 pull requests merged](https://img.shields.io/badge/Qwen_Code-8250df?style=for-the-badge&logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxNiAxNiI%2BPHBhdGggZmlsbD0id2hpdGUiIGQ9Ik01LjQ1IDUuMTU0QTQuMjUgNC4yNSAwIDAgMCA5LjI1IDcuNWgxLjM3OGEyLjI1MSAyLjI1MSAwIDEgMSAwIDEuNUg5LjI1QTUuNzM0IDUuNzM0IDAgMCAxIDUgNy4xMjN2My41MDVhMi4yNSAyLjI1IDAgMSAxLTEuNSAwVjUuMzcyYTIuMjUgMi4yNSAwIDEgMSAxLjk1LS4yMThaTTQuMjUgMTMuNWEuNzUuNzUgMCAxIDAgMC0xLjUuNzUuNzUgMCAwIDAgMCAxLjVabTguNS00LjVhLjc1Ljc1IDAgMSAwIDAtMS41Ljc1Ljc1IDAgMCAwIDAgMS41Wk01IDMuMjVhLjc1Ljc1IDAgMSAwIDAgLjAwNVYzLjI1WiIvPjwvc3ZnPg%3D%3D)](https://github.com/QwenLM/qwen-code/pull/7258)
-[![llmfit: Strix Halo detection fix merged](https://img.shields.io/badge/llmfit-8250df?style=for-the-badge&logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxNiAxNiI%2BPHBhdGggZmlsbD0id2hpdGUiIGQ9Ik01LjQ1IDUuMTU0QTQuMjUgNC4yNSAwIDAgMCA5LjI1IDcuNWgxLjM3OGEyLjI1MSAyLjI1MSAwIDEgMSAwIDEuNUg5LjI1QTUuNzM0IDUuNzM0IDAgMCAxIDUgNy4xMjN2My41MDVhMi4yNSAyLjI1IDAgMSAxLTEuNSAwVjUuMzcyYTIuMjUgMi4yNSAwIDEgMSAxLjk1LS4yMThaTTQuMjUgMTMuNWEuNzUuNzUgMCAxIDAgMC0xLjUuNzUuNzUgMCAwIDAgMCAxLjVabTguNS00LjVhLjc1Ljc1IDAgMSAwIDAtMS41Ljc1Ljc1IDAgMCAwIDAgMS41Wk01IDMuMjVhLjc1Ljc1IDAgMSAwIDAgLjAwNVYzLjI1WiIvPjwvc3ZnPg%3D%3D)](https://github.com/AlexsJones/llmfit/pull/842)
-[![whichllm: Strix Halo detection fix merged](https://img.shields.io/badge/whichllm-8250df?style=for-the-badge&logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxNiAxNiI%2BPHBhdGggZmlsbD0id2hpdGUiIGQ9Ik01LjQ1IDUuMTU0QTQuMjUgNC4yNSAwIDAgMCA5LjI1IDcuNWgxLjM3OGEyLjI1MSAyLjI1MSAwIDEgMSAwIDEuNUg5LjI1QTUuNzM0IDUuNzM0IDAgMCAxIDUgNy4xMjN2My41MDVhMi4yNSAyLjI1IDAgMSAxLTEuNSAwVjUuMzcyYTIuMjUgMi4yNSAwIDEgMSAxLjk1LS4yMThaTTQuMjUgMTMuNWEuNzUuNzUgMCAxIDAgMC0xLjUuNzUuNzUgMCAwIDAgMCAxLjVabTguNS00LjVhLjc1Ljc1IDAgMSAwIDAtMS41Ljc1Ljc1IDAgMCAwIDAgMS41Wk01IDMuMjVhLjc1Ljc1IDAgMSAwIDAgLjAwNVYzLjI1WiIvPjwvc3ZnPg%3D%3D)](https://github.com/Andyyyy64/whichllm/pull/154)
+Every row is single-stream (one request at a time) on Vulkan/RADV, measured with direct `llama-bench`. [Raw logs and caveats](#headline-evidence).
 
-[![AMD Ryzen AI MAX+ 395](https://img.shields.io/badge/AMD-Ryzen_AI_MAX+_395-ED1C24?style=for-the-badge&logo=amd&logoColor=white)](#strix-halo-specs)
-[![Primary test system: 128GB unified memory](https://img.shields.io/badge/128GB-unified_memory-blue?style=for-the-badge)](#strix-halo-specs)
-[![Results from 13 Strix Halo systems or independent sources](https://img.shields.io/badge/13_systems%2Fsources-success?style=for-the-badge)](COMMUNITY_RESULTS.md)
-[![GitHub stars](https://img.shields.io/github/stars/hogeheer499-commits/strix-halo-guide?style=for-the-badge)](https://github.com/hogeheer499-commits/strix-halo-guide/stargazers)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow?style=for-the-badge)](LICENSE)
+This guide gives you one setup script and measurements from one 128GB Beelink GTR9 Pro. Community results are kept separate: [evidence from 13 systems and sources](SYSTEM_EVIDENCE_MATRIX.md).
 
-**Runs models up to 284B on one 128GB mini PC**, measured on a Beelink GTR9 Pro, with results from [13 systems and sources](SYSTEM_EVIDENCE_MATRIX.md). [Raw logs and caveats](#headline-evidence).
+<a id="by-a-contributor-to-llamacpp-lemonade-openais-net-sdk-and-nvidia-aicr"></a>
 
-Independent guide, not endorsed by AMD, any OEM or the projects named above.
+### Maintained by a software engineer with merged upstream fixes
+
+[![Merged upstream: 19 pull requests in 13 open-source projects](https://img.shields.io/badge/19_merged_in_13_projects-24292f?style=flat-square)](UPSTREAM_CONTRIBUTIONS.md)
+[![llama.cpp: pull request merged](https://img.shields.io/badge/llama.cpp-8250df?style=flat-square)](UPSTREAM_CONTRIBUTIONS.md#strix-halo-and-local-runtime-work-most-relevant-to-this-guide)
+[![Lemonade, the AMD-sponsored local AI server: pull request merged](https://img.shields.io/badge/Lemonade-8250df?style=flat-square)](https://github.com/lemonade-sdk/lemonade/pull/3004)
+[![llmfit: Strix Halo detection fix merged](https://img.shields.io/badge/llmfit-8250df?style=flat-square)](https://github.com/AlexsJones/llmfit/pull/842)
+[![whichllm: Strix Halo detection fix merged](https://img.shields.io/badge/whichllm-8250df?style=flat-square)](https://github.com/Andyyyy64/whichllm/pull/154)
+[![Qwen Code: 5 pull requests merged](https://img.shields.io/badge/Qwen_Code-8250df?style=flat-square)](https://github.com/QwenLM/qwen-code/pull/7258)
+
+[![AMD Ryzen AI MAX+ 395](https://img.shields.io/badge/AMD-Ryzen_AI_MAX+_395-ED1C24?style=flat-square&logo=amd&logoColor=white)](#strix-halo-specs)
+[![Primary test system: 128GB unified memory](https://img.shields.io/badge/128GB-unified_memory-blue?style=flat-square)](#strix-halo-specs)
+[![Results from 13 Strix Halo systems or independent sources](https://img.shields.io/badge/13_systems%2Fsources-success?style=flat-square)](COMMUNITY_RESULTS.md)
+[![GitHub stars](https://img.shields.io/github/stars/hogeheer499-commits/strix-halo-guide?style=flat-square)](https://github.com/hogeheer499-commits/strix-halo-guide)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow?style=flat-square)](LICENSE)
 
 ## Quick Start (6 Steps)
 
 Run a local LLM on the GPU of a 128GB AMD Strix Halo / Ryzen AI MAX+ 395 (Radeon 8060S) with Ubuntu 24.04, Ollama and Vulkan/RADV.
 
 1. **BIOS:** set the UMA frame buffer to 512MB if offered, otherwise the lowest value your vendor allows (often 2GB). Leave IOMMU enabled/default.
-2. **Ubuntu:** install Ubuntu 24.04 LTS directly on the hardware.
+2. **Ubuntu:** install Ubuntu 24.04 LTS Desktop directly on the hardware, on its current supported Ubuntu HWE kernel. If `uname -r` shows 6.8 (the GA track, the Server default), install `linux-generic-hwe-24.04` and reboot before step 3; `apt upgrade` alone does not move a GA installation to HWE. [Kernel details](#step-31-kernel-version).
 3. **Install:** run the [setup script](#setup-script) below. It adds the 128GB boot parameters `amdgpu.gttsize=131072 ttm.pages_limit=31457280 amdgpu.cwsr_enable=0`, upgrades Mesa/RADV and configures Ollama for Vulkan with `OLLAMA_VULKAN=1`, `OLLAMA_IGPU_ENABLE=1` and `HIP_VISIBLE_DEVICES=-1`.
 4. **Reboot** when the script prints `REBOOT REQUIRED`.
 5. **Check:** the boot check and the known-answer check must both end in `PASS`.
-6. **Chat:** run `ollama run qwen3.6:35b-a3b`, then confirm that `ollama ps` shows `100% GPU`.
+6. **Chat:** run `OLLAMA_HOST=http://127.0.0.1:11434 ollama run qwen3.6:35b-a3b`, then confirm that `OLLAMA_HOST=http://127.0.0.1:11434 ollama ps` shows `100% GPU`.
+
+**Choosing a model:** [What to run today](docs/models.md#what-can-i-run-with-my-ram) lists one starting model and command per RAM size.
 
 Another memory size (64/96/192GB)? The 128GB values do not carry over: use the [manual route](#phase-1-bios-configuration) and its [memory section](#step-32-configure-grub-boot-parameters). On Windows: the [Windows route](WINDOWS_START.md).
+
+![Rendered terminal transcript from the November 14 existing-host test: STRIX_CHECK=391 and ollama ps showing 100% GPU on test port 11445.](docs/assets/quickstart-gpu-terminal.png)
+
+Rendered from the transcript of a real run on the existing host (November 14, separate test port). Not a fresh hardware install. [Transcript and limits](data/raw/2026-11-14/ollama-0312-fresh-quickstart/README.md#answer-and-smoke-acceptance).
 
 ## Setup Script
 
 > [!IMPORTANT]
 > - **128GB-class systems on Ubuntu 24.04 only.** The script stops on any other OS, and when Linux sees less than 120GiB or more than about 136GiB of RAM.
-> - **Read [`setup.sh`](setup.sh) first.** It edits GRUB, adds the kisak Mesa PPA, runs `apt upgrade -y` and, on a machine without Ollama, installs Ollama 0.31.2, which has [published security advisories](SECURITY.md#security-status-of-pinned-components).
+> - **Read [`setup.sh`](setup.sh) first.** It edits GRUB, adds the kisak Mesa PPA and runs `apt upgrade -y`. A machine without Ollama gets **0.40.16**, checked in isolation on an existing host on 2026-11-16; a fresh install and a full reboot are not yet tested. [Test scope](LOCAL_CHAT_START.md#version-and-security-status) and [security limits](SECURITY.md#security-status-of-pinned-components).
 > - **No automatic rollback.** It is not a transactional installer: if it stops halfway, the changes made so far stay in place. Back up first and check [what you need](LOCAL_CHAT_START.md#before-you-install).
-> - **Not yet verified on a fresh install.** Fresh-install hardware qualification is pending. GPU answers and browser chat passed an isolated hardware check on October 15, 2026: [what has been checked](LOCAL_CHAT_START.md#version-and-security-status).
+> - **Tested in stages on Ollama 0.31.2; these checks do not qualify the new 0.40.16 pin.** A fresh Ubuntu VM (no GPU), a clean GPU container and the existing host passed their checks on November 12 and 14. Full hardware qualification is still open: it needs a fresh install on the machine itself, via USB. [Evidence and limits](LOCAL_CHAT_START.md#version-and-security-status).
 
 **Step 3: install.** Run this as your normal user, not as root. It stops at the first command that fails:
 
@@ -72,15 +83,16 @@ It should show `100% GPU`. An empty list means the model has already unloaded: r
 
 **Keep Ollama local.** It has no password. The script binds it to `127.0.0.1` and the answer check confirms that.
 
-**Working?** Choose a [model for your RAM and task](docs/models.md#what-can-i-run-with-my-ram) or add [browser chat](LOCAL_CHAT_START.md#2-optional-browser-ui-linux-docker-engine). **Stuck?** Stop at the first error and use [If a step fails](LOCAL_CHAT_START.md#if-a-step-fails); [Get local AI running, step by step](LOCAL_CHAT_START.md) shows what every step should print.
+**Working?** Choose a [model for your RAM and task](docs/models.md#what-can-i-run-with-my-ram) or add [browser chat](LOCAL_CHAT_START.md#2-optional-browser-ui-linux-docker-engine).
+
+**Stuck?** Stop at the first error and use [If a step fails](LOCAL_CHAT_START.md#if-a-step-fails); [Get local AI running, step by step](LOCAL_CHAT_START.md) shows what every step should print. Still stuck after that? I can help on your own machine in one remote session for a fixed price: [Setup Rescue](SERVICES.md).
+
+New measurements are published as releases. To be notified, choose **Watch → Custom → Releases** at the top of this page.
 
 Existing installations, version pinning, the `curl | bash` route and how to undo the changes: [Setup Script Details](#setup-script-details).
 
-## What This Gives You
-
-- **A clear setup route.** The settings that matter on this chip, from the BIOS memory option to the one Ollama setting without which measured builds quietly run on the CPU, in one [step-by-step start route](LOCAL_CHAT_START.md) that shows the expected result of every step.
-- **A model for your RAM and task.** [What can I run with my RAM?](docs/models.md#what-can-i-run-with-my-ram) gives a starting point from 32GB to 192GB and shows which route was tested here and which are candidates. [Best Known Profiles](BEST_KNOWN_PROFILES.md) has the measured settings and speeds.
-- **Know what's tested.** See which settings have been tested, what is still experimental, and which [known failures you can avoid](#things-that-dont-work-dont-waste-your-time). If something goes wrong, use the [troubleshooting steps](#troubleshooting). Every headline number links to its [raw evidence](#headline-evidence) or carries an explicit caveat.
+<a id="what-this-gives-you"></a>
+<a id="use-this-guide-if"></a>
 
 ## Start Here
 
@@ -91,128 +103,7 @@ Existing installations, version pinning, the `curl | bash` route and how to undo
 | Fix something that is not working | [Troubleshooting](#troubleshooting) |
 | Decide what to buy | [Choose a system for your task](docs/best-strix-halo-mini-pc.md) and [Buyer Use Cases](BUYER_USE_CASES.md) |
 
-Also: [website](https://strixhaloguide.com/) · [Qwen3.8](QWEN38_STRIX_HALO.md) · [reproduce a result](REPRODUCIBILITY.md) · [vendor/reviewer brief](ONE_PAGE_BRIEF.md).
-
-## Use This Guide If
-
-- You own, ordered, review, sell, or are evaluating a Strix Halo / Ryzen AI MAX system for local AI.
-- You want a working route and the evidence needed to understand where it transfers—or fails to transfer—to another system.
-- You need independent buyer guidance that can coexist with future disclosed vendor or affiliate relationships.
-
-A complete, practical guide to running large language models locally on AMD Strix Halo / Ryzen AI MAX+ 395 systems with Radeon 8060S (`gfx1151`) and 96GB/128GB unified memory.
-
-Covers BIOS config, Ubuntu 24.04/kernel setup, Ollama, `llama.cpp` Vulkan/RADV, ROCm/HIP experiments, vLLM notes, 70B/120B and selected 284B GGUF capacity evidence, benchmarks, raw logs, and reproducibility checks.
-
-AMD now publicly frames Ryzen AI Halo-class systems as a local-AI and developer-platform direction. This repository is the independent practical layer: copyable setup, measured rows, raw evidence, failures, and community reproductions. It is not official AMD or OEM endorsement. See [`RYZEN_AI_HALO_CONTEXT.md`](RYZEN_AI_HALO_CONTEXT.md).
-
-Project website: <https://strixhaloguide.com/>. This GitHub repository remains the source of truth for setup commands, benchmark claims, and raw evidence.
-
-What you get:
-
-- A copyable Ubuntu + Vulkan/RADV setup for Ollama and `llama.cpp`.
-- Workload-to-model/backend recommendations instead of one undifferentiated leaderboard.
-- Direct, API/server, MTP/speculative, concurrency, capacity, power, NPU, RPC, first-party, and community claims kept separate.
-- Headline rows linked to CSVs, raw logs, charts or explicit `n/a`, plus preserved failures and corrections.
-- Cross-OEM evidence covering 13 systems or independent sources from 10 credited community benchmark contributors.
-
-> Measured primarily on one Beelink GTR9 Pro. Community results are kept separate from local headline claims. This repository ships docs, scripts, data, and charts only; no `.exe`, binary `.zip`, browser extensions, or model weights. Raw evidence, commands, caveats, and corrections are linked so results can be checked instead of taken on trust.
-
-[Quick Start](#quick-start-6-steps) | [Qwen3.8](QWEN38_STRIX_HALO.md) | [Profiles](BEST_KNOWN_PROFILES.md) | [Current Models](CURRENT_MODELS.md) | [Evidence](#headline-evidence) | [Community](COMMUNITY_RESULTS.md) | [Reproduce](#reproduce-one-headline-result) | [Contribute](CONTRIBUTING.md)
-
-If this guide saves you setup or research time, a GitHub star helps other Strix
-Halo owners find it; a reproducible result or correction helps even more.
-
-| Need | Source of truth |
-| --- | --- |
-| Full beginner route | [Install, check the result and fix errors](LOCAL_CHAT_START.md); [manual reference](#phase-1-bios-configuration) |
-| Current Qwen3.8 decision | [`QWEN38_STRIX_HALO.md`](QWEN38_STRIX_HALO.md) and [`data/qwen38_route_matrix.csv`](data/qwen38_route_matrix.csv) |
-| Known-good workload profiles | [`BEST_KNOWN_PROFILES.md`](BEST_KNOWN_PROFILES.md) and [`data/best_known_profiles.csv`](data/best_known_profiles.csv) |
-| Auditable benchmark claims | [Headline Evidence](#headline-evidence), [`data/headline_claims.csv`](data/headline_claims.csv), and [`data/raw/`](data/raw/) |
-| Cross-OEM buyer evidence | [`SYSTEM_EVIDENCE_MATRIX.md`](SYSTEM_EVIDENCE_MATRIX.md), [`COMMUNITY_RESULTS.md`](COMMUNITY_RESULTS.md), and [`BUYER_PATH_VALIDATION.md`](BUYER_PATH_VALIDATION.md) |
-| Current blockers and test priorities | [`CURRENT_MODELS.md`](CURRENT_MODELS.md), [`ROCM_VLLM_BUGWATCH.md`](ROCM_VLLM_BUGWATCH.md), and [`data/current_test_queue.csv`](data/current_test_queue.csv) |
-
-## Maintenance And Evidence Status
-
-[![Date of the last broad evidence review](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fhogeheer499-commits%2Fstrix-halo-guide%2Fmain%2Fdata%2Fpublic_state.json&query=%24.evidence_reviewed&label=evidence%20reviewed&color=0ea5e9&style=flat)](#maintenance-and-evidence-status)
-[![Validate](https://img.shields.io/github/actions/workflow/status/hogeheer499-commits/strix-halo-guide/validate.yml?branch=main&label=validate&style=flat)](https://github.com/hogeheer499-commits/strix-halo-guide/actions/workflows/validate.yml)
-
-**Maintenance update: November 8, 2026.** Model choices by RAM and task, corrected setup evidence, selected release and issue states, 192GB order phases and service details: [MAINTENANCE_REVIEW_2026-11-08.md](MAINTENANCE_REVIEW_2026-11-08.md). The [November 9 broad evidence review](ACTIVE_EVIDENCE_REVIEW_2026-11-09.md) follows this scoped update; historical measurements keep their original dates.
-
-**Current evidence state, November 9, 2026 review:** Qwen3.8 27B is
-measured through the official Ollama route, labelled as Ollama-default MTP drafting; a matched
-control on Ollama 0.32.15 (2026-09-26) measured 12.89 t/s without drafting versus 22.71 t/s with
-default MTP. See [the active-evidence review](ACTIVE_EVIDENCE_REVIEW_2026-11-09.md); the
-[September 26 review](ACTIVE_EVIDENCE_REVIEW_2026-09-26.md) keeps its original wording. The August 30 b10687 Vulkan sentinel and Flash-Next
-scout are indexed with their own stack and caveats; see
-[the measured update](BENCHMARKS.md#2026-08-30-vulkan-sentinel-and-flash-next-scout).
-The [November 9 availability check](ROCM_VLLM_BUGWATCH.md#november-9-2026-broad-recheck)
-records Ollama 0.40.15, `llama.cpp` v0.9.0 and numbered prerelease b12211 as
-available, not measured or qualified here. The [security recheck](SECURITY.md#november-9-2026-recheck)
-adds published reports affecting older pins, including Ollama's pull API and
-llama.cpp parser/GGUF/RPC paths. Storefront blocks and advisory-feed limits are
-explicit in the review. The
-machine-readable freshness record is [`data/public_state.json`](data/public_state.json).
-
-Older changes are in the [Changelog](#changelog).
-
-## 20-Second Summary
-
-| Question | Current answer |
-| --- | --- |
-| Best beginner route | Ollama with Vulkan/RADV. The fully reboot-qualified general baseline remains 0.31.2; Qwen3.8 is separately measured on 0.32.13. Available Ollama 0.40.15 (November 9 check, not qualified; 0.34.2 passed isolated controls on September 19) still needs the controlled upgrade/reboot matrix; the revised installer itself is not yet fresh-install/upgrade qualified. |
-| Current Qwen3.8 route | Official Qwen3.8 27B `Q4_K_M` measured 292.49 prompt t/s and 20.42 generation t/s through the Ollama API with Ollama-default MTP drafting (`draft_num_predict 4`; not a no-draft result); a separate matched control on Ollama 0.32.15 (2026-09-26) measured 12.89 t/s without drafting versus 22.71 t/s with default MTP; image, tools, thinking, and exact retrieval through 50,059 prompt tokens passed. [Read the route comparison.](QWEN38_STRIX_HALO.md) |
-| Fast direct 30B-class route | Qwen3-Coder 30B-A3B `Q4_K_S` reached 100.99 tg128 on official b9851; it is a speed-first quant, not the balanced default. |
-| Largest direct GGUF tested | DeepSeek V4 Flash 284B `UD-IQ2_XXS` loaded as a 90.86GB low-bit artifact and measured 13.27 tg128; capacity proof, not broad quality. |
-| Experimental server frontier | Repeat-confirmed local MTP/server profiles reach 101-141 t/s, but prompt shape, draft acceptance, runtime, and quant are part of each claim. |
-| Cross-system confidence | 13 systems or independent sources and 10 credited community benchmark contributors, with community data separated from first-party Beelink rows. |
-| Trust model | Every headline maps to structured/raw evidence or an explicit caveat; failed paths and negative results remain public. |
-| Commercial independence | No affiliate links are present as of September 19, 2026. Future affiliate/vendor support must be disclosed and cannot buy ranking, positive conclusions, or removal of accurate negative findings. |
-
-## What You Can Run: Quick Snapshot
-
-This is the quick "what can I actually run on my AI PC?" view. It is not the full benchmark list; see [What You Can Run](#what-you-can-run) for more models and [Headline Evidence](#headline-evidence) for the audit trail.
-
-| What you want to do | Measured local result | Practical takeaway | Evidence |
-|---------------------|-----------------------|--------------------|----------|
-| Fastest direct 30B-class Qwen MoE row | Qwen3-30B-A3B-Instruct-2507 IQ4_XS: 100.04 t/s direct llama.cpp Vulkan/RADV on b9467; b9544 control measured 103.18 tg128 r10 | First local direct `llama-bench` row above 100 t/s. Treat it as a separate general-instruct Qwen route, not as a Qwen3-Coder replacement or balanced-default claim. | [`headline claims`](data/headline_claims.csv), [`raw r50`](data/raw/2026-06-02/qwen3-30b-a3b-2507-direct-scout/qwen3-30b-2507-iq4xs-b9467-r50.csv), [`b9544 control`](data/raw/2026-06-07/latest-llamacpp-b9544-regression/) |
-| Fastest current small-MoE scout | LFM2.5 8B-A1B Q4_K_M: 168.96 tg128 in pp512/tg128, 170.02 t/s generation-only, b9544 control at 176.48 tg128 r10 | Shows how fast newer small active-parameter MoE routes can be on Strix Halo. Do not compare it as a 30B-class coding/reasoning replacement. | [`headline claims`](data/headline_claims.csv), [`raw latest/int-dot`](data/raw/2026-06-05/latest-llamacpp-intdot-regression/), [`b9544 control`](data/raw/2026-06-07/latest-llamacpp-b9544-regression/) |
-| Fastest local coding speed | Qwen3-Coder 30B-A3B Q4_K_S: 100.99 t/s direct llama.cpp Vulkan/RADV on the official b9851 release binary; older strict-clean b9179 row measured 98.51 t/s | Speed-first quant candidate. Use it when raw t/s matters and you accept the quality tradeoff. This is direct `llama-bench`, not MTP/server speculation. | [`headline claims`](data/headline_claims.csv), [`b9851 raw r50`](data/raw/2026-06-30/latest-llamacpp-b9851-vulkan-sentinel/qwen3-coder-q4ks-b9851-p512-n128-r50.csv), [`older strict-clean raw r50`](data/raw/2026-05-16/break-97-24-strict-noise-settings/b9179-q4-k-s-r50.csv) |
-| Fast balanced local coding model | Qwen3-Coder 30B-A3B UD-Q4_K_XL: 96.76 t/s direct llama.cpp Vulkan/RADV on current b9049 | Coding-speed row for the balanced quant: a speed measurement, not a coding-quality ranking. Third-party quality signals and public scores are in [`docs/models.md`](docs/models.md). | [`headline claims`](data/headline_claims.csv), [`raw run`](data/raw/2026-05-07/max-performance-campaign/benchmarks/qwen3-coder-top-confirm-r20/guide.csv) |
-| Newer Qwen coding model | Qwen3-Coder-Next 80B-A3B IQ4_XS: 61.91 t/s direct llama.cpp Vulkan/RADV on b9467 | Modern coding-model row for people who want current Qwen Coder-Next rather than the older 30B speed headline. Use it for capability/currentness, not maximum raw t/s. | [`benchmarks CSV`](data/benchmarks.csv), [`raw run`](data/raw/2026-06-02/modern-model-clean-followup/) |
-| Easy local chat setup | Qwen3.6 35B-A3B Q4_K_M: 60.57 t/s warm API generation through the normal Ollama 0.31.2 system service with `OLLAMA_IGPU_ENABLE=1`; vision, service restart, and full-host reboot persistence passed | This is the copyable default for model pulling, Open WebUI, vision, and simple local chat. A later controlled local-binary comparison measured 0.31.1/0.31.2/0.32.0 at 72.55/73.19/73.20 t/s, so do not treat the earlier 60.57-versus-71.82 gap as a version-wide regression. | [`headline claims`](data/headline_claims.csv), [`raw service run`](data/raw/2026-07-10/ollama-0312-buyer-path/), [`raw controlled comparison`](data/raw/2026-07-16/ollama-0311-0312-0320-controlled/) |
-| Fine-tune, export, and reload a local model | Pinned ROCm 7.2 Unsloth route: Radeon GPU gate, one SFT step, checkpoint inference, `Q4_K_M` GGUF export, ROCm `llama.cpp` inference, and post-restart artifact load all passed | End-to-end developer workflow evidence on a retail box. The Qwen3 0.6B one-step run is a plumbing smoke, not a quality or performance headline. | [`Unsloth guide`](UNSLOTH_STRIX_HALO.md), [`raw evidence`](data/raw/2026-07-21/unsloth-rocm72-train-export-smoke/) |
-| Fast all-rounder direct path | Qwen3.6 35B-A3B UD-Q4_K_M: 62.56 t/s direct llama.cpp Vulkan/RADV on current b9049 | Use this when you care more about speed and control than the easiest UI. | [`headline claims`](data/headline_claims.csv), [`raw run`](data/raw/2026-05-07/latest-stack-rerun/clean-b9049-rerun/qwen36-35b-b9049-clean-r20.csv) |
-| Fastest Qwen3.6 direct path | Qwen3.6 35B-A3B Q4_0: 81.30 t/s direct llama.cpp Vulkan/RADV on current b9049 | Speed-first option. Use the default/balanced quant if quality matters more than raw t/s. | [`max campaign`](data/max_performance_campaign.csv), [`raw run`](data/raw/2026-05-07/max-performance-campaign/benchmarks/qwen36-top-confirm-r20/q4-0-ub2048.csv) |
-| Qwen3.6 27B dense control | Official Qwen3.6 27B MTP Q8_0: 7.61-7.74 t/s without MTP, 14.59-14.69 t/s with the best MTP setting; a direct b9467 `llama-bench` follow-up measured 7.70 t/s tg128 | Useful practical row for people comparing 27B versus 35B-A3B. It runs, but this dense Q8 route is much slower than the 35B-A3B MoE paths and is not a speed candidate. | [`Performance notes`](PERFORMANCE_NOTES.md#qwen36-27b-mtp-q8_0-status), [`MTP CSV`](data/mtp_speculative.csv), [`raw b9235`](data/raw/2026-05-19/qwen36-27b-mtp-q8-llamacpp-9235/), [`raw latest`](data/raw/2026-06-01/qwen36-27b-mtp-latest-de6f727/), [`raw b9467`](data/raw/2026-06-02/reddit-look-int-dot-reproduction/) |
-| Experimental Qwen3.6 MTP server path | Qwen3.6 35B-A3B MTP IQ4_XS-Q8nextn: 101.16 t/s best local Beelink six-prompt average on b9360, with t16 repeats at 101.15 / 101.10 / 101.06 t/s; first GMKtec community reproduction reached 93.29 t/s on b9235 | Advanced speculative-decoding route. Useful if you are testing a local API server; keep separate from direct `llama-bench`. | [`MTP notes`](MTP_SPECULATIVE_DECODING.md), [`MTP CSV`](data/mtp_speculative.csv), [`local raw`](data/raw/2026-05-27/latest-llamacpp-b9360/), [`GMKtec raw`](data/raw/2026-05-19/community-gmktec-mtp-issue18/) |
-| Experimental Gemma 4 QAT MTP server path | Gemma 4 26B-A4B QAT UD-Q4_K_XL + matched Q4_0 MTP head: 110.00 t/s best repeat, 107.42 t/s T3-only repeat, 102.69 t/s cold repeat, 73.96 t/s no-spec baseline on ac4cddeb0 | Historical server throughput, not a practical recommendation: six sampled saved coding answers failed their tasks in both no-spec and MTP records; see the [saved-output review](BEST_KNOWN_PROFILES.md#historical-throughput-sampled-coding-outputs-failed). These are server/speculative results, separate from direct `llama-bench`. | [`headline claims`](data/headline_claims.csv), [`MTP CSV`](data/mtp_speculative.csv), [`warm raw`](data/raw/2026-06-11/gemma4-26b-qat-mtp-sixprompt-ac4cddeb/), [`cold raw`](data/raw/2026-06-12/gemma4-26b-qat-mtp-cold-repeat-ac4cddeb/), [`T3-only raw`](data/raw/2026-06-12/gemma4-26b-qat-mtp-t3-only-repeat-ac4cddeb/) |
-| Official Gemma 4 31B QAT multimodal route | Official Q4_0 GGUF: 308.28 pp512 / 11.38 tg128 direct on b10066; narrow text, `STRIX 395` vision, and native calculator tool-call smokes passed | Current dense Google-model compatibility route for buyers who value text, vision, and tools over maximum decode speed. The matched Q8_0 DFlash sidecar loaded but was slower on the measured 5.5K/21.9K synthetic prompt shapes because acceptance stayed low. | [`benchmarks CSV`](data/benchmarks.csv), [`MTP CSV`](data/mtp_speculative.csv), [`raw evidence`](data/raw/2026-07-18/gemma4-31b-qat-dflash-b10066/) |
-| Experimental CHADROCK ROCmFP4 MTP server path | CHADROCK ACE/SABER 35B ROCmFP4 through `ciru-ai/ROCmFPX`: 141.37 t/s mean across three repeats on the exact 3946-token reference profile, with 100% mean draft acceptance | Fastest repeat-confirmed server/speculative reference profile in the guide, but not a universal speed. Separate 1K/8K/16K profiles measured 78.00/83.85/107.23 t/s as acceptance changed. Treat as advanced ROCmFPX/CHADROCK evidence, not a direct `llama-bench` replacement. | [`ROCMFP4_CHADROCK.md`](ROCMFP4_CHADROCK.md), [`raw stability profile`](data/raw/2026-07-16/rocmfpx-chadrock-stability-profile/), [`MTP CSV`](data/mtp_speculative.csv) |
-| Frontier-size agent server | Step 3.7 Flash 198B-A11B ROCmFPX Q3 plus Q8 MTP draft: 23.84 t/s matched 4K no-spec baseline, 34.50 t/s 4K MTP, 33.83 t/s 16K MTP, native tool-call pass, and 256K allocation | Shows the capacity and agent value of 128GB unified memory rather than chasing the fastest small-model row. Advanced pinned runtime; server/MTP result, and the 48K row has one repeat. | [`ROCmFPX guide`](ROCMFP4_CHADROCK.md#step-37-q3-qualityplus-first-party-reproduction), [`raw evidence`](data/raw/2026-07-16/step37-rocmfpx-q3-qualityplus/), [`MTP CSV`](data/mtp_speculative.csv) |
-| 80B MoE coding/reasoning experiments | Qwen3-Next 80B-A3B UD-Q4_K_XL: 59.06 t/s direct llama.cpp Vulkan/RADV on b9172 | Historical May 80B Qwen-family path measured here; use when model size and 256K context matter more than smallest footprint. | [`headline claims`](data/headline_claims.csv), [`raw r20`](data/raw/2026-05-16/latest-stack-b9172/qwen3-next-confirm-r20/qwen3-next-80b-b9172-ub1024-r20.csv) |
-| Open-weight 120B reasoning model | gpt-oss-120b MXFP4: 55.57 t/s direct llama.cpp Vulkan/RADV on current b9049 | 128GB unified memory can run a 117B-parameter MoE locally; this is speed evidence, not a model-quality eval. | [`headline claims`](data/headline_claims.csv), [`raw run`](data/raw/2026-05-07/max-performance-campaign/benchmarks/gpt-oss-120b-long-context-vulkan/) |
-| Current 120B-class GGUF capacity route | Nemotron 3 Super 120B-A12B UD-IQ4_XS: 18.43 t/s direct llama.cpp Vulkan/RADV, b9544 control at 18.93 tg128 r3 | Answers a different buyer question: yes, a current 120B-class MoE GGUF route can run directly on one 128GB Strix Halo box. | [`headline claims`](data/headline_claims.csv), [`raw latest/int-dot`](data/raw/2026-06-05/latest-llamacpp-intdot-regression/), [`b9544 control`](data/raw/2026-06-07/latest-llamacpp-b9544-regression/) |
-| Current NVIDIA Omni/FP4 route | The same Nemotron 3 Nano Omni MXFP4 artifact improved from 56.56 tg128 on b9747 to 64.26 on b10034; a separate NVFP4 + F16 projector route measured 53.21 tg128 and correctly read `STRIX 395` from an image | Shows both current runtime maintenance and a first-party image-capable Nemotron route. The OCR check is not broad vision/audio/video validation and neither row replaces the Qwen speed headlines. | [`benchmarks CSV`](data/benchmarks.csv), [`raw MXFP4 sentinel`](data/raw/2026-07-16/nemotron-omni-mxfp4-b10034-sentinel/), [`raw multimodal scout`](data/raw/2026-07-16/nemotron-omni-nvfp4-multimodal/) |
-| Current agent/reasoning scouts | Nemotron Cascade 2 30B-A3B `IQ4_XS`: 78.95 tg128; Qwen AgentWorld 35B-A3B `UD-IQ4_XS`: rate withheld pending retained-run provenance with a correct terminal-world smoke and 128K allocation pass | These answer current-model and agent-use-case questions without pretending every new model is a speed headline. Cascade's forced no-think prefix did not hide reasoning; AgentWorld's 128K result is an allocation smoke, not a filled-context quality claim. | [`CURRENT_MODELS.md`](CURRENT_MODELS.md), [`Cascade evidence`](data/raw/2026-07-16/nemotron-cascade2-iq4xs/), [`AgentWorld evidence`](data/raw/2026-07-16/agentworld-iq4xs/) [Curator: exact retained-run disagreement](EVIDENCE_CORRECTIONS.md#agentworld-retained-run-disagreement); rate provenance pending. |
-| Local API for tools or several clients | Qwen3-Coder 30B-A3B b9979: 228.18 aggregate t/s stock at np8; opt-in density+dense16 reached 234.12 at np9, while density alone reached 266.07 at np16 | A software dispatch cliff, not memory capacity, can limit multi-user value. Keep stock for low concurrency; advanced users should compare density Vulkan and ROCm at their exact target. | [`MOE_CONCURRENCY.md`](MOE_CONCURRENCY.md), [`summary CSV`](data/moe_density_gate_summary.csv), [`30B chart`](charts/moe_density_gate_30b.svg) |
-| FP16 vLLM at 8-16 concurrent requests | Official ROCm 7.14 image, PyTorch 2.11, Qwen3-0.6B: `TORCH_BLAS_PREFER_HIPBLASLT=1` improved aggregate throughput by 40.50% / 38.96% / 41.54% at concurrency 8/9/16 | This reproduces AMD's Ryzen AI batch-8+ workaround without changing the host. It is a small-model FP16 server A/B, not a direct GGUF or 27B/35B claim; concurrency 4 was slightly slower. | [`ROCm/vLLM notes`](ROCM_VLLM_BUGWATCH.md), [`processed A/B`](data/rocm_714_hipblaslt_ab.csv), [`raw evidence`](data/raw/2026-07-16/rocm-714-vllm-hipblaslt-ab/) |
-| Historical ROCm/HIP `llama.cpp` allocation smoke | Official b10046, Qwen3-0.6B Q8_0: 4666.05 pp512 / 208.73 tg128; full 120,124 MiB free UMA detected and `ROCm_Host` buffers allocated | Reproduced full-UMA discovery without `HSA_OVERRIDE_GFX_VERSION`, but open issue #26209 and the model-scoped [v0.4.1 mitigation controls](RUNTIME_QUALIFICATION_2026-09-19.md) do not make the tiny smoke qualify long-context, multimodal, multi-slot, or practical-model correctness. | [`ROCm/HIP notes`](ROCM_VLLM_BUGWATCH.md), [`raw evidence`](data/raw/2026-07-16/llamacpp-b10046-rocm-integrated-host-buffer/) |
-| Long documents or codebase context | Qwen3.6 35B-A3B: 32.23 t/s decode after a filled 128K KV cache | Long-context use is possible, but prompt ingestion cost matters. | [`filled KV CSV`](data/filled_kv_decode.csv), [`chart`](charts/filled_kv_decode.svg) |
-| Large-model proof point | MiniMax M2.7 230B-class MoE loaded and generated locally; Llama 4 Scout 109B measured 18.32 t/s historically | 128GB unified memory makes very large local models practical on one compact PC, but capacity and speed are different wins. | [`CURRENT_MODELS.md`](CURRENT_MODELS.md), [`benchmarks CSV`](data/benchmarks.csv) |
-
-## Use This If You Want
-
-| Goal | Start with | Why | Evidence |
-|------|------------|-----|----------|
-| Easiest local chat | Ollama 0.31.2 system service with Vulkan/RADV | normal install path; model pulling, vision, restart/reboot persistence, and Open WebUI compatibility. Local is not automatically private: prompts can end up in logs and caches, see [`SECURE_LOCAL_AI.md`](SECURE_LOCAL_AI.md#the-short-version) | 60.57 t/s fully qualified service run; controlled isolated 0.31.1/0.31.2/0.32.0 binaries later measured 72.55-73.20 t/s, [`data/benchmarks.csv`](data/benchmarks.csv) |
-| Fast coding or scripts on one machine | `llama-server` Vulkan/RADV | fastest measured Qwen3.6 path at 1-4 parallel requests | [`SERVER_SHOOTOUT.md`](SERVER_SHOOTOUT.md) |
-| Speculative decoding experiments | `llama-server` MTP on current master / ROCmFPX | measured server speedups on Qwen3.6 MTP GGUFs, Gemma 4 QAT matched MTP heads, and CHADROCK ROCmFP4; Qwen3.6 reached about 101.1 t/s on b9360, Gemma 4 26B-A4B QAT reached 110.0 t/s best-repeat, and the exact CHADROCK reference profile averaged 141.37 t/s over three repeats at 100% draft acceptance | [`MTP_SPECULATIVE_DECODING.md`](MTP_SPECULATIVE_DECODING.md), [`ROCMFP4_CHADROCK.md`](ROCMFP4_CHADROCK.md), [`data/mtp_speculative.csv`](data/mtp_speculative.csv) |
-| Several local tools or users hitting one API | Start with stock Vulkan up to 8; above that, compare opt-in density Vulkan and Lemonade ROCm on the exact model | b9979 repeats show density recovers the Vulkan np9 cliff, but the backend winner differs between the tested 30B and 80B models | [`MOE_CONCURRENCY.md`](MOE_CONCURRENCY.md), [`data/moe_density_gate_summary.csv`](data/moe_density_gate_summary.csv) |
-| Long local documents or codebase context | `llama-server` Vulkan/RADV first, test ROCm/HIP for prompt-heavy ingestion | 128K prompt plus generation completed; HIP can win prompt processing | [`data/filled_kv_decode.csv`](data/filled_kv_decode.csv), [`BACKEND_CROSSOVER.md`](BACKEND_CROSSOVER.md) |
-| Prompt-heavy ROCm experiments | Keep a reproducible ROCm/HIP + ZenDNN path available, but do not treat it as a decode-speed headline. | A community Beelink GTR9 Pro on CachyOS / kernel 7.0.11 / ROCm 7.2.4 / ZenDNN measured Qwen3.6 27B MTP `UD-Q6_K_XL` at 303.20 pp5000 on ROCm versus 155.89 pp5000 on Vulkan, while decode stayed around 8 t/s on both backends. | [`BACKEND_CROSSOVER.md`](BACKEND_CROSSOVER.md#community-beelink-cachyos-rocmzendnn-crossover), [`COMMUNITY_RESULTS.md`](COMMUNITY_RESULTS.md#beelink-gtr9-pro-cachyos-rocmzendnn-crossover) |
-| NPU sidecar work | Treat the NPU as a possible low-overhead sidecar, not as a replacement for the main iGPU LLM path. | A ciru-ai GMKtec EVO-X2 NixOS artifact kept IOMMU enabled and measured only +3.29% main 64k iGPU workload latency with concurrent NPU load, versus +68.96% with a comparable iGPU auxiliary load. The same package reports FastFlowLM-NPU LFM2.5 1.2B at 32k around 1646 prompt tok/s, 38.18 decode tok/s, and about 2.09GiB RSS. | [`COMMUNITY_RESULTS.md#gmktec-evo-x2-nixos--npu--rocmfp4-evidence-package`](COMMUNITY_RESULTS.md#gmktec-evo-x2-nixos--npu--rocmfp4-evidence-package), [`data/community_ciru_evox2_metrics.csv`](data/community_ciru_evox2_metrics.csv) |
-| vLLM-style serving experiments | Start with isolated ROCm containers; for ROCm 7.14 plus PyTorch before 2.14, A/B `TORCH_BLAS_PREFER_HIPBLASLT=1` at batch 8+ | The local Qwen3-0.6B FP16 A/B measured about 39-42% more aggregate throughput at concurrency 8/9/16. This validates the setting and container path, but no practical 27B/35B vLLM throughput claim exists yet. | [`processed A/B`](data/rocm_714_hipblaslt_ab.csv), [`ROCM_VLLM_BUGWATCH.md`](ROCM_VLLM_BUGWATCH.md) |
-| Sustained inference on a Corsair/Sixunited AXB35 system | Verify the expected EC/fan module and dependent services after every kernel update before applying a clock cap. | A strict three-system campaign found a useful 2400 MHz fleet tradeoff, but historical journals also showed missing `ec_su_axb35` modules and failed fan services after updates. The root cause remains unresolved and the cap is not universal. | [`THERMAL_STABILITY.md`](THERMAL_STABILITY.md), [`data/community_thermal_sclk.csv`](data/community_thermal_sclk.csv) |
+Also: [website](https://strixhaloguide.com/) · [Qwen3.8](QWEN38_STRIX_HALO.md) · [reproduce a result](REPRODUCIBILITY.md).
 
 ## Community-Tested Rules Of Thumb
 
@@ -253,22 +144,6 @@ Have a Strix Halo / Ryzen AI MAX system? Please share results, even if they are 
 - Current community reports live in [`COMMUNITY_RESULTS.md`](COMMUNITY_RESULTS.md), [`COMMUNITY_NIMO.md`](COMMUNITY_NIMO.md), [`COMMUNITY_RPC.md`](COMMUNITY_RPC.md), [`USB4_CLUSTER_TUNING.md`](USB4_CLUSTER_TUNING.md), and the `community_*` CSVs listed in [`data/README.md`](data/README.md).
 - See [`SHARE.md`](SHARE.md) for short Reddit/HN/forum text and the current social preview image if you want to share the guide.
 
-## For Vendors, Partners, And Reviewers
-
-This guide is primarily a technical resource for AMD Strix Halo local-AI users. For vendors, reviewers, and partners, it also documents a reproducible way to reduce buyer setup friction and validate real-world local-AI use cases without weakening independent benchmark discipline.
-
-Start with the public [vendor and reviewer overview](https://strixhaloguide.com/partners/), then inspect the linked GitHub evidence, raw artifacts, negative results, disclosure policy, and upstream contribution record here.
-
-Start with [`ONE_PAGE_BRIEF.md`](ONE_PAGE_BRIEF.md) and [`PARTNERSHIP.md`](PARTNERSHIP.md). Supporting docs cover [`SPONSORSHIP.md`](SPONSORSHIP.md), [`VENDOR_DISCLOSURE.md`](VENDOR_DISCLOSURE.md), [`BUYER_USE_CASES.md`](BUYER_USE_CASES.md), [`SPONSOR_ROADMAP.md`](SPONSOR_ROADMAP.md), and [`TRACTION.md`](TRACTION.md). How vendors can report a factual error, how vendor responses are recorded and how hardware provenance is disclosed: [How We Work With Vendors](VENDOR_DISCLOSURE.md#how-we-work-with-vendors).
-
-No affiliate links are present as of September 19, 2026. The links added on October 1, 2026
-were checked by URL pattern for tracking parameters and affiliate-network domains and none was
-found (the destinations themselves were not inspected). If monetized product
-links are added later, each relevant link will be labeled and recorded in the
-public [`affiliate link registry`](data/affiliate_link_registry.csv). Affiliate
-commission does not determine benchmark conclusions, product inclusion, or
-ranking.
-
 ## Best Current Setup Tested Here
 
 These are the AMD Strix Halo / Ryzen AI MAX+ 395 configurations behind this guide's measured results. Pick the starting point that matches what you want to do; each result applies to the exact versions it was recorded with.
@@ -276,8 +151,9 @@ These are the AMD Strix Halo / Ryzen AI MAX+ 395 configurations behind this guid
 New to local AI? Follow the [complete start route](LOCAL_CHAT_START.md). It
 keeps installation, the first answer, the GPU check and help with errors on one
 page, and treats a browser interface as the next step for daily use. The
-measured profiles below were recorded on an existing setup; they are not proof
-that a fresh run of the revised installer works.
+measured profiles below were recorded on an existing setup. Boot and answer
+checks passed after a fresh VM install/reboot, alongside separate GPU-container
+checks on November 12; a full fresh hardware install remains open.
 
 Choose the backend by what you are trying to do:
 
@@ -290,6 +166,21 @@ Choose the backend by what you are trying to do:
 | You are testing prompt-heavy, vLLM, or future server paths | Read [BACKEND_CROSSOVER.md](BACKEND_CROSSOVER.md) and [VLLM_BASELINE.md](VLLM_BASELINE.md). | Useful for prompt processing, batching, vLLM, and long-context experiments. |
 
 Once your first answer has passed its checks, choose a model and an interface for your daily work from [the start route](LOCAL_CHAT_START.md). To compare numbers, use the exact commands and evidence links in [Reproduce One Headline Result](#reproduce-one-headline-result), the [AI/search setup summary](STRIX_HALO_LOCAL_LLM_SETUP.md), [headline claim index](data/headline_claims.csv), and raw evidence under [`data/raw/`](data/raw/).
+
+<a id="20-second-summary"></a>
+
+### Runtime And Evidence Summary
+
+| Question | Current answer |
+| --- | --- |
+| Best beginner route | Ollama with Vulkan/RADV; **0.40.16 is the default for new installations**. It was checked in isolation on an existing host on 2026-11-16; a fresh install, a full reboot, normal service upgrade, browser integration and Qwen3.8 are not yet tested on it. [Evidence and boot-check failure](data/raw/2026-11-16/ollama-upgrade-qualification/). Historical 0.31.2 reboot and 0.32.13 Qwen3.8 measurements keep their original scope. |
+| Current Qwen3.8 route | Official Qwen3.8 27B `Q4_K_M` measured 292.49 prompt t/s and 20.42 generation t/s through the Ollama API with Ollama-default MTP drafting (`draft_num_predict 4`; not a no-draft result); a separate matched control on Ollama 0.32.15 (2026-09-26) measured 12.89 t/s without drafting versus 22.71 t/s with default MTP; image, tools, thinking, and exact retrieval through 50,059 prompt tokens passed. [Read the route comparison.](QWEN38_STRIX_HALO.md) |
+| Fast direct 30B-class route | Qwen3-Coder 30B-A3B `Q4_K_S` reached 100.99 tg128 on official b9851; it is a speed-first quant, not the balanced default. |
+| Largest direct GGUF tested | DeepSeek V4 Flash 284B `UD-IQ2_XXS` loaded as a 90.86GB low-bit artifact and measured 13.27 tg128; capacity proof, not broad quality. |
+| Experimental server frontier | Repeat-confirmed local MTP/server profiles reach 101-141 t/s, but prompt shape, draft acceptance, runtime, and quant are part of each claim. |
+| Cross-system confidence | 13 systems or independent sources and 10 credited community benchmark contributors, with community data separated from first-party Beelink rows. |
+| Trust model | Every headline maps to structured/raw evidence or an explicit caveat; failed paths and negative results remain public. |
+| Commercial independence | No affiliate links are present as of September 19, 2026. Future affiliate/vendor support must be disclosed and cannot buy ranking, positive conclusions, or removal of accurate negative findings. |
 
 ## Headline Evidence
 
@@ -307,7 +198,7 @@ Dates below are measurement dates. A row being from May does not mean it is stal
 | Fast balanced short-context coding MoE | 2026-05-07 | llama.cpp Vulkan/RADV b9049 | Qwen3-Coder 30B-A3B UD-Q4_K_XL | 96.76 tg128, 1320.52 pp512 | [`max campaign`](data/max_performance_campaign.csv) | [`raw run`](data/raw/2026-05-07/max-performance-campaign/benchmarks/qwen3-coder-top-confirm-r20/guide.csv) | n/a | max-performance r20 confirmation; previous b9010 peak was 97.24 t/s |
 | Default Qwen3.6 direct path | 2026-05-07 | llama.cpp Vulkan/RADV b9049 | Qwen3.6 35B-A3B UD-Q4_K_M | 62.56 tg128, 1059.45 pp512 | [`benchmarks`](data/benchmarks.csv) | [`raw run`](data/raw/2026-05-07/latest-stack-rerun/clean-b9049-rerun/qwen36-35b-b9049-clean-r20.csv) | [`chart`](charts/backend_spot_check.svg) | clean latest-stack r20 rerun; rounds to 63 t/s |
 | Fastest measured Qwen3.6 speed-first quant | 2026-05-07 | llama.cpp Vulkan/RADV b9049 | Qwen3.6 35B-A3B Q4_0 | 81.30 tg128, 1243.51 pp512 | [`max campaign`](data/max_performance_campaign.csv) | [`raw run`](data/raw/2026-05-07/max-performance-campaign/benchmarks/qwen36-top-confirm-r20/q4-0-ub2048.csv) | n/a | speed-first lower-quality quant; not the default all-round recommendation without a quality sanity check |
-| Current normal Ollama buyer path | 2026-07-10 | Ollama 0.31.2 system service Vulkan/RADV | Qwen3.6 35B-A3B Q4_K_M | 60.57 t/s warm API generation average | [`benchmarks`](data/benchmarks.csv) | [`raw service run`](data/raw/2026-07-10/ollama-0312-buyer-path/) | n/a | normal service-upgrade path; iGPU, vision, service restart, and full-host reboot persistence passed; later controlled local binaries did not reproduce a version-wide slowdown |
+| Historical Ollama service path | 2026-07-10 | Ollama 0.31.2 system service Vulkan/RADV | Qwen3.6 35B-A3B Q4_K_M | 60.57 t/s warm API generation average | [`benchmarks`](data/benchmarks.csv) | [`raw service run`](data/raw/2026-07-10/ollama-0312-buyer-path/) | n/a | normal service-upgrade path; iGPU, vision, service restart, and full-host reboot persistence passed; later controlled local binaries did not reproduce a version-wide slowdown |
 | Experimental Qwen3.6 MTP server path | 2026-05-27 | `llama-server` Vulkan/RADV b9360 | Qwen3.6 35B-A3B MTP IQ4_XS-Q8nextn | 101.16 t/s best local average over six prompts; t16 repeats at 101.15 / 101.10 / 101.06 t/s; 93.29 t/s GMKtec community average on b9235 | [`MTP CSV`](data/mtp_speculative.csv) | [`local raw`](data/raw/2026-05-27/latest-llamacpp-b9360/), [`GMKtec raw`](data/raw/2026-05-19/community-gmktec-mtp-issue18/) | n/a | server/speculative result; localweights Q8-next-token-head quant; not the direct `llama-bench` headline |
 | Experimental Gemma 4 QAT MTP server path | 2026-06-12 | `llama-server` Vulkan/RADV ac4cddeb0 | Gemma 4 26B-A4B IT QAT UD-Q4_K_XL + Q4_0 MTP head | 102.69 t/s cold repeat; 107.42 t/s T3-only repeat; 110.00 t/s best repeat; 73.96 t/s no-spec baseline | [`MTP CSV`](data/mtp_speculative.csv) | [`cold raw`](data/raw/2026-06-12/gemma4-26b-qat-mtp-cold-repeat-ac4cddeb/), [`T3-only raw`](data/raw/2026-06-12/gemma4-26b-qat-mtp-t3-only-repeat-ac4cddeb/), [`warm raw`](data/raw/2026-06-11/gemma4-26b-qat-mtp-sixprompt-ac4cddeb/) | n/a | historical server/speculative result with matched QAT MTP head; sampled coding outputs failed and profile is not recommended (see the [saved-output review](BEST_KNOWN_PROFILES.md#historical-throughput-sampled-coding-outputs-failed)); host-workload sensitive; not direct `llama-bench` |
 | Experimental CHADROCK ROCmFP4 MTP server path | 2026-06-21 | `llama-server` ROCmFPX/RADV helper route | CHADROCK ACE/SABER 35B ROCmFP4 | 140.40 and 139.93 t/s gen512 high-acceptance repeats; 127.77 t/s gen2048 check | [`MTP CSV`](data/mtp_speculative.csv) | [`raw helper repro`](data/raw/2026-06-21/rocmfpx-chadrock-ace-saber-helper-repro/) | n/a | server/speculative result with `ciru-ai/ROCmFPX`; prompt/acceptance-sensitive; not direct `llama-bench` |
@@ -383,7 +274,44 @@ Other projects and sites already read the data in this repository (see [`TRACTIO
 
 All first-party numbers come from one Beelink GTR9 Pro with 128GB; community rows are labeled as such. The notes for each headline claim are in [`data/headline_claims.csv`](data/headline_claims.csv). To cite this repository, use [`CITATION.cff`](CITATION.cff) and add the commit hash or release tag you used and the date you read it.
 
+## Maintenance And Evidence Status
+
+[![Date of the last broad evidence review](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fhogeheer499-commits%2Fstrix-halo-guide%2Fmain%2Fdata%2Fpublic_state.json&query=%24.evidence_reviewed&label=evidence%20reviewed&color=0ea5e9&style=flat)](#maintenance-and-evidence-status)
+[![Validate](https://img.shields.io/github/actions/workflow/status/hogeheer499-commits/strix-halo-guide/validate.yml?branch=main&label=validate&style=flat)](https://github.com/hogeheer499-commits/strix-halo-guide/actions/workflows/validate.yml)
+
+**Maintenance update: November 8, 2026.** Model choices by RAM and task, corrected setup evidence, selected release and issue states, 192GB order phases and service details: [MAINTENANCE_REVIEW_2026-11-08.md](MAINTENANCE_REVIEW_2026-11-08.md). The [November 9 broad evidence review](ACTIVE_EVIDENCE_REVIEW_2026-11-09.md) follows this scoped update; historical measurements keep their original dates.
+
+**Current evidence state, November 9, 2026 review:** Qwen3.8 27B is
+measured through the official Ollama route, labelled as Ollama-default MTP drafting; a matched
+control on Ollama 0.32.15 (2026-09-26) measured 12.89 t/s without drafting versus 22.71 t/s with
+default MTP. See [the active-evidence review](ACTIVE_EVIDENCE_REVIEW_2026-11-09.md); the
+[September 26 review](ACTIVE_EVIDENCE_REVIEW_2026-09-26.md) keeps its original wording. The August 30 b10687 Vulkan sentinel and Flash-Next
+scout are indexed with their own stack and caveats; see
+[the measured update](BENCHMARKS.md#2026-08-30-vulkan-sentinel-and-flash-next-scout).
+The [November 9 availability check](ROCM_VLLM_BUGWATCH.md#november-9-2026-broad-recheck)
+records Ollama 0.40.15, `llama.cpp` v0.9.0 and numbered prerelease b12211 as
+available, not measured or qualified here. The [security recheck](SECURITY.md#november-9-2026-recheck)
+adds published reports affecting older pins, including Ollama's pull API and
+llama.cpp parser/GGUF/RPC paths. Storefront blocks and advisory-feed limits are
+explicit in the review. The
+machine-readable freshness record is [`data/public_state.json`](data/public_state.json).
+
+Older changes are in the [Changelog](#changelog).
+
 ## Documentation Map
+
+Project website: <https://strixhaloguide.com/>. This GitHub repository remains the source of truth for setup commands, benchmark claims, and raw evidence.
+
+> Measured primarily on one Beelink GTR9 Pro. Community results are kept separate from local headline claims. This repository ships docs, scripts, data, and charts only; no `.exe`, binary `.zip`, browser extensions, or model weights. Raw evidence, commands, caveats, and corrections are linked so results can be checked instead of taken on trust.
+
+| Need | Source of truth |
+| --- | --- |
+| Full beginner route | [Install, check the result and fix errors](LOCAL_CHAT_START.md); [manual reference](#phase-1-bios-configuration) |
+| Current Qwen3.8 decision | [`QWEN38_STRIX_HALO.md`](QWEN38_STRIX_HALO.md) and [`data/qwen38_route_matrix.csv`](data/qwen38_route_matrix.csv) |
+| Known-good workload profiles | [`BEST_KNOWN_PROFILES.md`](BEST_KNOWN_PROFILES.md) and [`data/best_known_profiles.csv`](data/best_known_profiles.csv) |
+| Auditable benchmark claims | [Headline Evidence](#headline-evidence), [`data/headline_claims.csv`](data/headline_claims.csv), and [`data/raw/`](data/raw/) |
+| Cross-OEM buyer evidence | [`SYSTEM_EVIDENCE_MATRIX.md`](SYSTEM_EVIDENCE_MATRIX.md), [`COMMUNITY_RESULTS.md`](COMMUNITY_RESULTS.md), and [`BUYER_PATH_VALIDATION.md`](BUYER_PATH_VALIDATION.md) |
+| Current blockers and test priorities | [`CURRENT_MODELS.md`](CURRENT_MODELS.md), [`ROCM_VLLM_BUGWATCH.md`](ROCM_VLLM_BUGWATCH.md), and [`data/current_test_queue.csv`](data/current_test_queue.csv) |
 
 | File | Purpose |
 |------|---------|
@@ -424,12 +352,12 @@ All first-party numbers come from one Beelink GTR9 Pro with 128GB; community row
 
 - [Quick Start (6 Steps)](#quick-start-6-steps)
 - [Setup Script](#setup-script)
-- [20-Second Summary](#20-second-summary)
-- [Use This Guide If](#use-this-guide-if)
+- [Start Here](#start-here)
+- [Runtime And Evidence Summary](#runtime-and-evidence-summary)
 - [Maintenance And Evidence Status](#maintenance-and-evidence-status)
 - [Qwen3.8 On Strix Halo](QWEN38_STRIX_HALO.md)
-- [What You Can Run: Quick Snapshot](#what-you-can-run-quick-snapshot)
-- [Use This If You Want](#use-this-if-you-want)
+- [Measured Routes And Limits](#measured-routes-and-limits)
+- [Workload Routes And Caveats](#workload-routes-and-caveats)
 - [Community-Tested Rules Of Thumb](#community-tested-rules-of-thumb)
 - [Results Wanted](#results-wanted)
 - [Community Results](COMMUNITY_RESULTS.md)
@@ -485,6 +413,8 @@ All first-party numbers come from one Beelink GTR9 Pro with 128GB; community row
 
 ## Hardware
 
+AMD now publicly frames Ryzen AI Halo-class systems as a local-AI and developer-platform direction. This repository is the independent practical layer: copyable setup, measured rows, raw evidence, failures, and community reproductions. It is not official AMD or OEM endorsement. See [`RYZEN_AI_HALO_CONTEXT.md`](RYZEN_AI_HALO_CONTEXT.md).
+
 ### Evidence Coverage: 13 Systems Or Independent Sources
 
 The count is **10 described owner systems plus 3 independently attributable
@@ -520,7 +450,7 @@ This table is a product/context map, not an endorsement list or the source of th
 | **Beelink GTR9 Pro** | Ryzen AI MAX+ 395 | Radeon 8060S (40 CU) | 128GB LPDDR5X-8000 | This guide's primary test system |
 | Corsair AI Workstation 300 | Ryzen AI MAX+ 395 | Radeon 8060S (40 CU) | 128GB LPDDR5X-8000 | Three community systems reproduced the Qwen3-Coder path |
 | Framework Desktop | Ryzen AI MAX+ 395 | Radeon 8060S (40 CU) | 128GB LPDDR5X-8000 | Used by kyuz0, lhl |
-| GMKtec EVO-X2 | Ryzen AI MAX+ 395 | Radeon 8060S (40 CU) | 96GB or 128GB LPDDR5X-8000 | Native 96GB community rows reproduce Qwen3.6 and add a stock Gemma 4 direct control; a separate corrected 96GB Kyanite package reaches 262K-class Qwen3.8 retrieval on a patched HIP route; a tuned Reddit report touched 100.0 t/s on Qwen3-Coder `Q4_K_S`; [pablo-ross guide](https://github.com/pablo-ross/strix-halo-gmktec-evo-x2) |
+| GMKtec EVO-X2 | Ryzen AI MAX+ 395 | Radeon 8060S (40 CU) | 96GB or 128GB LPDDR5X-8000 | Native 96GB community rows reproduce Qwen3.6 and add a stock Gemma 4 direct control; a separate corrected 96GB Kyanite package reaches 262K-class Qwen3.8 retrieval on a patched HIP route; a tuned Reddit report touched 100.0 t/s on Qwen3-Coder `Q4_K_S`; [community hardware list](https://strixhalo.wiki/Hardware/) |
 | Minisforum MS-S1-Max | Ryzen AI MAX+ 395 | Radeon 8060S (40 CU) | 128GB LPDDR5X | Windows LM Studio community serving report imported; not a same-shape Linux comparison |
 | Nimo AI Mini PC | Ryzen AI MAX+ 395 | Radeon 8060S (40 CU) | 128GB LPDDR5X | Community issue #4 bundle imported; adds compact-chassis large-model serving, MTP, StepFun/Qwen 122B, Gemma 4 QAT/MTP assistant-head follow-up data, and thermal context |
 | HP ZBook Ultra G1a | Ryzen AI MAX+ 395 | Radeon 8060S (40 CU) | 128GB LPDDR5X-8000 | Workstation laptop |
@@ -570,6 +500,40 @@ Real-world generation speeds measured on the Beelink GTR9 Pro, primarily with Vu
 
 ---
 
+<a id="what-you-can-run-quick-snapshot"></a>
+
+### Measured Routes And Limits
+
+These measured routes keep speed, capacity and task limits separate. See [Headline Evidence](#headline-evidence) for the audit trail.
+
+| What you want to do | Measured local result | Practical takeaway | Evidence |
+|---------------------|-----------------------|--------------------|----------|
+| Fastest direct 30B-class Qwen MoE row | Qwen3-30B-A3B-Instruct-2507 IQ4_XS: 100.04 t/s direct llama.cpp Vulkan/RADV on b9467; b9544 control measured 103.18 tg128 r10 | First local direct `llama-bench` row above 100 t/s. Treat it as a separate general-instruct Qwen route, not as a Qwen3-Coder replacement or balanced-default claim. | [`headline claims`](data/headline_claims.csv), [`raw r50`](data/raw/2026-06-02/qwen3-30b-a3b-2507-direct-scout/qwen3-30b-2507-iq4xs-b9467-r50.csv), [`b9544 control`](data/raw/2026-06-07/latest-llamacpp-b9544-regression/) |
+| Fastest current small-MoE scout | LFM2.5 8B-A1B Q4_K_M: 168.96 tg128 in pp512/tg128, 170.02 t/s generation-only, b9544 control at 176.48 tg128 r10 | Shows how fast newer small active-parameter MoE routes can be on Strix Halo. Do not compare it as a 30B-class coding/reasoning replacement. | [`headline claims`](data/headline_claims.csv), [`raw latest/int-dot`](data/raw/2026-06-05/latest-llamacpp-intdot-regression/), [`b9544 control`](data/raw/2026-06-07/latest-llamacpp-b9544-regression/) |
+| Fastest local coding speed | Qwen3-Coder 30B-A3B Q4_K_S: 100.99 t/s direct llama.cpp Vulkan/RADV on the official b9851 release binary; older strict-clean b9179 row measured 98.51 t/s | Speed-first quant candidate. Use it when raw t/s matters and you accept the quality tradeoff. This is direct `llama-bench`, not MTP/server speculation. | [`headline claims`](data/headline_claims.csv), [`b9851 raw r50`](data/raw/2026-06-30/latest-llamacpp-b9851-vulkan-sentinel/qwen3-coder-q4ks-b9851-p512-n128-r50.csv), [`older strict-clean raw r50`](data/raw/2026-05-16/break-97-24-strict-noise-settings/b9179-q4-k-s-r50.csv) |
+| Fast balanced local coding model | Qwen3-Coder 30B-A3B UD-Q4_K_XL: 96.76 t/s direct llama.cpp Vulkan/RADV on b9049 (2026-05-07) | Coding-speed row for the balanced quant: a speed measurement, not a coding-quality ranking. Third-party quality signals and public scores are in [`docs/models.md`](docs/models.md). | [`headline claims`](data/headline_claims.csv), [`raw run`](data/raw/2026-05-07/max-performance-campaign/benchmarks/qwen3-coder-top-confirm-r20/guide.csv) |
+| Newer Qwen coding model | Qwen3-Coder-Next 80B-A3B IQ4_XS: 61.91 t/s direct llama.cpp Vulkan/RADV on b9467 | Separate Coder-Next speed evidence; this measurement does not compare coding capability or quality with the 30B model. | [`benchmarks CSV`](data/benchmarks.csv), [`raw run`](data/raw/2026-06-02/modern-model-clean-followup/) |
+| Easy local chat setup | Qwen3.6 35B-A3B Q4_K_M: 60.57 t/s warm API generation through the normal Ollama 0.31.2 system service with `OLLAMA_IGPU_ENABLE=1`; vision, service restart, and full-host reboot persistence passed | This historical service result used manifest `07d35212591f`; it does not establish the current tag's speed. A later controlled local-binary comparison measured 0.31.1/0.31.2/0.32.0 at 72.55/73.19/73.20 t/s, so do not treat the earlier 60.57-versus-71.82 gap as a version-wide regression. | [`headline claims`](data/headline_claims.csv), [`raw service run`](data/raw/2026-07-10/ollama-0312-buyer-path/), [`raw controlled comparison`](data/raw/2026-07-16/ollama-0311-0312-0320-controlled/) |
+| Fine-tune, export, and reload a local model | Pinned ROCm 7.2 Unsloth route: Radeon GPU gate, one SFT step, checkpoint inference, `Q4_K_M` GGUF export, ROCm `llama.cpp` inference, and post-restart artifact load all passed | End-to-end developer workflow evidence on a retail box. The Qwen3 0.6B one-step run is a plumbing smoke, not a quality or performance headline. | [`Unsloth guide`](UNSLOTH_STRIX_HALO.md), [`raw evidence`](data/raw/2026-07-21/unsloth-rocm72-train-export-smoke/) |
+| Fast all-rounder direct path | Qwen3.6 35B-A3B UD-Q4_K_M: 62.56 t/s direct llama.cpp Vulkan/RADV on b9049 (2026-05-07) | Use this when you care more about speed and control than the easiest UI. | [`headline claims`](data/headline_claims.csv), [`raw run`](data/raw/2026-05-07/latest-stack-rerun/clean-b9049-rerun/qwen36-35b-b9049-clean-r20.csv) |
+| Fastest Qwen3.6 direct path | Qwen3.6 35B-A3B Q4_0: 81.30 t/s direct llama.cpp Vulkan/RADV on b9049 (2026-05-07) | Speed-first option. Use the default/balanced quant if quality matters more than raw t/s. | [`max campaign`](data/max_performance_campaign.csv), [`raw run`](data/raw/2026-05-07/max-performance-campaign/benchmarks/qwen36-top-confirm-r20/q4-0-ub2048.csv) |
+| Qwen3.6 27B dense control | Official Qwen3.6 27B MTP Q8_0: 7.61-7.74 t/s without MTP, 14.59-14.69 t/s with the best MTP setting; a direct b9467 `llama-bench` follow-up measured 7.70 t/s tg128 | Useful practical row for people comparing 27B versus 35B-A3B. It runs, but this dense Q8 route is much slower than the 35B-A3B MoE paths and is not a speed candidate. | [`Performance notes`](PERFORMANCE_NOTES.md#qwen36-27b-mtp-q8_0-status), [`MTP CSV`](data/mtp_speculative.csv), [`raw b9235`](data/raw/2026-05-19/qwen36-27b-mtp-q8-llamacpp-9235/), [`raw latest`](data/raw/2026-06-01/qwen36-27b-mtp-latest-de6f727/), [`raw b9467`](data/raw/2026-06-02/reddit-look-int-dot-reproduction/) |
+| Experimental Qwen3.6 MTP server path | Qwen3.6 35B-A3B MTP IQ4_XS-Q8nextn: 101.16 t/s best local Beelink six-prompt average on b9360, with t16 repeats at 101.15 / 101.10 / 101.06 t/s; first GMKtec community reproduction reached 93.29 t/s on b9235 | Advanced speculative-decoding route. Useful if you are testing a local API server; keep separate from direct `llama-bench`. | [`MTP notes`](MTP_SPECULATIVE_DECODING.md), [`MTP CSV`](data/mtp_speculative.csv), [`local raw`](data/raw/2026-05-27/latest-llamacpp-b9360/), [`GMKtec raw`](data/raw/2026-05-19/community-gmktec-mtp-issue18/) |
+| Experimental Gemma 4 QAT MTP server path | Gemma 4 26B-A4B QAT UD-Q4_K_XL + matched Q4_0 MTP head: 110.00 t/s best repeat, 107.42 t/s T3-only repeat, 102.69 t/s cold repeat, 73.96 t/s no-spec baseline on ac4cddeb0 | Historical server throughput, not a practical recommendation: six sampled saved coding answers failed their tasks in both no-spec and MTP records; see the [saved-output review](BEST_KNOWN_PROFILES.md#historical-throughput-sampled-coding-outputs-failed). These are server/speculative results, separate from direct `llama-bench`. | [`headline claims`](data/headline_claims.csv), [`MTP CSV`](data/mtp_speculative.csv), [`warm raw`](data/raw/2026-06-11/gemma4-26b-qat-mtp-sixprompt-ac4cddeb/), [`cold raw`](data/raw/2026-06-12/gemma4-26b-qat-mtp-cold-repeat-ac4cddeb/), [`T3-only raw`](data/raw/2026-06-12/gemma4-26b-qat-mtp-t3-only-repeat-ac4cddeb/) |
+| Official Gemma 4 31B QAT multimodal route | Official Q4_0 GGUF: 308.28 pp512 / 11.38 tg128 direct on b10066; narrow text, `STRIX 395` vision, and native calculator tool-call smokes passed | Current dense Google-model compatibility route for buyers who value text, vision, and tools over maximum decode speed. The matched Q8_0 DFlash sidecar loaded but was slower on the measured 5.5K/21.9K synthetic prompt shapes because acceptance stayed low. | [`benchmarks CSV`](data/benchmarks.csv), [`MTP CSV`](data/mtp_speculative.csv), [`raw evidence`](data/raw/2026-07-18/gemma4-31b-qat-dflash-b10066/) |
+| Experimental CHADROCK ROCmFP4 MTP server path | CHADROCK ACE/SABER 35B ROCmFP4 through `ciru-ai/ROCmFPX`: 141.37 t/s mean across three repeats on the exact 3946-token reference profile, with 100% mean draft acceptance | Fastest repeat-confirmed server/speculative reference profile in the guide, but not a universal speed. Separate 1K/8K/16K profiles measured 78.00/83.85/107.23 t/s as acceptance changed. Treat as advanced ROCmFPX/CHADROCK evidence, not a direct `llama-bench` replacement. | [`ROCMFP4_CHADROCK.md`](ROCMFP4_CHADROCK.md), [`raw stability profile`](data/raw/2026-07-16/rocmfpx-chadrock-stability-profile/), [`MTP CSV`](data/mtp_speculative.csv) |
+| Frontier-size agent server | Step 3.7 Flash 198B-A11B ROCmFPX Q3 plus Q8 MTP draft: 23.84 t/s matched 4K no-spec baseline, 34.50 t/s 4K MTP, 33.83 t/s 16K MTP, native tool-call pass, and 256K allocation | Shows capacity and a native tool-call smoke on 128GB unified memory; it does not qualify a complete agent task. Advanced pinned runtime; server/MTP result, and the 48K row has one repeat. | [`ROCmFPX guide`](ROCMFP4_CHADROCK.md#step-37-q3-qualityplus-first-party-reproduction), [`raw evidence`](data/raw/2026-07-16/step37-rocmfpx-q3-qualityplus/), [`MTP CSV`](data/mtp_speculative.csv) |
+| 80B MoE coding/reasoning experiments | Qwen3-Next 80B-A3B UD-Q4_K_XL: 59.06 t/s direct llama.cpp Vulkan/RADV on b9172 | Historical May 80B Qwen-family path measured here; use when model size and 256K context matter more than smallest footprint. | [`headline claims`](data/headline_claims.csv), [`raw r20`](data/raw/2026-05-16/latest-stack-b9172/qwen3-next-confirm-r20/qwen3-next-80b-b9172-ub1024-r20.csv) |
+| Open-weight 120B reasoning model | gpt-oss-120b MXFP4: 55.57 t/s direct llama.cpp Vulkan/RADV on b9049 (2026-05-07) | 128GB unified memory can run a 117B-parameter MoE locally; this is speed evidence, not a model-quality eval. | [`headline claims`](data/headline_claims.csv), [`raw run`](data/raw/2026-05-07/max-performance-campaign/benchmarks/gpt-oss-120b-long-context-vulkan/) |
+| Current 120B-class GGUF capacity route | Nemotron 3 Super 120B-A12B UD-IQ4_XS: 18.43 t/s direct llama.cpp Vulkan/RADV, b9544 control at 18.93 tg128 r3 | Answers a different buyer question: yes, a current 120B-class MoE GGUF route can run directly on one 128GB Strix Halo box. | [`headline claims`](data/headline_claims.csv), [`raw latest/int-dot`](data/raw/2026-06-05/latest-llamacpp-intdot-regression/), [`b9544 control`](data/raw/2026-06-07/latest-llamacpp-b9544-regression/) |
+| Current NVIDIA Omni/FP4 route | The same Nemotron 3 Nano Omni MXFP4 artifact improved from 56.56 tg128 on b9747 to 64.26 on b10034; a separate NVFP4 + F16 projector route measured 53.21 tg128 and correctly read `STRIX 395` from an image | Shows both current runtime maintenance and a first-party image-capable Nemotron route. The OCR check is not broad vision/audio/video validation and neither row replaces the Qwen speed headlines. | [`benchmarks CSV`](data/benchmarks.csv), [`raw MXFP4 sentinel`](data/raw/2026-07-16/nemotron-omni-mxfp4-b10034-sentinel/), [`raw multimodal scout`](data/raw/2026-07-16/nemotron-omni-nvfp4-multimodal/) |
+| Current agent/reasoning scouts | Nemotron Cascade 2 30B-A3B `IQ4_XS`: 78.95 tg128; Qwen AgentWorld 35B-A3B `UD-IQ4_XS`: rate withheld pending retained-run provenance with a correct terminal-world smoke and 128K allocation pass | These answer current-model and agent-use-case questions without pretending every new model is a speed headline. Cascade's forced no-think prefix did not hide reasoning; AgentWorld's 128K result is an allocation smoke, not a filled-context quality claim. | [`CURRENT_MODELS.md`](CURRENT_MODELS.md), [`Cascade evidence`](data/raw/2026-07-16/nemotron-cascade2-iq4xs/), [`AgentWorld evidence`](data/raw/2026-07-16/agentworld-iq4xs/) [Curator: exact retained-run disagreement](EVIDENCE_CORRECTIONS.md#agentworld-retained-run-disagreement); rate provenance pending. |
+| Local API for tools or several clients | Qwen3-Coder 30B-A3B b9979: 228.18 aggregate t/s stock at np8; opt-in density+dense16 reached 234.12 at np9, while density alone reached 266.07 at np16 | A software dispatch cliff, not memory capacity, can limit multi-user value. Keep stock for low concurrency; advanced users should compare density Vulkan and ROCm at their exact target. | [`MOE_CONCURRENCY.md`](MOE_CONCURRENCY.md), [`summary CSV`](data/moe_density_gate_summary.csv), [`30B chart`](charts/moe_density_gate_30b.svg) |
+| FP16 vLLM at 8-16 concurrent requests | Official ROCm 7.14 image, PyTorch 2.11, Qwen3-0.6B: `TORCH_BLAS_PREFER_HIPBLASLT=1` improved aggregate throughput by 40.50% / 38.96% / 41.54% at concurrency 8/9/16 | This reproduces AMD's Ryzen AI batch-8+ workaround without changing the host. It is a small-model FP16 server A/B, not a direct GGUF or 27B/35B claim; concurrency 4 was slightly slower. | [`ROCm/vLLM notes`](ROCM_VLLM_BUGWATCH.md), [`processed A/B`](data/rocm_714_hipblaslt_ab.csv), [`raw evidence`](data/raw/2026-07-16/rocm-714-vllm-hipblaslt-ab/) |
+| Historical ROCm/HIP `llama.cpp` allocation smoke | Official b10046, Qwen3-0.6B Q8_0: 4666.05 pp512 / 208.73 tg128; full 120,124 MiB free UMA detected and `ROCm_Host` buffers allocated | Reproduced full-UMA discovery without `HSA_OVERRIDE_GFX_VERSION`, but open issue #26209 and the model-scoped [v0.4.1 mitigation controls](RUNTIME_QUALIFICATION_2026-09-19.md) do not make the tiny smoke qualify long-context, multimodal, multi-slot, or practical-model correctness. | [`ROCm/HIP notes`](ROCM_VLLM_BUGWATCH.md), [`raw evidence`](data/raw/2026-07-16/llamacpp-b10046-rocm-integrated-host-buffer/) |
+| Long documents or codebase context | Qwen3.6 35B-A3B: 32.23 t/s decode after a filled 128K KV cache | Long-context use is possible, but prompt ingestion cost matters. | [`filled KV CSV`](data/filled_kv_decode.csv), [`chart`](charts/filled_kv_decode.svg) |
+| Large-model proof point | MiniMax M2.7 230B-class MoE loaded and generated locally; Llama 4 Scout 109B measured 18.32 t/s historically | These are load/generation results on one compact PC, not evidence of broad task quality. | [`CURRENT_MODELS.md`](CURRENT_MODELS.md), [`benchmarks CSV`](data/benchmarks.csv) |
+
 ## Benchmark Results
 
 Benchmarks below were run on 2026-03-20, 2026-03-21, 2026-04-26, 2026-05-03, 2026-05-07, 2026-05-16, 2026-05-26, 2026-05-27, 2026-05-31, 2026-06-01, 2026-06-02, 2026-06-05, 2026-06-07, 2026-06-11, 2026-06-12, 2026-06-21, 2026-06-30, and 2026-07-02. Primary benchmark system: Beelink GTR9 Pro. Recorded local runs used kernel 6.19.4, Mesa RADV 26.0.2-26.1.3 where captured, AMDVLK removed, and `tuned` `accelerator-performance` where captured; individual raw directories and CSV rows are the source of truth for exact run metadata, and some older or scout rows intentionally record missing metadata as `not recorded`. Before new benchmarks, record and verify the selected power/background policy; require tuned only for a tuned-profile reproduction.
@@ -598,6 +562,7 @@ These generated SVGs summarize the current structured benchmark data. The CSV fi
 
 | Prompt Tokens | Prompt Eval | Generation | Notes |
 |---------------|-------------|------------|-------|
+| 16 | 546 t/s | **93.7 t/s** | 2026-11-14 fresh Quick Start tag on isolated Ollama 0.31.2 (manifest `a7eb95c53bcf`, tag-default MTP, `think=false`); 9-run warm mean, range 79.2–102.1; ordinary background activity, so routine evidence, not a headline; not a fresh hardware install ([raw](data/raw/2026-11-14/ollama-0312-fresh-quickstart/)) |
 | 25 | 944 t/s | **71.8 t/s** | 2026-07-02 user-local Ollama 0.31.1 binary sanity check; required `OLLAMA_IGPU_ENABLE=1`; 9-run warm average after one cold run |
 | 19 | 158 t/s | **50.5 t/s** | Controlled 2026-05-07 API warm average across 10 runs; matches 0.21.2 |
 | 20 | 163 t/s | 45.6 t/s | Older result, superseded by controlled API run |
@@ -1001,6 +966,31 @@ ROCm 7.x/10.0; do not use it as current build guidance.
 
 Note: an earlier version of this diagram recommended the rocWMMA-tuned ROCm branch for long context. That route measured a 73% regression on ROCm 7.2 and failed to load current Qwen3.6 GGUFs here — see [Things That DON'T Work](#things-that-dont-work-dont-waste-your-time) before copying it.
 
+### Easy Route: kyuz0 Toolboxes
+
+Prefer a pre-built runtime? [kyuz0's toolboxes](https://github.com/kyuz0/amd-strix-halo-toolboxes) include a Vulkan/RADV llama.cpp image. Upstream now recommends its AI Toolbox Cockpit to install them.
+
+- **Checked here (November 16, 2026):** an existing pinned July image (llama.cpp b10182) detected the Radeon 8060S and completed a three-repeat Qwen3-Coder 30B benchmark on our Beelink, using rootless Podman and a read-only local GGUF.
+- **Not tested:** the current image, the Cockpit install and a fresh host.
+
+[Commands, image digest and limits](data/raw/2026-11-16/kyuz0-toolbox-check/README.md).
+
+<a id="use-this-if-you-want"></a>
+
+### Workload Routes And Caveats
+
+| Goal | Start with | Why | Evidence |
+|------|------------|-----|----------|
+| Easiest local chat | Ollama 0.40.16 with Vulkan/RADV for new installations | Checked in isolation on an existing host on 2026-11-16; a fresh install, a full reboot, normal service upgrade, browser integration and Qwen3.8 are not yet tested on 0.40.16 ([test scope](LOCAL_CHAT_START.md#version-and-security-status)). See [`SECURE_LOCAL_AI.md`](SECURE_LOCAL_AI.md#the-short-version) for prompt/log/cache boundaries. | [November 16 evidence and boot-check failure](data/raw/2026-11-16/ollama-upgrade-qualification/). The 60.57 t/s 0.31.2 service row is historical; no matched speedup claim follows. |
+| Fast coding or scripts on one machine | `llama-server` Vulkan/RADV | fastest measured Qwen3.6 path at 1-4 parallel requests | [`SERVER_SHOOTOUT.md`](SERVER_SHOOTOUT.md) |
+| Speculative decoding experiments | `llama-server` MTP / ROCmFPX on the measured builds | measured server speedups on Qwen3.6 MTP GGUFs, Gemma 4 QAT matched MTP heads, and CHADROCK ROCmFP4; Qwen3.6 reached about 101.1 t/s on b9360, Gemma 4 26B-A4B QAT reached 110.0 t/s best-repeat, and the exact CHADROCK reference profile averaged 141.37 t/s over three repeats at 100% draft acceptance | [`MTP_SPECULATIVE_DECODING.md`](MTP_SPECULATIVE_DECODING.md), [`ROCMFP4_CHADROCK.md`](ROCMFP4_CHADROCK.md), [`data/mtp_speculative.csv`](data/mtp_speculative.csv) |
+| Several local tools or users hitting one API | Start with stock Vulkan up to 8; above that, compare opt-in density Vulkan and Lemonade ROCm on the exact model | b9979 repeats show density recovers the Vulkan np9 cliff, but the backend winner differs between the tested 30B and 80B models | [`MOE_CONCURRENCY.md`](MOE_CONCURRENCY.md), [`data/moe_density_gate_summary.csv`](data/moe_density_gate_summary.csv) |
+| Long local documents or codebase context | `llama-server` Vulkan/RADV first, test ROCm/HIP for prompt-heavy ingestion | 128K prompt plus generation completed; HIP can win prompt processing | [`data/filled_kv_decode.csv`](data/filled_kv_decode.csv), [`BACKEND_CROSSOVER.md`](BACKEND_CROSSOVER.md) |
+| Prompt-heavy ROCm experiments | Keep a reproducible ROCm/HIP + ZenDNN path available, but do not treat it as a decode-speed headline. | A community Beelink GTR9 Pro on CachyOS / kernel 7.0.11 / ROCm 7.2.4 / ZenDNN measured Qwen3.6 27B MTP `UD-Q6_K_XL` at 303.20 pp5000 on ROCm versus 155.89 pp5000 on Vulkan, while decode stayed around 8 t/s on both backends. | [`BACKEND_CROSSOVER.md`](BACKEND_CROSSOVER.md#community-beelink-cachyos-rocmzendnn-crossover), [`COMMUNITY_RESULTS.md`](COMMUNITY_RESULTS.md#beelink-gtr9-pro-cachyos-rocmzendnn-crossover) |
+| NPU sidecar work | Treat the NPU as a possible low-overhead sidecar, not as a replacement for the main iGPU LLM path. | A ciru-ai GMKtec EVO-X2 NixOS artifact kept IOMMU enabled and measured only +3.29% main 64k iGPU workload latency with concurrent NPU load, versus +68.96% with a comparable iGPU auxiliary load. The same package reports FastFlowLM-NPU LFM2.5 1.2B at 32k around 1646 prompt tok/s, 38.18 decode tok/s, and about 2.09GiB RSS. | [`COMMUNITY_RESULTS.md#gmktec-evo-x2-nixos--npu--rocmfp4-evidence-package`](COMMUNITY_RESULTS.md#gmktec-evo-x2-nixos--npu--rocmfp4-evidence-package), [`data/community_ciru_evox2_metrics.csv`](data/community_ciru_evox2_metrics.csv) |
+| vLLM-style serving experiments | Start with isolated ROCm containers; for ROCm 7.14 plus PyTorch before 2.14, A/B `TORCH_BLAS_PREFER_HIPBLASLT=1` at batch 8+ | The local Qwen3-0.6B FP16 A/B measured about 39-42% more aggregate throughput at concurrency 8/9/16. This validates the setting and container path, but no practical 27B/35B vLLM throughput claim exists yet. | [`processed A/B`](data/rocm_714_hipblaslt_ab.csv), [`ROCM_VLLM_BUGWATCH.md`](ROCM_VLLM_BUGWATCH.md) |
+| Sustained inference on a Corsair/Sixunited AXB35 system | Verify the expected EC/fan module and dependent services after every kernel update before applying a clock cap. | A strict three-system campaign found a useful 2400 MHz fleet tradeoff, but historical journals also showed missing `ec_su_axb35` modules and failed fan services after updates. The root cause remains unresolved and the cap is not universal. | [`THERMAL_STABILITY.md`](THERMAL_STABILITY.md), [`data/community_thermal_sclk.csv`](data/community_thermal_sclk.csv) |
+
 ## Setup Script Details
 
 The short version is in [Setup Script](#setup-script). This section keeps the full scope, version pinning, the unattended `curl | bash` route and how to undo the changes.
@@ -1027,11 +1017,11 @@ fragments; keep them and use the [manual boot-settings reference](#step-32-confi
 
 **Existing-user result, September 19:** [the scoped qualification](RUNTIME_QUALIFICATION_2026-09-19.md)
 passed text, separate-model image, executed tools and pinned WebUI on the
-existing Ollama 0.32.15 service after restart. The historical fresh-install
-reboot pin stays 0.31.2; isolated 0.34.2 is useful but not default. These tests
+existing Ollama 0.32.15 service after restart. The fresh-install
+reboot result is historical evidence for 0.31.2. The [November 16 isolated 0.40.16 qualification](data/raw/2026-11-16/ollama-upgrade-qualification/) has a failed boot check. These tests
 are not a new clean-install or full-host-reboot qualification.
 
-Fresh installations request **Ollama 0.31.2**, the reboot-qualified runtime.
+Fresh installations request **Ollama 0.40.16**. Ollama 0.40.16 passed an isolated existing-host check on 2026-11-16 (100% GPU, known-answer and listener checks); a fresh install and a full reboot on 0.40.16 are not yet tested. Normal service upgrade, browser integration and Qwen3.8 compatibility on 0.40.16 are also untested. The boot check failed because the host had three identical `amdgpu.cwsr_enable=0` arguments; no boot configuration was changed. [Raw evidence](data/raw/2026-11-16/ollama-upgrade-qualification/).
 An existing installation is retained, with its version reported; it is not
 automatically downgraded. Set `OLLAMA_VERSION` explicitly to test another
 release. This pins only the requested runtime: model tags, Mesa and other
@@ -1112,11 +1102,15 @@ Use `amd_iommu=off` only as an optional profile for an always-on desktop benchma
 
 ### Step 2.1: Install Ubuntu 24.04 LTS
 
-Install Ubuntu 24.04 LTS Desktop with default settings. After installation:
+Install Ubuntu 24.04 LTS Desktop with default settings. After installation, install the tools the later steps use (`vulkaninfo` comes from `vulkan-tools`; the Ollama archive needs `zstd`):
 
 ```bash
-sudo apt update && sudo apt upgrade -y
+sudo apt update &&
+sudo apt install -y git curl python3 zstd software-properties-common vulkan-tools &&
+sudo apt upgrade -y
 ```
+
+Then run `uname -r`. On a 6.8 kernel, install `linux-generic-hwe-24.04` and reboot; see [Kernel Version](#step-31-kernel-version).
 
 ### Step 2.2: Use X11 Only If Needed
 
@@ -1138,6 +1132,8 @@ leave one active key in `[daemon]`. Reboot deliberately after saving your work.
 ## Phase 3: Kernel Configuration
 
 ### Step 3.1: Kernel Version
+
+For a new installation, use the [supported Ubuntu HWE track](https://ubuntu.com/kernel/lifecycle). Ubuntu 24.04 Server defaults to GA 6.8; `linux-generic-hwe-24.04` selects the HWE track. Install it and reboot if you are still on GA 6.8. A version number above 6.8 alone does not establish a supported or tested setup.
 
 > **Measured setup:** historical headline runs used kernel 6.19.4; the September 19 existing-user acceptance used 7.0.0-31. This is not a request to upgrade a working kernel.
 > - Older kernels may have gfx1151 stability or ROCm issues.
@@ -1316,15 +1312,18 @@ Ollama is the easiest way to run LLMs on Strix Halo. With the right configuratio
 ### Step 5.1: Install Ollama
 
 ```bash
-curl -fsSL https://ollama.com/install.sh | OLLAMA_VERSION=0.31.2 sh
+curl -fsSL https://ollama.com/install.sh | OLLAMA_VERSION=0.40.16 sh
 ```
 
 ### Step 5.2: Configure Ollama for Vulkan
 
-Version 0.31.2 is the reboot-qualified fresh-install baseline. The script retains
-existing runtimes; verify their actual running version separately. Newer-model
-routes, including Qwen3.8, have their own measured runtime requirements and are
-explicit opt-ins rather than an automatic baseline upgrade.
+Ollama 0.40.16 is the default for new installations. It was checked in
+isolation on an existing host on 2026-11-16; a fresh install, a full reboot,
+normal service upgrade and browser integration are not yet tested on it
+([test scope](LOCAL_CHAT_START.md#version-and-security-status)).
+The script retains existing runtimes; verify their actual running version
+separately. Qwen3.8 is an explicit model opt-in; its historical 0.32.13
+measurements do not qualify that model on the new pin.
 
 > **Historical update (April 2026):** The measured Ollama 0.20.4/kernel
 > 6.19.x ROCm route used `HSA_OVERRIDE_GFX_VERSION=11.5.1`
@@ -1380,7 +1379,8 @@ sudo systemctl restart ollama
 ollama pull qwen3.6:35b-a3b
 
 # Current official dense multimodal model, measured route in this guide (~18GB)
-# Requires Ollama 0.32.12 or later; measured on 0.32.13 (not the 0.31.2 pin above)
+# Needs Ollama 0.32.12 or later; the 0.40.16 pin is newer.
+# Measured on 0.32.13. Qwen3.8 on 0.40.16 is untested here.
 # The plain tag carries draft_num_predict 4, so it gives the MTP build (registry check 2026-09-30).
 # The artifact is identified by its model blob (f5f1dd8920d4) next to the manifest ID; to reproduce
 # the measurement exactly, pin qwen3.8:27b-mtp-q4_K_M (MTP) or qwen3.8:27b-q4_K_M (no draft).
@@ -2097,7 +2097,9 @@ After completing setup, verify each item:
 
 ## Community Resources
 
-- [kyuz0/amd-strix-halo-toolboxes](https://github.com/kyuz0/amd-strix-halo-toolboxes) -- Community standard containers for llama.cpp (1.2k+ stars)
+Repository availability checked 2026-11-16.
+
+- [kyuz0/amd-strix-halo-toolboxes](https://github.com/kyuz0/amd-strix-halo-toolboxes) -- Container recipes for Strix Halo inference runtimes; pin the image digest.
 - [kyuz0/amd-strix-halo-vllm-toolboxes](https://github.com/kyuz0/amd-strix-halo-vllm-toolboxes) -- vLLM serving + RDMA clustering
 - [kyuz0/amd-strix-halo-gfx1151-toolboxes](https://github.com/kyuz0/amd-strix-halo-gfx1151-toolboxes) -- Meta repository with all toolboxes
 - [kyuz0 Backend Benchmarks Dashboard](https://kyuz0.github.io/amd-strix-halo-toolboxes/) -- Interactive benchmark comparison
@@ -2245,7 +2247,10 @@ are exposed to prompt injection as well; see
 
 ### ChatGPT-like Web Interface (Open WebUI)
 
-For a new setup, use [the Linux loopback-only candidate and acceptance checklist](LOCAL_CHAT_START.md#2-optional-browser-ui-linux-docker-engine). It pins Open WebUI 0.11.4 by registry digest, sets the UI host and port explicitly, and reaches a loopback-only native Ollama without widening its API listener. This candidate has **not passed a hardware/client/reboot qualification here**; terminal Ollama is the first checkpoint.
+`setup.sh` does not install Open WebUI; get a terminal answer from Ollama first. For a new setup, use [the Linux loopback-only candidate and acceptance checklist](LOCAL_CHAT_START.md#2-optional-browser-ui-linux-docker-engine). It pins Open WebUI 0.11.4 by registry digest, sets the UI host and port explicitly, and reaches a loopback-only native Ollama without widening its API listener.
+
+- **Tested:** the same digest passed an [isolated component check on October 15](data/raw/2026-10-15/ollama-0312-webui-0114-isolated-acceptance/) with Ollama 0.31.2: first admin/login, a visible GPU answer, closed signup, anonymous-request rejection, loopback listeners and UI/runtime restart.
+- **Not qualified:** fresh native installation, the exact default-port/named-volume command, full-host reboot, restore, browser integration with Ollama 0.40.16 and current security.
 
 **Historical, scoped client result:** Open WebUI 0.10.2 passed discovery, visible Qwen3.6 output and restart checks against the existing Ollama 0.32.15 route. The measured host was LAN-reachable, **not local-only**. Keep [that qualification](RUNTIME_QUALIFICATION_2026-09-19.md) as historical evidence; its bridge command is not a fresh local-only installation recipe.
 
@@ -2429,7 +2434,7 @@ Ollama prioritizes model/service management; standalone llama.cpp exposes explic
 
 | Use case | Recommendation |
 |----------|---------------|
-| Start from the measured beginner baseline | **Ollama 0.31.2 system service** -- the recorded path reached 60.57 t/s on Qwen3.6 with `OLLAMA_IGPU_ENABLE=1` and survived restart/reboot. This does not qualify the revised install script or every client. Controlled isolated 0.31.1/0.31.2/0.32.0 binaries later measured in the same 72.55-73.20 t/s class. |
+| Historical reboot-qualified measurement | **Ollama 0.31.2 system service** -- the recorded path reached 60.57 t/s on Qwen3.6 with `OLLAMA_IGPU_ENABLE=1` and survived restart/reboot. This does not qualify the revised install script or every client. Controlled isolated 0.31.1/0.31.2/0.32.0 binaries later measured in the same 72.55-73.20 t/s class. |
 | Want explicit local API/runtime control | **llama-server** with Vulkan/RADV -- use the [server measurements](SERVER_SHOOTOUT.md) for the exact model, cache, API and concurrency profile. Direct `llama-bench` results are not server/API throughput expectations |
 | Using kyuz0 containers | **kyuz0** -- record the image digest and bundled runtime. A rebuilt moving tag is a new candidate, not an inherited qualification |
 | Benchmarking | **llama-bench** -- direct runtime benchmark without HTTP/client serving; not an overhead-free or pure-GPU measurement |
@@ -2540,9 +2545,11 @@ Yes, with limitations. The guide now has a measured [Unsloth/ROCm train-to-GGUF 
 
 ## Credits and References
 
-- [kyuz0](https://github.com/kyuz0) -- Maintainer of the Strix Halo toolbox ecosystem, community standard containers
-- [lhl](https://github.com/lhl) -- Deep performance research, rocWMMA patches, IOMMU/bandwidth testing
-- [pablo-ross](https://github.com/pablo-ross/strix-halo-gmktec-evo-x2) -- Original GMKtec EVO-X2 setup guide
+Repository availability checked 2026-11-16.
+
+- [kyuz0](https://github.com/kyuz0/amd-strix-halo-toolboxes) -- Maintainer of the Strix Halo toolbox ecosystem
+- [lhl](https://github.com/lhl/strix-halo-testing) -- Deep performance research, historical rocWMMA patches, IOMMU/bandwidth testing
+- pablo-ross -- Original GMKtec EVO-X2 setup guide (repository unavailable when checked 2026-11-16).
 - [TechnigmaAI / Hardware Corner](https://www.hardware-corner.net/strix-halo-llm-optimization/) -- Alternative optimization guide
 - [AMD](https://www.amd.com/en/developer/resources/technical-articles/2026/how-to-run-a-one-trillion-parameter-llm-locally-an-amd.html) -- Trillion-parameter LLM clustering article
 - [Lychee-Technology](https://github.com/Lychee-Technology/llama-cpp-for-strix-halo) -- Pre-built llama.cpp binaries for gfx1151
@@ -2564,6 +2571,22 @@ See [`CONTRIBUTING.md`](CONTRIBUTING.md) for the full contribution path and the 
 5. If you find a new optimization, include before/after benchmarks.
 
 ---
+
+## For Vendors, Partners, And Reviewers
+
+This guide is primarily a technical resource for AMD Strix Halo local-AI users. For vendors, reviewers, and partners, it also documents a reproducible way to reduce buyer setup friction and validate real-world local-AI use cases without weakening independent benchmark discipline.
+
+Start with the public [vendor and reviewer overview](https://strixhaloguide.com/partners/), then inspect the linked GitHub evidence, raw artifacts, negative results, disclosure policy, and upstream contribution record here.
+
+Start with [`ONE_PAGE_BRIEF.md`](ONE_PAGE_BRIEF.md) and [`PARTNERSHIP.md`](PARTNERSHIP.md). Supporting docs cover [`SPONSORSHIP.md`](SPONSORSHIP.md), [`VENDOR_DISCLOSURE.md`](VENDOR_DISCLOSURE.md), [`BUYER_USE_CASES.md`](BUYER_USE_CASES.md), [`SPONSOR_ROADMAP.md`](SPONSOR_ROADMAP.md), and [`TRACTION.md`](TRACTION.md). How vendors can report a factual error, how vendor responses are recorded and how hardware provenance is disclosed: [How We Work With Vendors](VENDOR_DISCLOSURE.md#how-we-work-with-vendors).
+
+No affiliate links are present as of September 19, 2026. The links added on October 1, 2026
+were checked by URL pattern for tracking parameters and affiliate-network domains and none was
+found (the destinations themselves were not inspected). If monetized product
+links are added later, each relevant link will be labeled and recorded in the
+public [`affiliate link registry`](data/affiliate_link_registry.csv). Affiliate
+commission does not determine benchmark conclusions, product inclusion, or
+ranking.
 
 ## Support This Guide
 

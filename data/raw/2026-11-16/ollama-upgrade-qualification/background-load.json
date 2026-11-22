@@ -1,0 +1,15 @@
+{
+  "timestamp": "2026-11-16T01:37:14.447099+01:00",
+  "scope": "Routine background load. The observed GPU users are a lower bound because some process directories were unreadable.",
+  "gpu_users_observed": 7,
+  "inaccessible_process_directories": 744,
+  "gpu_busy_percent": 1,
+  "load_average_1_5_15_minutes": [
+    2.88,
+    2.71,
+    2.38
+  ],
+  "available_ram_gib": 104,
+  "swap_used_gib": 6,
+  "status": "Existing workloads left running."
+}

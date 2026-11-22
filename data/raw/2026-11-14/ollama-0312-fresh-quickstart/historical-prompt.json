@@ -1,0 +1,33 @@
+{
+  "source": "data/raw/2026-07-10/ollama-0312-buyer-path/qwen36-run-0-parallel2.json",
+  "context_prefix": [
+    248045,
+    846,
+    198,
+    7734,
+    6681,
+    220,
+    16,
+    17,
+    23,
+    10885,
+    24228,
+    3069,
+    50949,
+    75600,
+    2136,
+    14791,
+    59929,
+    4766,
+    13,
+    248046,
+    198,
+    248045,
+    74455,
+    198,
+    248068,
+    198
+  ],
+  "decoded_prefix": "<|im_start|>user\nWrite exactly 128 tokens explaining why reproducible local AI benchmarks matter.<|im_end|>\n<|im_start|>assistant\n<think>\nHere",
+  "method": "GGUF tokenizer.ggml.tokens from the newly downloaded d372de8e9348 blob; prefix decoded by token ID; GPT byte-level space/newline markers decoded."
+}

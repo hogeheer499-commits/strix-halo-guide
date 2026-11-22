@@ -64,7 +64,11 @@ systemctl() {
 
     def test_nonlocal_or_wrong_port_binding_stops_without_writing(self):
         for binding in ('0.0.0.0:11434', '[::]:11434', 'other-host:11434',
-                        '127.0.0.1:11435', '127.0.0.1:11434/path', 'localhost:11434', '[::1]:11434', '127.0.0.2:11434', '127.0.0.1:0', 'ftp://127.0.0.1:11434', ''):
+                        '127.0.0.1:11435', '127.0.0.1:11434/path', 'localhost:11434',
+                        '[::1]:11434', '127.0.0.2:11434', '127.0.0.1:0',
+                        'ftp://127.0.0.1:11434', 'https://127.0.0.1:11434',
+                        'http://127.0.0.1', 'http://127.0.0.1/', 'http://127.0.0.1:',
+                        'http://127.0.0.1:80', 'http://127.0.0.1:11434?', ''):
             with self.subTest(binding=binding):
                 result, content = self.run_fixture(environment='OLLAMA_HOST="' + binding + '"')
                 self.assertNotEqual(result.returncode, 0)
@@ -72,7 +76,9 @@ systemctl() {
                 self.assertIn('binding requires manual review', result.stderr)
 
     def test_loopback_bindings_are_accepted(self):
-        for binding in ('127.0.0.1:11434', 'http://127.0.0.1:11434'):
+        for binding in ('127.0.0.1', '127.0.0.1/', '127.0.0.1:11434',
+                        '127.0.0.1:11434/', 'http://127.0.0.1:11434',
+                        'http://127.0.0.1:11434/'):
             with self.subTest(binding=binding):
                 result, content = self.run_fixture(environment='OLLAMA_HOST="' + binding + '"')
                 self.assertEqual(result.returncode, 0, result.stderr)

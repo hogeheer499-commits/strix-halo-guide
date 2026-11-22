@@ -17,6 +17,10 @@ The public claim index is [`data/headline_claims.csv`](data/headline_claims.csv)
 
 For the August 30 integration, see the [sentinel/scout scope and raw evidence](BENCHMARKS.md#2026-08-30-vulkan-sentinel-and-flash-next-scout). These rows do not replace historical strict-clean claims.
 
+**New-install pin, November 16:** Ollama 0.40.16 passed an isolated existing-host check on 2026-11-16 (100% GPU, known-answer and listener checks); a fresh install and a full reboot on 0.40.16 are not yet tested. Normal service upgrade, browser integration and Qwen3.8 compatibility on 0.40.16 are also untested.
+[Raw evidence and duplicate-argument boot failure](data/raw/2026-11-16/ollama-upgrade-qualification/).
+The older runtime, speed and reboot records below retain their measured versions.
+
 ## Primary Machine
 
 | Component | Selected measured states; use the linked raw directory for an exact run |

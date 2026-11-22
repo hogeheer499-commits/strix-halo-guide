@@ -1,0 +1,17 @@
+Unchanged checker module; PORT=11446. Printed listener labels remain hard-coded to 11434.
+Local AI report (metadata only)
+Memory: 124.94 GiB MemTotal; near 128 GiB (approximate visible-memory class, not installed RAM/SKU)
+Kernel: 7.0.0 (numeric release only)
+Boot parameters (128GB reference only): amdgpu.gttsize=match; ttm.pages_limit=match; amdgpu.cwsr_enable=conflicting
+Session GPU groups: render=active; video=active
+Profile: metadata cannot confirm installed capacity; use the matching manual route, never copy the 128GB boot values to another size.
+Ollama version: 0.40.16
+Selected model: qwen3.6:35b-a3b (exact tag only)
+Allocation: GPU (Ollama allocation metadata)
+Reported bytes: size=22071161650, size_vram=22071161650
+Scope: allocation is not proof of GPU execution, correct answers or speed; boot/answer checks were not run.
+Free next step: check the visible answer separately in the guide's Step 5.
+Guide: https://github.com/hogeheer499-commits/strix-halo-guide/blob/main/LOCAL_CHAT_START.md#if-a-step-fails
+REPORT: complete (allocation only)
+
+exit=0

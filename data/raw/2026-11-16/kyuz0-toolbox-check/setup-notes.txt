@@ -1,0 +1,9 @@
+2026-11-16, initial discovery notes (from tool transcript):
+The standard rootless Podman store had no kyuz0 image.
+The existing model-disk store contained Vulkan/RADV and ROCm 7.2.4 images.
+An inventory attempt adding --runroot ${XDG_RUNTIME_DIR}/kyuz0-toolbox-check-20261116 returned:
+Error: database run root "" does not match our run root "${XDG_RUNTIME_DIR}/kyuz0-toolbox-check-20261116": database configuration mismatch
+Omitting the extra --runroot and retaining the existing store configuration succeeded. No storage configuration was edited.
+Two pre-existing containers were left untouched.
+The model discovery command was: find ${HOME}/models -name '*.gguf' -size +1G | head -50
+It listed the selected Qwen3-Coder GGUF; inaccessible overlay/volume directories and lost+found produced permission-denied messages. No permission changes were made.

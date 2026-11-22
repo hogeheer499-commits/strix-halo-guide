@@ -1,0 +1,31 @@
+captured_at=2026-11-12T20:30:10+01:00
+hostname=<host>
+system=Beelink GTR9 Pro, Ryzen AI MAX+ 395 / Radeon 8060S, 128 GB unified memory
+os=Ubuntu 24.04 LTS
+kernel=7.0.0-38-generic
+kernel_cmdline=quiet splash amd_iommu=off amdgpu.gttsize=131072 ttm.pages_limit=31457280 amdgpu.cwsr_enable=0
+vulkan_device=AMD Radeon 8060S Graphics (RADV STRIX_HALO)
+vulkan_driver=Mesa 26.2.6 - kisak-mesa PPA
+gpu_power_dpm_force_performance_level=auto
+power_profile=balanced (power-profiles-daemon)
+
+control_release=b10034
+control_commit=505b1ed15ca80e2a19f12ff4ac365e40fb374053
+control_release_asset_sha256=cec255e083eb5617a08f1923c0b043a391a53b5d09d573675f697a8053008d73
+control_libggml_vulkan_sha256=6ed1978fcd75d7ec46b1242c490f3d05050598647b0ea8003bf671b570fe4a0a
+control_libllama_sha256=d9d75f1d90601ca50dff165636e7c800c677c9294fee5ba00bbe0501ae9c1c03
+
+current_release=b12321
+current_commit=09338b85e8b230742fa56f93a1d9f0bf006ca2d3
+current_binary_version=0.9.0-dev (build 12321, commit 09338b85e), built with GNU 11.4.0 for Linux x86_64
+current_release_asset=llama-b12321-bin-ubuntu-vulkan-x64.tar.gz
+current_release_asset_sha256=b59b32ec229cd8e8c62a5965c8733376143d865147b511a7bfc242a2a6e357cd
+current_libggml_vulkan_sha256=6a3bfcd01c7e35cfabea9cc6908c5ec5faba3e5a9b4757f51aee2a6543ad34d7
+current_libllama_sha256=13edd3d1e991b64e97dcb7135e02fa8adefb852d7b48a97f5605047db5d343f0
+
+launcher_note=llama-batched-bench is a 16 KB launcher that is byte-identical in both releases (sha256 3b70e62c5c5cf43c8c436622a845ad4b80c01837d6ba3a10c90e39b219bbd2ab); the code is in the shared libraries above.
+
+model_file=17665334432 ~/models/Qwen3-Coder-30B-A3B-Instruct-UD-Q4_K_XL.gguf
+model_sha256=2841aa314d916434860cfb8990347528dcdfe5c350dbcb9d1461dbee88ff2533 (re-hashed on 2026-11-12)
+
+gpu_state_before_run=no model loaded in the host Ollama service; no llama.cpp process running

@@ -1,0 +1,14 @@
+{
+  "parameter": "amdgpu.cwsr_enable",
+  "matching_tokens": [
+    "amdgpu.cwsr_enable=0",
+    "amdgpu.cwsr_enable=0",
+    "amdgpu.cwsr_enable=0"
+  ],
+  "required_tokens": [
+    "amdgpu.cwsr_enable=0"
+  ],
+  "checker_rule": "actual == [expected]",
+  "result": "FAIL: duplicate entries, not an absent parameter",
+  "changed_boot_configuration": false
+}

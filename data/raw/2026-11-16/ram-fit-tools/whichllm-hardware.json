@@ -1,0 +1,24 @@
+{
+  "hardware": {
+    "gpus": [
+      {
+        "name": "Strix Halo [Radeon Graphics]",
+        "vendor": "amd",
+        "vram_bytes": 137975824384,
+        "usable_vram_bytes": null,
+        "memory_bandwidth_gbps": 256.0,
+        "shared_memory": true,
+        "pcie_generation": null,
+        "pcie_lanes": null,
+        "detected_by": null
+      }
+    ],
+    "cpu": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpu_cores": 16,
+    "ram_bytes": 134153773056,
+    "ram_available_bytes": 112043986944,
+    "ram_budget_bytes": null,
+    "budget_notes": [],
+    "os": "linux"
+  }
+}

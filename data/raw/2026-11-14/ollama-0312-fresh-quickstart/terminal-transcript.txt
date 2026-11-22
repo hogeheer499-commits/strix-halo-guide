@@ -1,0 +1,10 @@
+$ export OLLAMA_HOST=127.0.0.1:11445
+$ ollama --version
+ollama version is 0.31.2
+$ ollama run qwen3.6:35b-a3b --think=false \
+    "Compute 17 * 23. Reply with exactly this format and no other text: STRIX_CHECK=<integer>"
+STRIX_CHECK=391
+
+$ ollama ps
+NAME               ID              SIZE     PROCESSOR    CONTEXT    UNTIL
+qwen3.6:35b-a3b    a7eb95c53bcf    22 GB    100% GPU     8192       4 minutes from now

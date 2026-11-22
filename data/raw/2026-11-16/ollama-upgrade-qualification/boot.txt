@@ -1,0 +1,8 @@
+OK amdgpu.gttsize=131072
+OK ttm.pages_limit=31457280
+MISSING amdgpu.cwsr_enable=0
+OK render in current session
+OK video in current session
+STOP: Boot parameters or session groups are missing/conflicting; review the boot and GPU access steps. → see "If A Step Fails"
+
+exit=1

@@ -1,0 +1,30 @@
+{
+  "listeners": {
+    "exit": 0,
+    "result": "PASS"
+  },
+  "answer": {
+    "exit": 0,
+    "result": "PASS"
+  },
+  "report": {
+    "exit": 0,
+    "result": "PASS"
+  },
+  "cli_ps": {
+    "exit": 0,
+    "result": "PASS",
+    "host": "127.0.0.1:11446"
+  },
+  "terminal_answer": {
+    "exit": 0,
+    "result": "PASS",
+    "answer": "STRIX_CHECK=391"
+  },
+  "boot": {
+    "exit": 1,
+    "result": "FAIL",
+    "reason": "Original boot check: amdgpu.cwsr_enable=0 appears three times; no boot changes or bypass."
+  },
+  "overall_qualification": "PARTIAL: runtime/GPU/known-answer/listeners PASS; boot FAIL, no normal install/upgrade/full reboot"
+}

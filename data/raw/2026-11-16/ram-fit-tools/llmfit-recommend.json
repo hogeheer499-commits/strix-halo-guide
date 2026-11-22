@@ -1,0 +1,77 @@
+{
+  "system": {
+    "available_ram_gb": 104.3,
+    "backend": "Vulkan",
+    "cpu_cores": 32,
+    "cpu_name": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "gpu_available_gb": null,
+    "gpu_count": 1,
+    "gpu_name": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S (integrated)",
+    "gpu_vram_gb": 124.94,
+    "gpus": [
+      {
+        "backend": "Vulkan",
+        "count": 1,
+        "free_vram_gb": 0.04,
+        "memory_bandwidth_gbps": 256.0,
+        "name": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S (integrated)",
+        "pcie_links": [],
+        "unified_memory": true,
+        "vram_gb": 124.94
+      }
+    ],
+    "has_gpu": true,
+    "total_ram_gb": 124.94,
+    "unified_memory": true
+  },
+  "models": [
+    {
+      "name": "saidutta69/DeepSeek-R1-Qwen3-8B-heretic",
+      "best_quant": "Q8_0",
+      "effective_context_length": 4096,
+      "memory_available_gb": 124.94,
+      "memory_required_gb": 9.66,
+      "estimated_tps": 17.2,
+      "measured_tps": null,
+      "estimate_confidence": "estimated",
+      "notes": [
+        "Context capped at 4096 tokens for estimation (model supports up to 131072; use --max-context to override)",
+        "Unified memory: GPU and CPU share the same pool",
+        "Best quantization for hardware: Q8_0 (model default: Q4_K_M)",
+        "Baseline estimated speed: 17.2 tok/s"
+      ]
+    },
+    {
+      "name": "deepseek-ai/DeepSeek-R1-0528-Qwen3-8B",
+      "best_quant": "Q8_0",
+      "effective_context_length": 4096,
+      "memory_available_gb": 124.94,
+      "memory_required_gb": 9.66,
+      "estimated_tps": 17.2,
+      "measured_tps": null,
+      "estimate_confidence": "estimated",
+      "notes": [
+        "Context capped at 4096 tokens for estimation (model supports up to 131072; use --max-context to override)",
+        "Unified memory: GPU and CPU share the same pool",
+        "Best quantization for hardware: Q8_0 (model default: Q4_K_M)",
+        "Baseline estimated speed: 17.2 tok/s"
+      ]
+    },
+    {
+      "name": "heseltiNe/barrier-free-fine-tuning_deepseek-r1-0528-qwen3-8B_alpaca",
+      "best_quant": "Q8_0",
+      "effective_context_length": 4096,
+      "memory_available_gb": 124.94,
+      "memory_required_gb": 9.66,
+      "estimated_tps": 17.2,
+      "measured_tps": null,
+      "estimate_confidence": "estimated",
+      "notes": [
+        "Context capped at 4096 tokens for estimation (model supports up to 131072; use --max-context to override)",
+        "Unified memory: GPU and CPU share the same pool",
+        "Best quantization for hardware: Q8_0 (model default: Q4_K_M)",
+        "Baseline estimated speed: 17.2 tok/s"
+      ]
+    }
+  ]
+}

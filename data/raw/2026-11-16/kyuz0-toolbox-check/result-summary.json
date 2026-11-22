@@ -1,0 +1,17 @@
+{
+  "pp512_tps": 1224.579601,
+  "pp512_stddev": 4.071726,
+  "tg128_tps": 93.210391,
+  "tg128_stddev": 0.673131,
+  "repetitions": 3,
+  "min_root_free_bytes_during_benchmark": 41708908544,
+  "min_MemAvailable_GiB": 87.39731979370117,
+  "max_ollama_processes": 2,
+  "max_ollama_rss_MiB": 78.4140625,
+  "min_ollama_processes": 2,
+  "loadavg_1_min": 3.15,
+  "loadavg_1_max": 3.27,
+  "max_gpu_busy_percent": 98,
+  "assertions": "passed",
+  "own_containers_remaining": 0
+}

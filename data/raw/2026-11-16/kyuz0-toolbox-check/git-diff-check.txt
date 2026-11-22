@@ -1,0 +1,3 @@
+git diff --check -- data/raw/2026-11-16/kyuz0-toolbox-check/
+exit status: 0
+New untracked evidence was also checked explicitly for Markdown links, trailing whitespace, sensitive patterns, JSON syntax, benchmark settings/results and cleanup.

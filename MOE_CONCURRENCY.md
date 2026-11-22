@@ -1,27 +1,67 @@
 # AMD MoE Concurrency: Density-Gate Evidence
 
-Status: controlled b9979 optimization evidence on 2026-07-13 plus an official b10034 regression sentinel on 2026-07-16; the Vulkan changes remain experimental and opt-in.
+Status: controlled b9979 optimization evidence on 2026-07-13 plus official regression sentinels on b10034 (2026-07-16) and b12321 (2026-11-12, 30B model only); the Vulkan changes remain experimental and opt-in.
 
 This page answers a practical server question:
 
 > Why can aggregate decode throughput fall when a ninth concurrent MoE sequence is added on Strix Halo, and which backend or dispatch policy should a buyer use?
 
-The short answer is that this is a fixable Vulkan dispatch problem, not a Strix Halo memory-capacity limit. Official `llama.cpp` b9979 still uses fixed eight-column thresholds. An AMD/RADV density gate removes most of the 8-to-9 cliff on both tested MoE shapes without changing concurrency 1-8. A separate dense threshold of 16 helps most at concurrency 9-12, but regresses the 30B and 80B rows at concurrency 16 versus the density gate alone, so it is not a universal default.
+The short answer is that this is a fixable Vulkan dispatch problem, not a Strix Halo memory-capacity limit. Official `llama.cpp` b9979 uses fixed eight-column thresholds, and the drop was still present on official b12321 in November 2026. An AMD/RADV density gate removes most of the 8-to-9 cliff on both tested MoE shapes without changing concurrency 1-8. A separate dense threshold of 16 helps most at concurrency 9-12, but regresses the 30B and 80B rows at concurrency 16 versus the density gate alone, so it is not a universal default.
 
 Do not compare these aggregate server numbers with direct single-stream `llama-bench` headlines. At concurrency 9, nine sequences contribute to the reported aggregate decode rate.
 
 ## Latest Official Runtime Sentinel
 
-Official `llama.cpp` b10034 was retested with the same two exact model artifacts, Q4_0 KV, pp512/tg128 per sequence, and concurrency 8/9 shape. Each model received three cooled repeats.
+Official `llama.cpp` b12321 was retested on 2026-11-12 with the same Qwen3-Coder 30B-A3B artifact, Q4_0 KV, pp512/tg128 per sequence, and concurrency 8/9 shape. b12321 includes upstream [PR #29182](https://github.com/ggml-org/llama.cpp/pull/29182) ("vulkan: MOE aware mul_mat_id tile selection"), merged on 2026-09-29. The official b10034 build from July ran in the same session as a control.
+
+| Build | Repeats | np8 | np9 | Change |
+| --- | ---: | ---: | ---: | ---: |
+| b10034, same-day control | 3 | 238.31 t/s | 143.97 t/s | **-39.59%** |
+| b12321, current official | 8 | 256.30 t/s | 162.06 t/s | **-36.77%** |
+
+The current official Vulkan release therefore does not remove the 8-to-9 cliff on this model. Both rates are higher than on the control (np8 +7.6%, np9 +12.6%), but the drop is about as deep. The b12321 np8 repeats ranged from 229.46 to 264.28 t/s, with the first run lowest; np9 stayed within 159.25-162.60 t/s. The Qwen3-Next 80B-A3B artifact was no longer on the test system and was not re-measured, and the density-gate patch was not rebuilt against b12321.
+
+Raw evidence: [`data/raw/2026-11-12/llamacpp-b12321-vulkan-sentinel/`](data/raw/2026-11-12/llamacpp-b12321-vulkan-sentinel/).
+
+### Earlier Sentinel: b10034
+
+Official `llama.cpp` b10034 was retested on 2026-07-16 with the same two exact model artifacts, Q4_0 KV, pp512/tg128 per sequence, and concurrency 8/9 shape. Each model received three cooled repeats.
 
 | Model | b10034 np8 | b10034 np9 | Change |
 | --- | ---: | ---: | ---: |
 | Qwen3-Coder 30B-A3B | 232.69 t/s | 145.79 t/s | **-37.34%** |
 | Qwen3-Next 80B-A3B | 144.61 t/s | 98.78 t/s | **-31.69%** |
 
-The latest measured official Vulkan release therefore does not remove the 8-to-9 cliff. b10035 adds only a CUDA extraction change, so it does not require a separate Vulkan sentinel. The b9979 campaign below remains the source for the opt-in density-gate A/B, correctness, and backend comparison; this newer run is deliberately a narrow stock-runtime regression check.
+b10035 adds only a CUDA extraction change, so it did not require a separate Vulkan sentinel. The b9979 campaign below remains the source for the opt-in density-gate A/B, correctness, and backend comparison; both sentinels are deliberately narrow stock-runtime regression checks.
 
 Raw evidence: [`data/raw/2026-07-16/llamacpp-b10034-vulkan-sentinel/`](data/raw/2026-07-16/llamacpp-b10034-vulkan-sentinel/).
+
+## Run The 8-Versus-9 Test Yourself
+
+You need a Strix Halo system on Vulkan/RADV, an [official `llama.cpp` release](https://github.com/ggml-org/llama.cpp/releases) for Ubuntu with Vulkan, and a MoE model as a GGUF file. Run this from the unpacked release directory. It loads the model once, measures eight and then nine parallel sequences, and prints one line:
+
+```bash
+./llama-batched-bench \
+  -m /path/to/Qwen3-Coder-30B-A3B-Instruct-UD-Q4_K_XL.gguf \
+  -c 65536 -ngl 999 -fa on \
+  -ctk q4_0 -ctv q4_0 --load-mode none \
+  -npp 512 -ntg 128 -npl 8,9 \
+  --output-format jsonl 2>/dev/null | python3 -c '
+import json, sys
+tps = {}
+for line in sys.stdin:
+    if line.startswith("{"):
+        row = json.loads(line)
+        tps[row["pl"]] = row["speed_tg"]
+print(f"8 parallel: {tps[8]:.1f} t/s | 9 parallel: {tps[9]:.1f} t/s | change: {(tps[9] / tps[8] - 1) * 100:+.1f}%")'
+```
+
+Applied to the [saved b12321 repeat 7](data/raw/2026-11-12/llamacpp-b12321-vulkan-sentinel/qwen30-b12321-r7.jsonl), the formatter prints `8 parallel: 264.3 t/s | 9 parallel: 162.5 t/s | change: -38.5%`.
+
+- b12321 rejects the older `--no-mmap` flag. On an older build that rejects `--load-mode none`, use `--no-mmap` instead; b10034 needs it.
+- The numbers are aggregate decode rates over all sequences, not single-stream speed.
+- Let the system cool before each run and repeat it at least three times. The first run after a model load can read low at eight sequences.
+- A result that does **not** show the drop is as useful as one that does. Post both numbers with your system, BIOS version, `llama.cpp` build, model file and Mesa version in [Discussions](https://github.com/hogeheer499-commits/strix-halo-guide/discussions).
 
 ## What Was Tested
 
@@ -119,13 +159,14 @@ That gives OEMs and AMD a concrete engineering question instead of a vague perfo
 - grouped/segmented `mul_mat_id` shader work that fills cooperative-matrix tiles instead of selecting between two incomplete paths
 - same-commit Vulkan/HIP comparison to replace the older Lemonade comparator
 
-Upstream issue: [`ggml-org/llama.cpp#25356`](https://github.com/ggml-org/llama.cpp/issues/25356).
+Upstream issue: [`ggml-org/llama.cpp#25356`](https://github.com/ggml-org/llama.cpp/issues/25356), closed as stale on 2026-10-15, without a fix.
 
 ## Evidence
 
 - machine-readable detail: [`data/moe_density_gate.csv`](data/moe_density_gate.csv)
 - repeat-aware summary: [`data/moe_density_gate_summary.csv`](data/moe_density_gate_summary.csv)
 - raw logs, telemetry, patch, commands, correctness output, and host snapshot: [`data/raw/2026-07-13/llamacpp-b9979-amd-density-gate/`](data/raw/2026-07-13/llamacpp-b9979-amd-density-gate/)
+- November 2026 stock-runtime sentinel with same-day control: [`data/raw/2026-11-12/llamacpp-b12321-vulkan-sentinel/`](data/raw/2026-11-12/llamacpp-b12321-vulkan-sentinel/)
 
 Related practical pages:
 

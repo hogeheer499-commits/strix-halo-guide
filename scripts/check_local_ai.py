@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
-"""Read-only Linux setup checks; not yet run on a fresh Ollama 0.31.2 install.
+"""Read-only Linux setup checks; fresh VM and separate GPU checks passed 2026-11-12.
 
-Run from the guide checkout: python3 scripts/check_local_ai.py boot|answer|report
+Run from the guide checkout: python3 scripts/check_local_ai.py boot|answer|report|--listeners|--share
+Listeners only reads the local TCP tables; it sends no request.
 The answer check sends one fixed, nonprivate task to native loopback Ollama.
 Report only reads metadata; it never loads a model or sends an inference request.
+Share prints a Markdown summary of local metadata and one fixed known-answer check.
 Report exits: 0 = known allocation (GPU, CPU or mixed), 2 = unknown/incomplete,
 1 = stopped/error. None establishes execution, speed or broad model quality.
 """
@@ -12,12 +14,13 @@ import argparse
 from contextlib import contextmanager
 import grp
 import http.client
+import ipaddress
 import json
 import os
 from pathlib import Path
 import re
 import signal
-import socket
+import subprocess
 import sys
 
 
@@ -32,6 +35,12 @@ CONNECT_TIMEOUT, TOTAL_TIMEOUT = 5, 180
 MAX_RESPONSE_BYTES = 64 * 1024
 REPORT_TIMEOUT = 10  # Per GET; at most two GETs, no retries.
 GUIDE_URL = "https://github.com/hogeheer499-commits/strix-halo-guide/blob/main/LOCAL_CHAT_START.md"
+EXPOSURE_HELP = (
+    "Free steps to limit exposure are in SECURITY.md "
+    "(https://github.com/hogeheer499-commits/strix-halo-guide/blob/main/SECURITY.md"
+    "#what-to-do-until-fixed-releases-are-qualified). Paid setup help for teams is listed in "
+    "SERVICES.md and at https://strixhaloguide.com/services/."
+)
 # Report prose is kept here and in render_report for editorial review.
 REPORT_NEXT = {
     "GPU": "Free next step: check the visible answer separately in the guide's Step 5.",
@@ -55,9 +64,13 @@ class CheckFailed(Exception):
     """An expected setup failure, reported without a traceback."""
 
 
+class ExposedListener(CheckFailed):
+    """The local TCP tables show at least one non-loopback binding."""
+
+
 class CheckParser(argparse.ArgumentParser):
     def error(self, message):
-        raise CheckFailed("Choose exactly one check: boot, answer or report (use --help for usage).")
+        raise CheckFailed("Choose exactly one check: boot, answer, report, listeners or --share (use --help for usage).")
 
 
 def check_boot(cmdline_path=Path("/proc/cmdline")):
@@ -111,16 +124,14 @@ def listener_addresses(text, ipv6=False):
         address, port = fields[1].split(":")
         if int(port, 16) != PORT or int(fields[3], 16) != 0x0A:
             continue
-        if ipv6:
-            # Even ::1 or IPv4-mapped IPv6 is outside this exact IPv4 profile.
-            addresses.append("IPv6")
-        else:
-            packed = int(address, 16).to_bytes(4, sys.byteorder)
-            addresses.append(socket.inet_ntop(socket.AF_INET, packed))
+        # The kernel prints each 32-bit word in host byte order, including IPv6.
+        packed = b"".join(int(address[i:i + 8], 16).to_bytes(4, sys.byteorder)
+                          for i in range(0, width, 8))
+        addresses.append(ipaddress.ip_address(packed))
     return addresses
 
 
-def check_listeners(tables=None, *, quiet=False):
+def read_listener_addresses(tables=None):
     if tables is None:
         tables = (Path("/proc/net/tcp"), Path("/proc/net/tcp6"))
     if len(tables) != 2:
@@ -132,10 +143,19 @@ def check_listeners(tables=None, *, quiet=False):
         except (OSError, UnicodeError) as exc:
             raise CheckFailed("Cannot read both TCP listener tables; no request was sent.") from exc
         addresses.extend(listener_addresses(text, ipv6))
+    return addresses
+
+
+def require_listener_profile(addresses):
     if not addresses:
         raise CheckFailed("Service not ready: no listener on port 11434; no request was sent.")
-    if any(address != HOST for address in addresses):
-        raise CheckFailed("Port 11434 has a non-profile listener; require only 127.0.0.1, with no IPv6 or broader listener. No request was sent.")
+    if any(str(address) != HOST for address in addresses):
+        error = ExposedListener if network_exposure(addresses) == "exposed" else CheckFailed
+        raise error("Port 11434 has a non-profile listener; require only 127.0.0.1, with no IPv6 or broader listener. No request was sent.")
+
+
+def check_listeners(tables=None, *, quiet=False):
+    require_listener_profile(read_listener_addresses(tables))
     if not quiet:
         print("OK listener: 127.0.0.1:11434 only")
 
@@ -203,8 +223,8 @@ def invalid_json_constant(_value):
     raise ValueError("non-finite JSON number")
 
 
-def fetch_answer():
-    return fetch_json("/api/chat", PAYLOAD)
+def fetch_answer(*, strict=False):
+    return fetch_json("/api/chat", PAYLOAD, strict=strict)
 
 
 def fetch_metadata(path):
@@ -302,6 +322,12 @@ def runtime_version(reply):
         r"[0-9]{1,4}\.[0-9]{1,4}\.[0-9]{1,4}(?:-rc[0-9]{1,4})?", version) else "unknown"
 
 
+def memory_class(memory):
+    if memory is None:
+        return None
+    return next((n for n in (32, 64, 96, 128, 192) if abs(memory / 2**30 - n) <= 8), None)
+
+
 def render_report(system, version, allocation, *, stopped=False):
     """Only allowlisted fields reach this renderer; no API/host blobs or errors."""
     state, reason, sizes = allocation
@@ -311,7 +337,7 @@ def render_report(system, version, allocation, *, stopped=False):
         print("Memory: unknown")
     else:
         gib = memory / 2**30
-        near = next((n for n in (32, 64, 96, 128, 192) if abs(gib - n) <= 8), None)
+        near = memory_class(memory)
         band = f"near {near} GiB" if near is not None else "unclassified"
         print(f"Memory: {gib:.2f} GiB MemTotal; {band} (approximate visible-memory class, not installed RAM/SKU)")
     print(f"Kernel: {system['kernel']} (numeric release only)")
@@ -367,9 +393,7 @@ def check_report():
     return 2 if incomplete else 0
 
 
-def check_answer():
-    check_listeners()
-    reply = fetch_answer()
+def answer_fields(reply):
     if not isinstance(reply, dict):
         raise CheckFailed("Ollama reply is not a JSON object.")
     if "error" in reply:
@@ -377,15 +401,10 @@ def check_answer():
     message = reply.get("message")
     if not isinstance(message, dict) or not isinstance(message.get("content"), str):
         raise CheckFailed("Ollama reply has no visible answer text.")
-    answer = message["content"].strip()
-    # Bound terminal output too; render control characters instead of executing
-    # terminal escapes from a malformed model response.
-    visible = "".join(char if char.isprintable() else repr(char)[1:-1]
-                      for char in answer[:240])
-    print("Answer:", visible + (" [truncated]" if len(answer) > 240 else ""))
-    done, reason = reply.get("done"), reply.get("done_reason")
-    print("Completion:", done if type(done) is bool else "missing/invalid",
-          reason if reason in ("stop", "length") else "missing/invalid")
+    return message["content"].strip(), reply.get("done"), reply.get("done_reason")
+
+
+def require_known_answer(answer, done, reason):
     if not answer:
         raise CheckFailed("Ollama returned an empty answer.")
     if done is not True or reason != "stop":
@@ -396,19 +415,120 @@ def check_answer():
         raise CheckFailed("The known-answer task failed: expected STRIX_CHECK=391.")
 
 
+def check_answer():
+    check_listeners()
+    answer, done, reason = answer_fields(fetch_answer())
+    # The interactive check shows a bounded answer. The share card only uses
+    # the result of require_known_answer and never prints the response.
+    visible = "".join(char if char.isprintable() else repr(char)[1:-1]
+                      for char in answer[:240])
+    print("Answer:", visible + (" [truncated]" if len(answer) > 240 else ""))
+    print("Completion:", done if type(done) is bool else "missing/invalid",
+          reason if reason in ("stop", "length") else "missing/invalid")
+    require_known_answer(answer, done, reason)
+
+
+def hardware_class():
+    text = read_metadata_file(Path("/proc/cpuinfo")) or ""
+    pattern = (r"^model name[ \t]*:[ \t]*AMD Ryzen AI Max[+]?(?: PRO)? "
+               r"(?:385|390|395|495)(?: w/ Radeon (?:8050S|8060S)(?: Graphics)?)?[ \t]*$")
+    return "AMD Strix Halo class" if re.search(pattern, text, re.I | re.M) else "unknown"
+
+
+def mesa_version():
+    try:
+        summary = subprocess.run(
+            ["vulkaninfo", "--summary"], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
+            text=True, encoding="ascii", errors="replace", check=True, timeout=5,
+        ).stdout
+    except (OSError, subprocess.SubprocessError):
+        return "unknown"
+    versions = set(re.findall(
+        r"^[ \t]*driverInfo[ \t]*=[ \t]*Mesa ([0-9]{1,4}\.[0-9]{1,4}\.[0-9]{1,4})(?=$|[ \t(+~\-])",
+        summary, re.M,
+    ))
+    return versions.pop() if len(versions) == 1 else "unknown"
+
+
+def network_exposure(addresses):
+    if not addresses:
+        return "unknown"
+    for address in addresses:
+        if isinstance(address, ipaddress.IPv6Address) and address.ipv4_mapped:
+            address = address.ipv4_mapped
+        if not address.is_loopback:
+            return "exposed"
+    return "localhost only"
+
+
+def check_share():
+    """Print only fixed labels and bounded version numbers, even on failure."""
+    system = system_metadata()
+    band = memory_class(system["memory_bytes"])
+    hardware, mesa = hardware_class(), mesa_version()
+    version, gpu, answer, network = "unknown", "unknown", "not run", "unknown"
+    stopped = False
+    try:
+        addresses = read_listener_addresses()
+        network = network_exposure(addresses)
+        require_listener_profile(addresses)
+        version = runtime_version(fetch_metadata("/api/version"))
+        try:
+            require_known_answer(*answer_fields(fetch_answer(strict=True)))
+            answer = "pass"
+        except CheckFailed:
+            answer = "fail"
+        gpu, _, _ = allocation_metadata(fetch_metadata("/api/ps"))
+    except (CheckFailed, OSError, http.client.HTTPException, KeyboardInterrupt):
+        stopped = True
+
+    ram = f"near {band} GiB visible" if band is not None else "unknown"
+    print("**Strix Halo local AI check**")
+    print()
+    print(f"- Hardware: {hardware}")
+    print(f"- RAM class: {ram}")
+    print(f"- Linux kernel: {system['kernel']}")
+    print(f"- Mesa (Vulkan probe): {mesa}")
+    print(f"- Backend: Ollama {version}")
+    print(f"- Model (selected): `{MODEL}`")
+    print(f"- GPU status (Ollama allocation): {gpu}")
+    print(f"- Known answer: {answer}")
+    print(f"- Network (Ollama listener in this namespace): {network}")
+    print()
+    if stopped or answer == "fail":
+        print("Check status: failed or stopped")
+        status = 1
+    elif gpu != "GPU" or "unknown" in (hardware, ram, system["kernel"], mesa, version):
+        print("Check status: incomplete verification")
+        status = 2
+    else:
+        status = 0
+    print("Checked with strixhaloguide.com" if status else "Verified with strixhaloguide.com")
+    return status
+
+
 def main(argv=None):
     parser = CheckParser(description=__doc__)
-    parser.add_argument("check", choices=("boot", "answer", "report"))
+    mode = parser.add_mutually_exclusive_group(required=True)
+    mode.add_argument("check", nargs="?", choices=("boot", "answer", "report", "listeners"))
+    mode.add_argument("--share", action="store_true", help="print a shareable Markdown card")
+    mode.add_argument("--listeners", action="store_true", help="check the local Ollama TCP bindings")
     try:
         args = parser.parse_args(argv)
+        if args.share:
+            return check_share()
         if args.check == "boot":
             check_boot()
         elif args.check == "report":
             return check_report()
+        elif args.check == "listeners" or args.listeners:
+            check_listeners()
         else:
             check_answer()
     except CheckFailed as exc:
         print(f'STOP: {exc} → see "If A Step Fails"')
+        if isinstance(exc, ExposedListener):
+            print(EXPOSURE_HELP)
         return 1
     except TimeoutError:
         print('STOP: Request timed out (5s connect, 180s total) → see "If A Step Fails"')

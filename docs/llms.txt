@@ -37,6 +37,7 @@ Laptops, homelab, clusters and extra GPUs (community sources, not measured here)
 
 ## Machine-readable evidence
 
+Strix Halo model evidence JSON (CC BY 4.0): https://raw.githubusercontent.com/hogeheer499-commits/strix-halo-guide/main/data/strix_halo_models.json
 Best-known profiles CSV: https://raw.githubusercontent.com/hogeheer499-commits/strix-halo-guide/main/data/best_known_profiles.csv
 Current test queue CSV: https://raw.githubusercontent.com/hogeheer499-commits/strix-halo-guide/main/data/current_test_queue.csv
 Headline claims CSV: https://raw.githubusercontent.com/hogeheer499-commits/strix-halo-guide/main/data/headline_claims.csv

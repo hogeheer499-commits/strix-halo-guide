@@ -1,0 +1,4 @@
+STRIX_CHECK=391
+
+
+exit=0

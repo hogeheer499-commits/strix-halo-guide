@@ -1,0 +1,57 @@
+{
+  "timestamp": "2026-11-16T01:50:30.105287+01:00",
+  "guide_head": "0071816213305f7aebec3757f7309c9cbb6b9835",
+  "scope": "All tracked non-raw text occurrences of 0.31.2 or 0312; image/SVG/PDF/notebook files excluded. Historical raw evidence is preserved, not version-substituted.",
+  "occurrences": 136,
+  "files": 34,
+  "new_concurrent_occurrences": [
+    [
+      "SECURE_LOCAL_AI.md",
+      48
+    ],
+    [
+      "STRIX_HALO_LOCAL_LLM_SETUP.md",
+      65
+    ],
+    [
+      "STRIX_HALO_LOCAL_LLM_SETUP.md",
+      130
+    ]
+  ],
+  "file_sha256": {
+    "EVIDENCE_CORRECTIONS.md": "79bd03434973eb616b40545cfe4b08c69014875079805a19489daa92b038bd26",
+    "REPRODUCIBILITY.md": "8bc455f1dc66edc78dfb047087857905b5e25f12cd7a54e7e96d38c8aea2e937",
+    "CURRENT_MODELS.md": "5c6f5e5b5b7e73858fd47447bb696c03bf6984ccd7031a309163f7a26af62248",
+    "tests/test_setup_preflight.py": "0ea03a7fe2114e522843c3b1e427a4b3c77e6343c3ef40fdd682674e6195a020",
+    "tests/test_check_local_ai.py": "d2f527966e85f545fd5972d2430d117b149026e0ef744fad177d747882e450d9",
+    "ROCM_VLLM_BUGWATCH.md": "136b8fe64bdc7581cf5b3c7f0811b0b27ecdca08b78faa4b7af32784e8d600c6",
+    "STRIX_HALO_LOCAL_LLM_SETUP.md": "b991ff5b05f8f97932602ae5aff0dff8604f93532ada234fad6415bdf5e0dedc",
+    "BEST_KNOWN_PROFILES.md": "dd790c94789bd8ff2cd9fc47a0f27c4b6687b9af1acd324f8215a6c8e554088a",
+    "tests/test_doc_sensitive_patterns.py": "80407166adbf959cd4f8998e70e4e8868a49a63fd4063758f98041aaa8a4852e",
+    "SYSTEM_EVIDENCE_MATRIX.md": "5139da763eb0808df56c3acd8afa86e563a1dc0d1818c7dbcaedfff948b36957",
+    "scripts/check_local_ai.py": "19138cf81a250323f58aafbe1cd623feb5dcc44bc12112465f9ff4a6da1d4195",
+    "docs/amd-strix-halo-setup.md": "dc23294414759182b95b6a641fcc5544fcea96f6cba8d5d05b84e95e8857469c",
+    "docs/troubleshooting.md": "769cd051d4b64c4f8c80bb6006fab130a3f3e98450e3c4cda9841173f572d3af",
+    "ONE_PAGE_BRIEF.md": "b3d54bf5732c6ec2d9ac6c1258ef2d0bddfc2aac829284436078cc870e89cdcb",
+    "data/headline_claims.csv": "b41521db553444a82e5dbe00da5e247004dbb1b5c2cdda7426e4b8eb3870092f",
+    "setup.sh": "ffd3cab9f1cac9dc252f7b13a0b27f84e7c793799d5ae07bce76f518da966a7c",
+    "data/best_known_profiles.csv": "020ca1b6eea14701a2a2a1bcaeb735e3766326d074534b69acd1da32ba444788",
+    "docs/index.md": "2d49f9043dd1a67393aa9ccfc52ce03545c6b9b42d02e3204832a4b0b99cbc03",
+    "RUNTIME_QUALIFICATION_2026-09-19.md": "9fbe2e8a80477be2d9f4526dfe713f761a90c32e491638a69cf7853c7092c8a1",
+    "BENCHMARKS.md": "4ac2c370c76ed2b1aaef94993daf3d5b5df0277cca6823d3dda42b32fdff4627",
+    "SECURE_LOCAL_AI.md": "0a454a256c84490e2e71de6966c7bdf7bd1239f88b73973c95a8d28a5e40d1b5",
+    "data/README.md": "615aaf74578f95d3013811a71fd1358e6f596c6eb9051fa69b6c26bca7ab5802",
+    "data/benchmarks.csv": "d62420ea652d7627160b62637c15fe2c8196ab2b997e570681cd47820c6fa2b1",
+    "data/public_state.json": "7260211037a139d8c75530e896f4d61fd2657b811cca5e0f2792e1118609a019",
+    "ACTIVE_EVIDENCE_REVIEW_2026-11-09.md": "401c35981329e29288355bae15ecbf7b60aef39a138f86e278382d2fe8d3ff47",
+    "PARTNERSHIP.md": "cd88093ce3bea263bafca13249864bd4d331dba967c7e39f7335aec63a2e04e1",
+    "QWEN38_STRIX_HALO.md": "e5a00c66910f6cc7d92c0e6f150182b77b7e24c2e5846c89c117a44883918cd9",
+    "SECURITY.md": "9b9ab48b3984afbc647bc950d02f27a73150b0e146f3577107e5e3c2ea71f239",
+    "data/current_test_queue.csv": "0a1e2f5dcbfbbe57f3deeb19ad8624ba4f4f64e6a07c62f083addd00da18fda9",
+    "tests/test_active_guidance.py": "0e58d83acf102ff9b61c5f415ff72d9953a64f92e8b1f01b57a49437a047b073",
+    "README.md": "3e9ec562bb996ac7872d6c24bdd367fb286d992685d58022dae2d442a0f58890",
+    "LOCAL_CHAT_START.md": "c4fe94ad01d01bbc6d7bb5e0c699ddd0219b76cfce3e4d8b59a16e6f21d0ed4d",
+    "MAINTENANCE_REVIEW_2026-11-08.md": "50b0767077c6d4eb89c93911dfcd9dcbe634ca67e2047775b8aa02b59198911d",
+    "docs/models.md": "76f163f89e178449c6522514f6289714958f0cc677d02cee2bb92f1030fb153c"
+  }
+}

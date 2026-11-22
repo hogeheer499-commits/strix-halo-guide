@@ -14,6 +14,10 @@ the separately reboot-qualified 60.57 system-service result.
 
 This file is the compact benchmark source-of-truth for numbers already published in the README. It reconciles historical and current measurements so old ROCm, driver, serving, and long-context notes do not contradict the current guide.
 
+**New-install pin, November 16:** Ollama 0.40.16 passed an isolated existing-host check on 2026-11-16 (100% GPU, known-answer and listener checks); a fresh install and a full reboot on 0.40.16 are not yet tested. Normal service upgrade, browser integration and Qwen3.8 compatibility on 0.40.16 are also untested.
+[Raw evidence and duplicate-argument boot failure](data/raw/2026-11-16/ollama-upgrade-qualification/).
+The older runtime, speed and reboot records below retain their measured versions.
+
 ## 2026-09-26 controlled re-check (not a fully idle host) on llama.cpp b11146
 
 Originally published on 2026-09-26 as the "strict-clean re-check"; relabelled on 2026-10-01 (see the 2026-10-01 entry in the README changelog).

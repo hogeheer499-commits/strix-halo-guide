@@ -1,0 +1,23 @@
+{
+  "original_harness": "data/raw/2026-11-14/ollama-0312-fresh-quickstart/measure.py",
+  "function": "series",
+  "method": "Imported unchanged harness; overridden ROOT, BINARY, URL and MODEL only. No edits to source file.",
+  "call": {
+    "label": "quickstart-visible",
+    "prompt": "hello how are you",
+    "options": {
+      "num_predict": 128
+    },
+    "think": false
+  },
+  "repeats": "one cold-model request plus nine warm requests, two seconds apart",
+  "cold_definition": "Unloaded model; OS file cache is not flushed.",
+  "cooldown": "Original controlled.wait_for_cooldown: edge <50 C before series.",
+  "context": "8192 from setup.sh environment",
+  "drafting": "tag/runtime default, not a forced no-draft control",
+  "rate": "eval_count / eval_duration_ns * 1e9",
+  "scope": "Routine background-load Ollama API compatibility evidence, not headline, strict-clean, or a matched version-regression comparison.",
+  "checker": "Unchanged scripts/check_local_ai.py imported with PORT=11446; --help has no host/port options; printed listener labels remain hard-coded to 11434.",
+  "isolation": "Own user-process on IPv4 loopback 11446; no requests or mutations on 11434/11435/18499.",
+  "correction": "Initial API URL override did not change hard-coded CLI OLLAMA_HOST=11445 in series(); one explicit CLI/checker recheck on 11446 passed. See recheck-method.json and initial-failure-analysis.json."
+}

@@ -1,0 +1,6 @@
+{
+  "setup.sh": "ffd3cab9f1cac9dc252f7b13a0b27f84e7c793799d5ae07bce76f518da966a7c",
+  "scripts/check_local_ai.py": "9da3de059bee192db9f334d338ee4ac47f5eace14d60f9598874dc345e8334bf",
+  "data/raw/2026-11-14/ollama-0312-fresh-quickstart/measure.py": "9d8554513cc81bc5c3359dbcff39e1d4aeb469cc0699fb3d67980d66d4f89142",
+  "data/raw/2026-07-16/ollama-0311-0312-0320-controlled/run-controlled-compare.py": "f11f61ce1bbc7c015f61dac7b317e60dcaac30fe9b50c94c2cbe1872beda53b7"
+}

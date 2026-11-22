@@ -1,0 +1,22 @@
+{
+  "correction": "The original November 14 series() has a hard-coded OLLAMA_HOST=127.0.0.1:11445 in its final CLI ps call. The API URL override changed only API requests to 11446. Initial CLI failure therefore used the wrong test port; it is not a 0.40.16 compatibility finding. One correction/recheck uses the explicit correct CLI host 127.0.0.1:11446 and the unchanged checker module with PORT=11446.",
+  "cli_host": "127.0.0.1:11446",
+  "checker_sha256": "19138cf81a250323f58aafbe1cd623feb5dcc44bc12112465f9ff4a6da1d4195",
+  "initial_measurement_repeated": false,
+  "initial_ten_response_counters_retained": true,
+  "environment": {
+    "OLLAMA_HOST": "127.0.0.1:11446",
+    "OLLAMA_MODELS": "<user-home>/models/ollama-fresh-2026-11-15",
+    "OLLAMA_VULKAN": "1",
+    "OLLAMA_IGPU_ENABLE": "1",
+    "HIP_VISIBLE_DEVICES": "-1",
+    "OLLAMA_FLASH_ATTENTION": "1",
+    "OLLAMA_CONTEXT_LENGTH": "8192",
+    "AMD_VULKAN_ICD": "RADV",
+    "VK_ICD_FILENAMES": "/usr/share/vulkan/icd.d/radeon_icd.json",
+    "OLLAMA_NUM_PARALLEL": "1",
+    "OLLAMA_MAX_LOADED_MODELS": "1",
+    "OLLAMA_NOPRUNE": "1",
+    "OLLAMA_NO_CLOUD": "1"
+  }
+}

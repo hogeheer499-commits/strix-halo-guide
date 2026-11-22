@@ -1,0 +1,21 @@
+Linux reference values for the 128GB Beelink; collected 2026-11-16.
+
+$ uname -r
+7.0.0-38-generic
+exit: 0
+
+$ rg ^MemTotal: /proc/meminfo
+MemTotal:       131009544 kB
+exit: 0
+
+$ cat /sys/class/drm/card1/device/device
+0x1586
+exit: 0
+
+$ cat /sys/class/drm/card1/device/mem_info_vram_total
+536870912
+exit: 0
+
+$ cat /sys/class/drm/card1/device/mem_info_gtt_total
+137438953472
+exit: 0

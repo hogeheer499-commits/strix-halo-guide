@@ -1,0 +1,4 @@
+Available devices:
+  Vulkan0: AMD Radeon 8060S Graphics (RADV GFX1151) (131584 MiB, 129083 MiB free)
+llama-bench help checked: -fa on enables flash attention.
+mesa-vulkan-drivers-25.3.6-3.fc43.x86_64

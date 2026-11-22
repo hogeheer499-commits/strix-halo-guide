@@ -1,0 +1,11 @@
+{
+  "model": "qwen3.6:35b-a3b",
+  "prompt": "Write exactly 128 tokens explaining why reproducible local AI benchmarks matter.",
+  "stream": false,
+  "options": {
+    "num_predict": 128,
+    "temperature": 0,
+    "num_ctx": 2048,
+    "draft_num_predict": 0
+  }
+}

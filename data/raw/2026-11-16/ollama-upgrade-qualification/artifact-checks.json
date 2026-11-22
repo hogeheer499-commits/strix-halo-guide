@@ -1,0 +1,62 @@
+{
+  "json_files": 59,
+  "csv_files": 3,
+  "whitespace_errors": [],
+  "unexpected_home_paths": [],
+  "raw_response_count": 10,
+  "runtime_checks": {
+    "listeners": {
+      "exit": 0,
+      "result": "PASS"
+    },
+    "answer": {
+      "exit": 0,
+      "result": "PASS"
+    },
+    "report": {
+      "exit": 0,
+      "result": "PASS"
+    },
+    "cli_ps": {
+      "exit": 0,
+      "result": "PASS",
+      "host": "127.0.0.1:11446"
+    },
+    "terminal_answer": {
+      "exit": 0,
+      "result": "PASS",
+      "answer": "STRIX_CHECK=391"
+    },
+    "boot": {
+      "exit": 1,
+      "result": "FAIL",
+      "reason": "Original boot check: amdgpu.cwsr_enable=0 appears three times; no boot changes or bypass."
+    },
+    "overall_qualification": "PARTIAL: runtime/GPU/known-answer/listeners PASS; boot FAIL, no normal install/upgrade/full reboot"
+  },
+  "isolation_pass": true,
+  "method_source_unchanged": {
+    "setup.sh": true,
+    "scripts/check_local_ai.py": false,
+    "data/raw/2026-11-14/ollama-0312-fresh-quickstart/measure.py": true,
+    "data/raw/2026-07-16/ollama-0311-0312-0320-controlled/run-controlled-compare.py": true
+  },
+  "checker_change_scope": "The shared checkout changed checker outside this probe; initial and recheck hashes are both retained. Both original measurement sources and setup.sh remain unchanged.",
+  "pin_occurrences": 136,
+  "final_result": "Runtime/GPU/known-answer/listeners PASS; boot FAIL on duplicate args. Both own server processes and all recorded runner ports stopped.",
+  "artifact_identity_verified": {
+    "old_local_manifest_sha256": "a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c",
+    "new_local_wrapper_manifest_sha256": "0045084c714238cfcba2f06e6ce1112dacc299798b34535196efd7f04ae8ec4f",
+    "local_manifest_byte_equal": false,
+    "api_model_manifest_id": "a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c",
+    "old_layer_digest_matches": {
+      "application/vnd.ollama.image.model": true,
+      "application/vnd.ollama.image.projector": true,
+      "application/vnd.ollama.image.license": true,
+      "application/vnd.ollama.image.params": true
+    },
+    "config_digest_matches": true,
+    "new_wrapper_contains_old_manifest_layer": true,
+    "interpretation": "Local manifest bytes changed: the new wrapper adds runner/format and manifest metadata layers. API model ID remains the old a7eb manifest, and all original model/projector/license/parameter layer digests and config match. Do not conflate wrapper SHA with API model identity."
+  }
+}

@@ -16,6 +16,10 @@ High-end local-AI hardware can be technically strong but commercially under-leve
 
 AMD's public Ryzen AI Halo / Ryzen AI Developer Platform direction makes this category more visible, but visibility does not remove setup friction by itself. Buyers still need clear, reproducible, vendor-neutral evidence for what works on real systems.
 
+**New-install pin, November 16:** Ollama 0.40.16 passed an isolated existing-host check on 2026-11-16 (100% GPU, known-answer and listener checks); a fresh install and a full reboot on 0.40.16 are not yet tested. Normal service upgrade, browser integration and Qwen3.8 compatibility on 0.40.16 are also untested.
+[Raw evidence and duplicate-argument boot failure](data/raw/2026-11-16/ollama-upgrade-qualification/).
+The older runtime, speed and reboot records below retain their measured versions.
+
 ## Proof Already Available
 
 The [vendor proof summary](VENDOR_PROOF_SUMMARY.md) (scope: the 2026-09-19

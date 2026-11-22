@@ -1,0 +1,17 @@
+[
+  {
+    "source": "vm/after-reboot.clean.txt",
+    "sha256": "0f91c957b3e875b5e52c1fba5e114a6e784c1aa3e23445e14a59c1ed4769f5f4",
+    "excerpt": "november12-vm-acceptance.txt"
+  },
+  {
+    "source": "container/steps2.log",
+    "sha256": "1316ca234dae463ae2f9c8a92f345bae7d248a89b52c35d24e15f0d700d2656d",
+    "excerpt": "november12-container-acceptance.txt"
+  },
+  {
+    "source": "container/fix-test.log",
+    "sha256": "bf7587b174440eb92cc56de54834b6045663749379d51bccc9ea044c2926b91d",
+    "excerpt": "november12-smoke-fix.txt"
+  }
+]

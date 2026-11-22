@@ -90,8 +90,9 @@ Keep the Strix Halo service environment documented in the main guide,
 including `OLLAMA_VULKAN=1` and `OLLAMA_IGPU_ENABLE=1`. Ollama 0.40.15 is the latest
 stable release checked (November 9, 2026; availability only, not qualified here).
 Ollama 0.34.2 passed isolated controls on September 19; neither observation
-inherits the 0.32.13 measurement results. See the [new advisory observations](SECURITY.md#november-9-2026-recheck). The normal 0.31.2 service remains the guide's full-reboot-qualified
-general beginner baseline until the controlled upgrade matrix passes.
+inherits the 0.32.13 measurement results. See the [new advisory observations](SECURITY.md#november-9-2026-recheck). The 0.31.2 full-reboot result remains historical. The new-install default is
+Ollama 0.40.16. Ollama 0.40.16 passed an isolated existing-host check on 2026-11-16 (100% GPU, known-answer and listener checks); a fresh install and a full reboot on 0.40.16 are not yet tested. Normal service upgrade, browser integration and Qwen3.8 compatibility on 0.40.16 are also untested.
+[Raw evidence and boot-check failure](data/raw/2026-11-16/ollama-upgrade-qualification/).
 
 ## Why 20, 22, 31, 52, and 65 t/s Can All Be Honest
 

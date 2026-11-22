@@ -1,0 +1,2 @@
+NAME               ID              SIZE     PROCESSOR    CONTEXT    UNTIL
+qwen3.6:35b-a3b    a7eb95c53bcf    22 GB    100% GPU     8192       4 minutes from now

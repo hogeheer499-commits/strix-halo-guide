@@ -1,0 +1,23 @@
+{
+  "captured": "2026-11-14T23:51:53.552221+01:00",
+  "os": "Ubuntu 24.04.5 LTS",
+  "kernel": "7.0.0-38-generic",
+  "mesa": "mesa-vulkan-drivers:amd64\t26.2.6~kisak1~n",
+  "memory": "total        used        free      shared  buff/cache   available\nMem:           124Gi        17Gi       3.8Gi       3.0Gi       108Gi       107Gi\nSwap:          8.0Gi       6.4Gi       1.6Gi",
+  "boot_parameters": [
+    "amd_iommu=off",
+    "amdgpu.gttsize=131072",
+    "ttm.pages_limit=31457280",
+    "amdgpu.cwsr_enable=0",
+    "amdgpu.cwsr_enable=0",
+    "amdgpu.cwsr_enable=0"
+  ],
+  "gpu_dpm": "auto",
+  "system_ollama_version": {
+    "version": "0.40.8"
+  },
+  "system_ollama_ps_before": {
+    "models": []
+  },
+  "background": "Existing desktop, background CPU workloads and VM CPU activity remained. No model was loaded in system Ollama; pre-run GPU busy was 1%. Seven process descriptor directories could not be inspected without extra rights. Routine host measurement, not strict-clean headline/power qualification."
+}

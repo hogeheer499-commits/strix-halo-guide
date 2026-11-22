@@ -1,0 +1,4 @@
+NAME               ID              SIZE     PROCESSOR    CONTEXT    RUNNER      UNTIL
+qwen3.6:35b-a3b    a7eb95c53bcf    22 GB    100% GPU     8192       llamacpp    4 minutes from now
+
+exit=0

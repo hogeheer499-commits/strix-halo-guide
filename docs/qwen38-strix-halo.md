@@ -6,7 +6,7 @@ permalink: /qwen38-strix-halo/
 canonical_url: "https://strixhaloguide.com/qwen38-strix-halo/"
 sitemap: false
 date: "2026-08-25T00:00:00+02:00"
-last_modified_at: "2026-10-01T00:00:00+02:00"
+last_modified_at: "2026-11-16T03:00:00+01:00"
 image:
   path: "https://hogeheer499-commits.github.io/strix-halo-guide/assets/qwen38-route-preview.png"
   height: 640
@@ -14,7 +14,7 @@ image:
   alt: "Qwen3.8 27B routes on AMD Strix Halo with measured official and external context evidence"
 seo:
   type: "TechArticle"
-  date_modified: "2026-10-01T00:00:00+02:00"
+  date_modified: "2026-11-16T03:00:00+01:00"
 ---
 
 # Qwen3.8 27B on AMD Strix Halo
@@ -66,6 +66,10 @@ stable release checked (November 9, 2026; availability only, not qualified here)
 Ollama 0.34.2 passed isolated controls on September 19. Neither observation
 inherits the measured 0.32.13 result or full normal-service/reboot qualification.
 See the [advisory recheck](https://github.com/hogeheer499-commits/strix-halo-guide/blob/main/SECURITY.md#november-9-2026-recheck).
+
+**New-install pin, November 16:** Ollama 0.40.16 passed an isolated existing-host check on 2026-11-16 (100% GPU, known-answer and listener checks); a fresh install and a full reboot on 0.40.16 are not yet tested. Normal service upgrade, browser integration and Qwen3.8 compatibility on 0.40.16 are also untested.
+The pin meets Qwen3.8's recorded 0.32.12 minimum, but this model on 0.40.16
+is untested here. [Raw evidence and boot-check limits](https://github.com/hogeheer499-commits/strix-halo-guide/blob/main/data/raw/2026-11-16/ollama-upgrade-qualification/README.md).
 
 ## Why The Speed Claims Differ
 

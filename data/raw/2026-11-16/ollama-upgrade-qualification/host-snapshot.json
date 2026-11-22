@@ -1,0 +1,7 @@
+{
+  "memory": "               total        used        free      shared  buff/cache   available\nMem:             124          20           9           2          97         104\nSwap:              7           6           1\n",
+  "disk": "Filesystem      Size  Used Avail Use% Mounted on\n/dev/nvme0n1p4  458G  224G  234G  49% <user-home>/models\n",
+  "kernel": "Linux 7.0.0-38-generic\n",
+  "os": "Ubuntu 24.04.5 LTS\n",
+  "mesa": "libvulkan1:amd64\t1.3.275.0-1build1\nmesa-vulkan-drivers:amd64\t26.2.6~kisak1~n\n"
+}

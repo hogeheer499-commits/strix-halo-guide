@@ -1,0 +1,24 @@
+{
+  "system": {
+    "available_ram_gb": 87.73,
+    "backend": "Vulkan",
+    "cpu_cores": 32,
+    "cpu_name": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "gpu_count": 1,
+    "gpu_name": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S (integrated)",
+    "gpu_vram_gb": 124.94,
+    "gpus": [
+      {
+        "backend": "Vulkan",
+        "count": 1,
+        "name": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S (integrated)",
+        "pcie_links": [],
+        "unified_memory": true,
+        "vram_gb": 124.94
+      }
+    ],
+    "has_gpu": true,
+    "total_ram_gb": 124.94,
+    "unified_memory": true
+  }
+}

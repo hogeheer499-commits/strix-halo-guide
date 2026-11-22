@@ -1,0 +1,4 @@
+{
+  "type": "CalledProcessError",
+  "message": "Command '['<user-home>/models/ollama-bin-0.40.16/bin/ollama', 'ps']' returned non-zero exit status 1."
+}

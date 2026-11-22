@@ -1,0 +1,17 @@
+usage: check_local_ai.py [-h] {boot,answer,report}
+
+Read-only Linux setup checks; fresh VM and separate GPU checks passed
+2026-11-12. Run from the guide checkout: python3 scripts/check_local_ai.py
+boot|answer|report The answer check sends one fixed, nonprivate task to native
+loopback Ollama. Report only reads metadata; it never loads a model or sends
+an inference request. Report exits: 0 = known allocation (GPU, CPU or mixed),
+2 = unknown/incomplete, 1 = stopped/error. None establishes execution, speed
+or broad model quality.
+
+positional arguments:
+  {boot,answer,report}
+
+options:
+  -h, --help            show this help message and exit
+
+exit=0

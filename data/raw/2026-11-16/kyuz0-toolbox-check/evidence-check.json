@@ -1,0 +1,9 @@
+{
+  "checked_at": "2026-11-16T01:39:39.025269+01:00",
+  "new_evidence_files_checked": 55,
+  "markdown_links": "pass",
+  "sensitive_scan": "pass",
+  "json_and_benchmark_assertions": "pass",
+  "git_diff_check_exit": 0,
+  "errors": []
+}

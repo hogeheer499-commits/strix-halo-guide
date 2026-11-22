@@ -1,0 +1,17 @@
+Model: qwen3.6:35b-a3b | 2026-11-14T22:56:29Z
+Local tag and manifest ID (ollama list):
+NAME               ID              SIZE     MODIFIED
+qwen3.6:35b-a3b    a7eb95c53bcf    22 GB    3 minutes ago
+Model parameters (a draft_num_predict above 0 means Ollama-default speculative drafting):
+draft_num_predict              2
+min_p                          0
+presence_penalty               1.5
+repeat_penalty                 1
+temperature                    1
+top_k                          20
+top_p                          0.95
+Prompt eval: 561.0 t/s (16 tokens)
+Generation:  95.0 t/s (54 tokens)
+Total time:  0.85s
+
+exit=0

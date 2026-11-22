@@ -1,0 +1,20 @@
+{
+  "finding": "Test adaptation error: API URL was overridden to 11446, but unchanged series() hard-coded CLI OLLAMA_HOST to 11445. Initial CLI failure is invalid evidence about the server on 11446.",
+  "source": "data/raw/2026-11-14/ollama-0312-fresh-quickstart/measure.py",
+  "hardcoded_cli_entries": [
+    {
+      "line": 66,
+      "text": "        'OLLAMA_HOST': '127.0.0.1:11445', 'OLLAMA_MODELS': str(STORE / 'models'),"
+    },
+    {
+      "line": 138,
+      "text": "            env={**os.environ, 'OLLAMA_HOST': '127.0.0.1:11445', 'TERM': 'dumb', 'NO_COLOR': '1'},"
+    },
+    {
+      "line": 159,
+      "text": "    env = {**os.environ, 'OLLAMA_HOST': '127.0.0.1:11445',"
+    }
+  ],
+  "correction": "One explicit correct-port CLI/checker recheck; no change to source scripts or boot config.",
+  "original_stderr": "Not retained by original harness; the wrong target is proven from its preserved source, not inferred from stderr."
+}

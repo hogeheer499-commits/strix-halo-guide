@@ -19,7 +19,7 @@ class DependencyPreflightTests(unittest.TestCase):
                     'mkdir install rm seq sleep uname head date').split()
     FRESH_TOOLS = 'sh zstd tar gzip dirname xargs ln useradd getent whoami'.split()
 
-    def run_preflight(self, missing=(), existing=False):
+    def run_preflight(self, missing=(), existing=False, version=None):
         with tempfile.TemporaryDirectory() as temporary:
             directory = Path(temporary)
             tools = set(self.COMMON_TOOLS + self.FRESH_TOOLS) - set(missing)
@@ -30,10 +30,13 @@ class DependencyPreflightTests(unittest.TestCase):
                 # Availability checks may inspect these files, never run them.
                 path.write_text('#!/bin/bash\nprintf "UNEXPECTED_TOOL_EXECUTION\\n" >&2\nexit 88\n')
                 path.chmod(0o755)
-            env = dict(os.environ, PATH=temporary, OLLAMA_VERSION='0.31.2')
+            env = dict(os.environ, PATH=temporary)
+            env.pop('OLLAMA_VERSION', None)
+            if version is not None:
+                env['OLLAMA_VERSION'] = version
             env.pop('BASH_ENV', None)
             marker = directory / 'mutation-reached'
-            command = EARLY_PREFLIGHT + '\nprintf mutated > "$1"\necho CONTINUED\n'
+            command = EARLY_PREFLIGHT + '\nprintf "RUNTIME=%s\\n" "$OLLAMA_VERSION"\nprintf mutated > "$1"\necho CONTINUED\n'
             result = subprocess.run(['/bin/bash', '-c', command, 'fixture', str(marker)],
                                     env=env, capture_output=True, text=True)
             return result, marker.exists()
@@ -70,6 +73,14 @@ class DependencyPreflightTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertTrue(mutated)
         self.assertIn('CONTINUED', result.stdout)
+        self.assertIn('RUNTIME=0.40.16', result.stdout)
+        self.assertNotIn('UNEXPECTED_TOOL_EXECUTION', result.stderr)
+
+    def test_explicit_runtime_override_is_retained(self):
+        result, mutated = self.run_preflight(version='0.40.17-rc0')
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertTrue(mutated)
+        self.assertIn('RUNTIME=0.40.17-rc0', result.stdout)
         self.assertNotIn('UNEXPECTED_TOOL_EXECUTION', result.stderr)
 
     def test_existing_runtime_does_not_require_or_execute_fresh_installer_tools(self):

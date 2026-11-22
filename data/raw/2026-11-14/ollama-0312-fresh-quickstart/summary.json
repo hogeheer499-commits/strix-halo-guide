@@ -1,0 +1,38 @@
+[
+  {
+    "series": "historical-nodraft",
+    "warm_repeats": 9,
+    "cold_generation_tps": 56.32739240697949,
+    "warm_generation_tps_mean": 70.11110490490007,
+    "warm_generation_tps_min": 68.81864727271163,
+    "warm_generation_tps_max": 70.71471584285864,
+    "warm_prompt_tps_mean": 920.2530319640152
+  },
+  {
+    "series": "historical-tag-default",
+    "warm_repeats": 9,
+    "cold_generation_tps": 74.93346727690609,
+    "warm_generation_tps_mean": 80.94658345256052,
+    "warm_generation_tps_min": 79.47852155047693,
+    "warm_generation_tps_max": 82.21001061022949,
+    "warm_prompt_tps_mean": 845.1330136526173
+  },
+  {
+    "series": "quickstart-tag-default",
+    "warm_repeats": 9,
+    "cold_generation_tps": 89.8069151324652,
+    "warm_generation_tps_mean": 97.05439068253509,
+    "warm_generation_tps_min": 91.03652911853169,
+    "warm_generation_tps_max": 102.72930907316494,
+    "warm_prompt_tps_mean": 471.58740149145495
+  },
+  {
+    "series": "quickstart-visible",
+    "warm_repeats": 9,
+    "cold_generation_tps": 92.56981747876846,
+    "warm_generation_tps_mean": 93.72142397658018,
+    "warm_generation_tps_min": 79.22575587625771,
+    "warm_generation_tps_max": 102.138786182665,
+    "warm_prompt_tps_mean": 545.5780955915254
+  }
+]

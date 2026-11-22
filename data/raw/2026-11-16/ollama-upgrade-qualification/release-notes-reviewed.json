@@ -1,0 +1,221 @@
+{
+  "scope": "Stable Ollama releases from v0.31.2 through v0.40.16 reviewed on 2026-11-16.",
+  "finding": "No release description in this range named any of the five CVE IDs checked. The CNA records and linked upstream changes supply the separate version evidence.",
+  "releases": [
+    {
+      "tag_name": "v0.40.16",
+      "html_url": "https://github.com/ollama/ollama/releases/tag/v0.40.16",
+      "published_at": "2026-11-09T18:21:19Z"
+    },
+    {
+      "tag_name": "v0.40.15",
+      "html_url": "https://github.com/ollama/ollama/releases/tag/v0.40.15",
+      "published_at": "2026-11-03T22:52:31Z"
+    },
+    {
+      "tag_name": "v0.40.14",
+      "html_url": "https://github.com/ollama/ollama/releases/tag/v0.40.14",
+      "published_at": "2026-11-03T01:40:40Z"
+    },
+    {
+      "tag_name": "v0.40.13",
+      "html_url": "https://github.com/ollama/ollama/releases/tag/v0.40.13",
+      "published_at": "2026-10-28T19:55:04Z"
+    },
+    {
+      "tag_name": "v0.40.12",
+      "html_url": "https://github.com/ollama/ollama/releases/tag/v0.40.12",
+      "published_at": "2026-10-27T00:07:12Z"
+    },
+    {
+      "tag_name": "v0.40.11",
+      "html_url": "https://github.com/ollama/ollama/releases/tag/v0.40.11",
+      "published_at": "2026-10-24T00:30:13Z"
+    },
+    {
+      "tag_name": "v0.40.10",
+      "html_url": "https://github.com/ollama/ollama/releases/tag/v0.40.10",
+      "published_at": "2026-10-23T15:03:59Z"
+    },
+    {
+      "tag_name": "v0.40.9",
+      "html_url": "https://github.com/ollama/ollama/releases/tag/v0.40.9",
+      "published_at": "2026-10-22T01:33:10Z"
+    },
+    {
+      "tag_name": "v0.40.8",
+      "html_url": "https://github.com/ollama/ollama/releases/tag/v0.40.8",
+      "published_at": "2026-10-21T16:20:30Z"
+    },
+    {
+      "tag_name": "v0.40.7",
+      "html_url": "https://github.com/ollama/ollama/releases/tag/v0.40.7",
+      "published_at": "2026-10-18T00:28:57Z"
+    },
+    {
+      "tag_name": "v0.40.6",
+      "html_url": "https://github.com/ollama/ollama/releases/tag/v0.40.6",
+      "published_at": "2026-10-16T22:00:46Z"
+    },
+    {
+      "tag_name": "v0.40.5",
+      "html_url": "https://github.com/ollama/ollama/releases/tag/v0.40.5",
+      "published_at": "2026-10-14T19:45:22Z"
+    },
+    {
+      "tag_name": "v0.40.4",
+      "html_url": "https://github.com/ollama/ollama/releases/tag/v0.40.4",
+      "published_at": "2026-10-12T19:00:12Z"
+    },
+    {
+      "tag_name": "v0.40.3",
+      "html_url": "https://github.com/ollama/ollama/releases/tag/v0.40.3",
+      "published_at": "2026-10-11T01:39:04Z"
+    },
+    {
+      "tag_name": "v0.40.2",
+      "html_url": "https://github.com/ollama/ollama/releases/tag/v0.40.2",
+      "published_at": "2026-10-08T16:53:47Z"
+    },
+    {
+      "tag_name": "v0.40.1",
+      "html_url": "https://github.com/ollama/ollama/releases/tag/v0.40.1",
+      "published_at": "2026-10-07T23:22:59Z"
+    },
+    {
+      "tag_name": "v0.40.0",
+      "html_url": "https://github.com/ollama/ollama/releases/tag/v0.40.0",
+      "published_at": "2026-09-25T03:31:52Z"
+    },
+    {
+      "tag_name": "v0.35.1",
+      "html_url": "https://github.com/ollama/ollama/releases/tag/v0.35.1",
+      "published_at": "2026-09-29T20:14:22Z"
+    },
+    {
+      "tag_name": "v0.35.0",
+      "html_url": "https://github.com/ollama/ollama/releases/tag/v0.35.0",
+      "published_at": "2026-09-28T21:23:22Z"
+    },
+    {
+      "tag_name": "v0.34.4",
+      "html_url": "https://github.com/ollama/ollama/releases/tag/v0.34.4",
+      "published_at": "2026-09-23T02:24:43Z"
+    },
+    {
+      "tag_name": "v0.34.3",
+      "html_url": "https://github.com/ollama/ollama/releases/tag/v0.34.3",
+      "published_at": "2026-09-19T00:02:57Z"
+    },
+    {
+      "tag_name": "v0.34.2",
+      "html_url": "https://github.com/ollama/ollama/releases/tag/v0.34.2",
+      "published_at": "2026-09-15T21:21:07Z"
+    },
+    {
+      "tag_name": "v0.34.1",
+      "html_url": "https://github.com/ollama/ollama/releases/tag/v0.34.1",
+      "published_at": "2026-09-14T22:14:03Z"
+    },
+    {
+      "tag_name": "v0.34.0",
+      "html_url": "https://github.com/ollama/ollama/releases/tag/v0.34.0",
+      "published_at": "2026-09-05T23:49:00Z"
+    },
+    {
+      "tag_name": "v0.33.3",
+      "html_url": "https://github.com/ollama/ollama/releases/tag/v0.33.3",
+      "published_at": "2026-09-02T00:11:33Z"
+    },
+    {
+      "tag_name": "v0.33.2",
+      "html_url": "https://github.com/ollama/ollama/releases/tag/v0.33.2",
+      "published_at": "2026-08-27T20:31:47Z"
+    },
+    {
+      "tag_name": "v0.33.1",
+      "html_url": "https://github.com/ollama/ollama/releases/tag/v0.33.1",
+      "published_at": "2026-08-26T18:09:57Z"
+    },
+    {
+      "tag_name": "v0.33.0",
+      "html_url": "https://github.com/ollama/ollama/releases/tag/v0.33.0",
+      "published_at": "2026-08-21T22:52:46Z"
+    },
+    {
+      "tag_name": "v0.32.15",
+      "html_url": "https://github.com/ollama/ollama/releases/tag/v0.32.15",
+      "published_at": "2026-08-19T17:25:16Z"
+    },
+    {
+      "tag_name": "v0.32.14",
+      "html_url": "https://github.com/ollama/ollama/releases/tag/v0.32.14",
+      "published_at": "2026-08-15T19:41:23Z"
+    },
+    {
+      "tag_name": "v0.32.13",
+      "html_url": "https://github.com/ollama/ollama/releases/tag/v0.32.13",
+      "published_at": "2026-08-14T19:16:07Z"
+    },
+    {
+      "tag_name": "v0.32.12",
+      "html_url": "https://github.com/ollama/ollama/releases/tag/v0.32.12",
+      "published_at": "2026-08-14T16:37:00Z"
+    },
+    {
+      "tag_name": "v0.32.11",
+      "html_url": "https://github.com/ollama/ollama/releases/tag/v0.32.11",
+      "published_at": "2026-08-14T01:22:12Z"
+    },
+    {
+      "tag_name": "v0.32.9",
+      "html_url": "https://github.com/ollama/ollama/releases/tag/v0.32.9",
+      "published_at": "2026-08-11T13:23:33Z"
+    },
+    {
+      "tag_name": "v0.32.8",
+      "html_url": "https://github.com/ollama/ollama/releases/tag/v0.32.8",
+      "published_at": "2026-08-10T23:49:29Z"
+    },
+    {
+      "tag_name": "v0.32.7",
+      "html_url": "https://github.com/ollama/ollama/releases/tag/v0.32.7",
+      "published_at": "2026-08-10T10:49:15Z"
+    },
+    {
+      "tag_name": "v0.32.6",
+      "html_url": "https://github.com/ollama/ollama/releases/tag/v0.32.6",
+      "published_at": "2026-08-04T18:49:20Z"
+    },
+    {
+      "tag_name": "v0.32.5",
+      "html_url": "https://github.com/ollama/ollama/releases/tag/v0.32.5",
+      "published_at": "2026-07-27T01:25:40Z"
+    },
+    {
+      "tag_name": "v0.32.4",
+      "html_url": "https://github.com/ollama/ollama/releases/tag/v0.32.4",
+      "published_at": "2026-07-25T02:22:12Z"
+    },
+    {
+      "tag_name": "v0.32.3",
+      "html_url": "https://github.com/ollama/ollama/releases/tag/v0.32.3",
+      "published_at": "2026-07-23T00:44:28Z"
+    },
+    {
+      "tag_name": "v0.32.1",
+      "html_url": "https://github.com/ollama/ollama/releases/tag/v0.32.1",
+      "published_at": "2026-07-16T03:27:23Z"
+    },
+    {
+      "tag_name": "v0.32.0",
+      "html_url": "https://github.com/ollama/ollama/releases/tag/v0.32.0",
+      "published_at": "2026-07-11T01:03:46Z"
+    },
+    {
+      "tag_name": "v0.31.2",
+      "html_url": "https://github.com/ollama/ollama/releases/tag/v0.31.2",
+      "published_at": "2026-07-06T22:28:22Z"
+    }
+  ]
+}

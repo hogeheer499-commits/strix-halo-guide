@@ -27,6 +27,39 @@ Generated SVG summaries live in `../charts/`. Regenerate them after changing CSV
 python3 scripts/generate_charts.py
 ```
 
+## Model evidence JSON
+
+[`strix_halo_models.json`](strix_halo_models.json) is a deterministic export of
+`benchmarks.csv`, `community_results.csv`, `mtp_speculative.csv` and
+`server_shootout.csv`. One record represents one model and evidence row in its
+original configuration. The `record_kind`, `scope` and `source_status` fields
+preserve the measurement method and its limits. A rate from one workload, build
+or system does not establish the rate for another. Byte sizes from
+`llama-bench` describe model bytes, with no RAM fit guarantee.
+
+`first_party` identifies a guide measurement, including historical results and
+smokes. `community` identifies a cited report from another source.
+`untested` identifies a tracked model candidate with no exported measurements.
+A `null` metric means the source did not establish that value for the
+exported measurement. Each record links its evidence and gives the input CSV
+and row. Where available, `provenance.model_size_source` names the exact raw
+file as a repository-relative path.
+
+For separate direct `llama-bench` runs, `pp_test_tokens` is the prompt-only
+test length and `tg_test_tokens` is the generation-only test length. A row
+can contain either rate or both rates from separate runs. These rows leave
+`prompt_tokens` and `context_tokens` empty because there is no shared prompt
+or reported filled-context length. Other benchmark methods retain their own
+recorded prompt and context settings.
+
+Regenerate with `python3 scripts/export_strix_halo_models.py`. To verify that the
+export matches the current inputs, add `--check`.
+
+The export's selection and normalization are available under
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Credit **Strix Halo
+Guide (https://strixhaloguide.com/)** and keep the evidence and contributor
+references. Linked third-party materials retain their own terms.
+
 ## Files
 
 - `headline_claims.csv`: machine-readable map from public README headline claims to structured CSVs, raw evidence, charts, and notes.
@@ -71,7 +104,10 @@ python3 scripts/generate_charts.py
 - `smoke_tests.csv`: short validation runs that prove the current stack is healthy before larger benchmark campaigns.
 - `raw/`: raw command output for controlled benchmark runs used by current claims.
 - `raw/2026-07-13/llamacpp-b9979-amd-density-gate/`: b9979 AMD/RADV density-gate patch, correctness tests, 30B/80B discovery sweeps, controlled repeats, Lemonade ROCm comparators, telemetry, commands, and preserved thermal aborts.
-- `raw/2026-07-16/llamacpp-b10034-vulkan-sentinel/`: official b10034 three-repeat np8/np9 sentinel for Qwen3-Coder 30B-A3B and Qwen3-Next 80B-A3B. It confirms that the sharp multi-user MoE cliff persists on the latest measured Vulkan release.
+- `raw/2026-07-16/llamacpp-b10034-vulkan-sentinel/`: official b10034 three-repeat np8/np9 sentinel for Qwen3-Coder 30B-A3B and Qwen3-Next 80B-A3B. It confirms that the sharp multi-user MoE cliff persisted on b10034.
+- `raw/2026-11-12/llamacpp-b12321-vulkan-sentinel/`: official b12321 np8/np9 sentinel for Qwen3-Coder 30B-A3B with a same-day b10034 control. The multi-user MoE cliff persists after upstream PR #29182; the 80B model was not re-measured.
+- [`raw/2026-11-16/ollama-upgrade-qualification/`](raw/2026-11-16/ollama-upgrade-qualification/): Ollama 0.40.16 passed an isolated existing-host check on 2026-11-16 (100% GPU, known-answer and listener checks); a fresh install and a full reboot on 0.40.16 are not yet tested. Normal service upgrade is also untested; boot FAIL from duplicate host arguments is preserved. The new-install policy in `public_state.json` is separate from the historical reboot field.
+- `raw/2026-11-14/ollama-0312-fresh-quickstart/`: fresh Quick Start tag on isolated official Ollama 0.31.2; historical/no-draft and tag-default API runs, repaired visible-answer runs, smoke/known-answer acceptance with 100% GPU, and excerpts of the November 12 VM/container checks. Existing host, not a fresh hardware install.
 - `raw/2026-07-16/ollama-0311-0312-0320-controlled/`: same-port, same-cache, same-prompt controlled Ollama comparison with nine warm Qwen3.6 requests per version plus 0.32.0 iGPU, vision, and process-restart checks.
 - `raw/2026-07-16/rocmfpx-chadrock-stability-profile/`: four-shape, three-repeat CHADROCK ACE/SABER ROCmFPX profile. The exact 3946-token reference averaged 141.37 t/s at 100% draft acceptance; lower-acceptance shapes were materially slower.
 - `raw/2026-07-16/step37-rocmfpx-q3-qualityplus/`: first-party Beelink reproduction of the Step 3.7 Flash 198B-A11B ROCmFPX Q3 target plus Q8 MTP draft. Includes matched no-spec/MTP 4K rows, repeat-confirmed 16K MTP, a one-repeat 48K scout, native tool-call output, 256K allocation proof, hashes, exact commands, and a lifecycle-corrected harness. Server/capacity evidence, not direct `llama-bench`.
@@ -163,6 +199,12 @@ python3 scripts/generate_charts.py
 Columns are appended at the end of a header; existing columns are not renamed or
 reordered. Additions are listed here with their date.
 
+- 2026-11-22, `benchmarks.csv`: `pp_test_tokens` and `tg_test_tokens` added
+  for separate direct tests. The older 512-token shorthand moves from the
+  prompt/context columns to the prompt-only test column where a prompt rate
+  was recorded. The generation-only test used 128 tokens.
+- 2026-11-22, `mtp_speculative.csv`: appended `contributor` for credited
+  community measurements.
 - 2026-10-01, `benchmarks.csv`: `speculation` and `evidence_class` added.
   - `speculation` is `none`, `mtp:<n>` (draft tokens; Ollama-default MTP counts as
     MTP), `dflash:<n>` (draft tokens; no row uses it yet) or `unknown` when the

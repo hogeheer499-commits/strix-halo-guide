@@ -1,0 +1,27 @@
+{
+  "tag_name": "v0.40.16",
+  "html_url": "https://github.com/ollama/ollama/releases/tag/v0.40.16",
+  "published_at": "2026-11-09T18:21:19Z",
+  "prerelease": false,
+  "assets": [
+    {
+      "name": "install.sh",
+      "size": 15902,
+      "digest": "sha256:25f64b810b947145095956533e1bdf56eacea2673c55a7e586be4515fc882c9f",
+      "browser_download_url": "https://github.com/ollama/ollama/releases/download/v0.40.16/install.sh"
+    },
+    {
+      "name": "ollama-linux-amd64.tar.zst",
+      "size": 1545767640,
+      "digest": "sha256:87bfafb2acbc89b2e6a1be0a9043de6aa75fb450696f86bc426e65fc448f788d",
+      "browser_download_url": "https://github.com/ollama/ollama/releases/download/v0.40.16/ollama-linux-amd64.tar.zst"
+    },
+    {
+      "name": "sha256sum.txt",
+      "size": 1472,
+      "digest": "sha256:99d2505da1bfa40d582e295825d232763823667b495bd73e2145e94671c28eb9",
+      "browser_download_url": "https://github.com/ollama/ollama/releases/download/v0.40.16/sha256sum.txt"
+    }
+  ],
+  "observation": "The checked Linux amd64 archive contained the Vulkan library. The installer and checksum list were checked by hash."
+}

@@ -1,0 +1,9 @@
+{
+  "scope": "Public evidence retains local measurements and links to upstream source material.",
+  "transformations": [
+    "Replaced upstream source excerpts and copied release, pull request and advisory prose with citations and guide-authored summaries.",
+    "Kept device use and background conditions as aggregate counts and measurements.",
+    "Kept model metadata and measured runtime parameters. Omitted model license text and generated template or Modelfile content.",
+    "Redacted home prefixes and UUID-shaped local identifiers in retained captures."
+  ]
+}

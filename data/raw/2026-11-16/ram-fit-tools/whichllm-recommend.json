@@ -1,0 +1,81 @@
+{
+  "hardware": {
+    "gpus": [
+      {
+        "name": "Strix Halo [Radeon Graphics]",
+        "vendor": "amd",
+        "vram_bytes": 137975824384,
+        "usable_vram_bytes": 135828340736,
+        "memory_bandwidth_gbps": 256.0,
+        "shared_memory": true,
+        "pcie_generation": null,
+        "pcie_lanes": null,
+        "detected_by": null
+      }
+    ],
+    "cpu": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpu_cores": 16,
+    "ram_bytes": 134153773056,
+    "ram_available_bytes": 112027103232,
+    "ram_budget_bytes": null,
+    "budget_notes": [
+      "VRAM headroom: 2.0 GB reserved per GPU"
+    ],
+    "os": "linux"
+  },
+  "models": [
+    {
+      "rank": 1,
+      "model_id": "Qwen/Qwen3.8-27B",
+      "quant_type": "Q6_K",
+      "file_size_bytes": 23860565728,
+      "vram_required_bytes": 25694388199,
+      "vram_available_bytes": 135828340736,
+      "estimated_tok_per_sec": 9.068111447021463,
+      "speed_confidence": "medium",
+      "speed_notes": [
+        "Speed is estimated from memory bandwidth, quantization, backend, and fit type."
+      ],
+      "fit_type": "full_gpu",
+      "can_run": true
+    },
+    {
+      "rank": 2,
+      "model_id": "Qwen/Qwen3.6-35B-A3B",
+      "quant_type": "Q6_K",
+      "file_size_bytes": 29308320736,
+      "vram_required_bytes": 30675179763,
+      "vram_available_bytes": 135828340736,
+      "estimated_tok_per_sec": 40.82378756417333,
+      "speed_confidence": "medium",
+      "speed_notes": [
+        "Speed is estimated from memory bandwidth, quantization, backend, and fit type.",
+        "MoE speed uses active parameters plus a bandwidth-scaled dispatch/read floor.",
+        "AMD shared-memory APU estimates are calibrated by bandwidth, but ROCm/Vulkan kernels can differ."
+      ],
+      "fit_type": "full_gpu",
+      "can_run": true
+    },
+    {
+      "rank": 3,
+      "model_id": "google/gemma-4-26B-A4B-it",
+      "quant_type": "Q6_K",
+      "file_size_bytes": 23172478688,
+      "vram_required_bytes": 24384139330,
+      "vram_available_bytes": 135828340736,
+      "estimated_tok_per_sec": 29.25958106434883,
+      "speed_confidence": "medium",
+      "speed_notes": [
+        "Speed is estimated from memory bandwidth, quantization, backend, and fit type.",
+        "MoE speed uses active parameters plus a bandwidth-scaled dispatch/read floor.",
+        "AMD shared-memory APU estimates are calibrated by bandwidth, but ROCm/Vulkan kernels can differ."
+      ],
+      "fit_type": "full_gpu",
+      "can_run": true
+    }
+  ],
+  "data": {
+    "source": "index",
+    "built_at": "2026-11-15T10:58:04Z"
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "number": 18533,
+  "state": "closed",
+  "merged": true,
+  "merged_at": "2026-09-19T00:15:36Z",
+  "html_url": "https://github.com/ollama/ollama/pull/18533",
+  "merge_commit_sha": "6383a0fa9cbf97494b847226e189f6e36b401a08",
+  "ancestry_v0_40_16": {
+    "status": "ahead",
+    "ahead_by": 207,
+    "behind_by": 0,
+    "html_url": "https://github.com/ollama/ollama/compare/6383a0fa9cbf97494b847226e189f6e36b401a08...v0.40.16"
+  },
+  "summary": "The merged registry follow-up permits cross-host redirects within the registry allowlist."
+}

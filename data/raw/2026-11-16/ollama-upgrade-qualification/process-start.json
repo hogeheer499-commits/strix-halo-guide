@@ -1,0 +1,6 @@
+{
+  "pid": 3631837,
+  "started": "2026-11-16T01:35:43.242307+01:00",
+  "binary": "<user-models>/ollama-bin-0.40.16/bin/ollama",
+  "host": "127.0.0.1:11446"
+}

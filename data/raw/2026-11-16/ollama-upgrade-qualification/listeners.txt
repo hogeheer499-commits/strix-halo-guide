@@ -1,0 +1,5 @@
+Unchanged checker module; PORT=11446. Printed listener labels remain hard-coded to 11434.
+OK listener: 127.0.0.1:11434 only
+PASS
+
+exit=0

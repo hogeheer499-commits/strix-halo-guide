@@ -1,6 +1,8 @@
+import csv
 import datetime as dt
 import io
 import json
+import re
 from pathlib import Path
 import tempfile
 import unittest
@@ -13,6 +15,55 @@ validator = load('validate_repo')
 
 
 class PublicValidationTests(unittest.TestCase):
+    def test_external_speed_table_cites_matching_local_source_rows(self):
+        root = validator.ROOT
+        content = (root / "COMMUNITY_RESULTS.md").read_text()
+        table = content.split("## External LLM Speed Measurements", 1)[1].split("## Current Reports", 1)[0]
+        with (root / "data/community_results.csv").open(newline="") as source:
+            reader = csv.DictReader(source)
+            records = {reader.line_num: row for row in reader}
+        rows = [line for line in table.splitlines() if line.startswith(("| 2026-", "| not stated"))]
+        self.assertGreaterEqual(len(rows), 16)
+        for line in rows:
+            sources = re.findall(r"\((https://[^)]+)\)", line)
+            match = re.search(r"\(data/community_results[.]csv#L(\d+)\)", line)
+            with self.subTest(line=line):
+                self.assertIsNotNone(match)
+                record = records[int(match[1])]
+                self.assertEqual(sources, [record["source"]])
+                self.assertEqual(record["status"], "community-reported")
+                self.assertIn(f"| {record['model']} |", line)
+                self.assertIn(record["tool_build"], line)
+                self.assertIn(record["workload"], line)
+
+    def test_install_pin_does_not_relabel_historical_reboot_or_extend_acceptance(self):
+        original_read = Path.read_text
+        state_path = validator.ROOT / 'data/public_state.json'
+
+        def errors_for(change=None):
+            state = json.loads(original_read(state_path))
+            if change:
+                change(state['runtime'])
+
+            def read(path, *args, **kwargs):
+                return json.dumps(state) if path == state_path else original_read(path, *args, **kwargs)
+
+            errors = []
+            with patch.object(Path, 'read_text', read):
+                validator.check_current_stack_import(errors)
+            return errors
+
+        self.assertEqual(errors_for(), [])
+        for change, expected in (
+            (lambda r: r.update(ollama_fresh_install_default='0.40.15'), 'declared install pin'),
+            (lambda r: r.update(ollama_reboot_qualified_default='0.40.16'), 'historical Ollama reboot'),
+            (lambda r: r['ollama_isolated_quickstart_check'].update(version='0.40.15'), 'isolated runtime evidence'),
+            (lambda r: r['ollama_isolated_quickstart_check'].update(known_answer='FAIL'), 'acceptance'),
+            (lambda r: r['ollama_isolated_quickstart_check'].update(full_host_reboot='PASS'), 'must not imply'),
+        ):
+            with self.subTest(expected=expected):
+                self.assertTrue(any(expected in e for e in errors_for(change)))
+
     def network(self, bad_qwen=False, equivalent_wording=False):
         state = json.loads((authority.ROOT / 'data/public_state.json').read_text())
         common = ('evidence raw scope ' 'AMD Strix Halo Qwen3.8 partner Affiliate commission does not determine '

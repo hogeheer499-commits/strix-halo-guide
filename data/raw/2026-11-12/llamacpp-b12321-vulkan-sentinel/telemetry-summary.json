@@ -1,0 +1,40 @@
+{
+  "files": [
+    "qwen30-b10034-r1.telemetry.csv",
+    "qwen30-b10034-r2.telemetry.csv",
+    "qwen30-b10034-r3.telemetry.csv",
+    "qwen30-b12321-r1.telemetry.csv",
+    "qwen30-b12321-r2.telemetry.csv",
+    "qwen30-b12321-r3.telemetry.csv",
+    "qwen30-b12321-r4.telemetry.csv",
+    "qwen30-b12321-r5.telemetry.csv",
+    "qwen30-b12321-r6.telemetry.csv",
+    "qwen30-b12321-r7.telemetry.csv",
+    "qwen30-b12321-r8.telemetry.csv"
+  ],
+  "samples": 236,
+  "temperature_c_mean": 58.92,
+  "temperature_c_max": 66.0,
+  "amdgpu_ppt_w_mean": 93.646,
+  "amdgpu_ppt_w_max": 119.099,
+  "gpu_busy_pct_mean": 77.63,
+  "per_build": {
+    "b10034": {
+      "samples": 69,
+      "temperature_c_mean": 59.01,
+      "temperature_c_max": 65.0,
+      "amdgpu_ppt_w_mean": 100.194,
+      "amdgpu_ppt_w_max": 119.095,
+      "gpu_busy_pct_mean": 83.1
+    },
+    "b12321": {
+      "samples": 167,
+      "temperature_c_mean": 58.87,
+      "temperature_c_max": 66.0,
+      "amdgpu_ppt_w_mean": 90.94,
+      "amdgpu_ppt_w_max": 119.099,
+      "gpu_busy_pct_mean": 75.37
+    }
+  },
+  "telemetry_scope": "amdgpu driver telemetry; not wall power"
+}

@@ -1,0 +1,16 @@
+{
+  "model": "qwen3.6:35b-a3b",
+  "created_at": "2026-11-14T22:56:31.353157766Z",
+  "message": {
+    "role": "assistant",
+    "content": "STRIX_CHECK=391"
+  },
+  "done": true,
+  "done_reason": "stop",
+  "total_duration": 301154721,
+  "load_duration": 184724095,
+  "prompt_eval_count": 37,
+  "prompt_eval_duration": 29417000,
+  "eval_count": 8,
+  "eval_duration": 85349000
+}

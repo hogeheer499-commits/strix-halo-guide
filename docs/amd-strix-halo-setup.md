@@ -6,7 +6,7 @@ permalink: /amd-strix-halo-setup/
 canonical_url: "https://strixhaloguide.com/amd-strix-halo-setup/"
 sitemap: false
 date: "2026-08-14T00:00:00+02:00"
-last_modified_at: "2026-11-09T00:01:20+01:00"
+last_modified_at: "2026-11-16T03:00:00+01:00"
 image:
   path: "https://hogeheer499-commits.github.io/strix-halo-guide/assets/social-preview.png"
   height: 640
@@ -14,7 +14,7 @@ image:
   alt: "AMD Strix Halo Local LLM Guide with direct, server, and unified-memory evidence highlights"
 seo:
   type: "TechArticle"
-  date_modified: "2026-11-09T00:01:20+01:00"
+  date_modified: "2026-11-16T03:00:00+01:00"
 ---
 
 # AMD Strix Halo Setup: BIOS, UMA, IOMMU, Ubuntu and Local LLMs
@@ -209,16 +209,32 @@ with 120–136GiB visible to Linux. Check your installed memory and CPU yourself
 the script does not check the exact processor model, and a larger machine that
 reserves memory in the BIOS can pass its visible-memory check. Other memory
 sizes and operating systems need their own testing. A fresh run installs Ollama
-**0.31.2**; if Ollama is already installed, that version is kept. Neither the
-revised installer nor a newer Ollama has been through a complete fresh-install
-test here.
+**0.40.16**; if Ollama is already installed, that version is kept.
 
-**Security:** published advisories include the historical 0.31.2 version.
-Ollama has no password, so keep its API listening only on this computer, and
-never open it to the network to make a browser interface work. The start route
+**Ollama 0.40.16** was checked in isolation on an existing host on 2026-11-16.
+A fresh install, a full reboot, normal service upgrade, browser integration
+and Qwen3.8 are not yet tested on it, and the boot check in that run failed on
+duplicate host arguments. See the
+[test scope](https://github.com/hogeheer499-commits/strix-halo-guide/blob/main/LOCAL_CHAT_START.md#version-and-security-status)
+and [raw evidence](https://github.com/hogeheer499-commits/strix-halo-guide/blob/main/data/raw/2026-11-16/ollama-upgrade-qualification/README.md).
+
+**Tested in stages on Ollama 0.31.2; these checks do not qualify the new
+0.40.16 pin.** On November 12, boot and answer checks passed after a
+fresh Ubuntu 24.04.5 VM install and reboot (no GPU), and separate
+clean-container checks passed with 100% GPU. On November 14, a freshly pulled
+model on the existing host passed answer and speed checks with 100% GPU. A full
+fresh install on the hardware itself, via USB, remains pending. See the
+[evidence and limits](https://github.com/hogeheer499-commits/strix-halo-guide/blob/main/LOCAL_CHAT_START.md#version-and-security-status).
+
+**Security:** Ollama has no password, so keep its API listening only on this
+computer, and never open it to the network to make a browser interface work.
+The new pin is above the stated fixes 0.34.2 (CVE-2026-108836)
+and 0.35.0 (CVE-2026-103663); CVE-2026-85180 has no confirmed fixed release
+in the reviewed sources. See the [current pin review](https://github.com/hogeheer499-commits/strix-halo-guide/blob/main/SECURITY.md#november-16-2026-ollama-pin-update).
+The start route
 describes the digest-pinned **Open WebUI 0.11.4 candidate**; it does not tell
 you to install the historical 0.10.2 image. In an isolated component check on
-October 15 it passed startup with new data, first admin/login, a visible answer,
+October 15 with Ollama 0.31.2 it passed startup with new data, first admin/login, a visible answer,
 closed signup, anonymous-request rejection, loopback listeners and UI/runtime
 restart. That check did not cover a fresh native installation, host reboot or
 restore. The later

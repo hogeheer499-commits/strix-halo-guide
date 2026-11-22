@@ -1,0 +1,3 @@
+Filesystem         1B-blocks          Used    Available Use% Mounted on
+/dev/nvme0n1p6 1440720384000 1325771776000  41688481792  97% /
+/dev/nvme0n1p4  491002707968  245306331136 245679599616  50% ${HOME}/models

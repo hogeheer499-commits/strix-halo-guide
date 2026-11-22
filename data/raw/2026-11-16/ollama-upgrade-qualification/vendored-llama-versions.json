@@ -1,0 +1,10 @@
+{
+  "v0.31.2": {
+    "returncode": 0,
+    "llama_cpp_version": "b9888"
+  },
+  "v0.40.16": {
+    "returncode": 0,
+    "llama_cpp_version": "b12177"
+  }
+}

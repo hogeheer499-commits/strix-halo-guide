@@ -20,7 +20,7 @@ class DocSensitivePatternTests(unittest.TestCase):
 
     def test_public_versions_and_placeholders_pass(self):
         for text in ('~/models/qwen.gguf', 'Beelink GTR9 Pro', 'ROCm 10.0.0', 'Mesa 26.1.7',
-                     'Ollama 0.31.2', 'http://127.0.0.1:11434'):
+                     'Ollama 0.40.16', 'http://127.0.0.1:11434'):
             with self.subTest(text=text):
                 self.assertEqual(hits(text), [])
 

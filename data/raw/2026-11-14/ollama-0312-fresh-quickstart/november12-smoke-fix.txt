@@ -1,0 +1,27 @@
+Excerpt from 2026-11-12 container/fix-test.log (ANSI controls removed).
+
+=== ollama: ollama version is 0.31.2
+=== live helper (f07ea4e)
+Traceback (most recent call last):
+  File "<string>", line 5, in <module>
+ValueError: Missing completed visible response or server error
+=== patched helper, run 1
+top_p                          0.95
+Prompt eval: 351.7 t/s (16 tokens)
+Generation:  106.9 t/s (20 tokens)
+Total time:  0.47s
+=== patched helper, run 2
+Prompt eval: 357.5 t/s (16 tokens)
+Generation:  92.5 t/s (20 tokens)
+Total time:  0.49s
+=== patched helper, run 3
+Prompt eval: 358.8 t/s (16 tokens)
+Generation:  103.3 t/s (30 tokens)
+Total time:  0.56s
+=== ollama ps
+NAME               ID              SIZE     PROCESSOR    CONTEXT    UNTIL
+qwen3.6:35b-a3b    a7eb95c53bcf    22 GB    100% GPU     8192       4 minutes from now
+=== patched inline request from setup.sh
+done True stop | response chars 151 | thinking chars 0 | eval_count 36 | gen t/s 84.8
+"Hello! I'm doing well, thank you for asking. How are you today? Is there anything specific on your mind or any questions"
+success [K[?25h[?2026l

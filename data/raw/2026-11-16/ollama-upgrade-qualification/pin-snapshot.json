@@ -1,0 +1,15 @@
+{
+  "timestamp": "2026-11-16T01:41:21.268173+01:00",
+  "guide_head": "92163dbf643a7759c8a2dee3c134937ad449e8df",
+  "guide_branch": "fable-2026-11-12",
+  "files": {
+    "setup.sh": "ffd3cab9f1cac9dc252f7b13a0b27f84e7c793799d5ae07bce76f518da966a7c",
+    "README.md": "ffe9f5ad8d78a7177b3f42c7f66f21d4deab50b598bd3e4f78ef7507280c7e8d",
+    "LOCAL_CHAT_START.md": "21688dbb149fbc9bc79d2004e7b4eea22a40a7d0c446e6085e91fb1c8eb3979f",
+    "docs/models.md": "76f163f89e178449c6522514f6289714958f0cc677d02cee2bb92f1030fb153c",
+    "docs/amd-strix-halo-setup.md": "dc23294414759182b95b6a641fcc5544fcea96f6cba8d5d05b84e95e8857469c",
+    "CURRENT_MODELS.md": "5c6f5e5b5b7e73858fd47447bb696c03bf6984ccd7031a309163f7a26af62248",
+    "BEST_KNOWN_PROFILES.md": "dd790c94789bd8ff2cd9fc47a0f27c4b6687b9af1acd324f8215a6c8e554088a",
+    "data/public_state.json": "7260211037a139d8c75530e896f4d61fd2657b811cca5e0f2792e1118609a019"
+  }
+}

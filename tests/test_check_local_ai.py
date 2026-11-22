@@ -114,6 +114,31 @@ class ListenerTests(unittest.TestCase):
         self.run_tables(HEADER + tcp() + tcp("00000000", port=3000),
                         HEADER + tcp("0" * 32, state="01"))
 
+    def test_non_loopback_listener_shows_free_steps_and_paid_help_once(self):
+        for mode in ("listeners", "--listeners"):
+            with self.subTest(mode=mode), \
+                 patch.object(check.Path, "read_text", side_effect=(HEADER + tcp("00000000"), HEADER)), \
+                 patch.object(check.http.client, "HTTPConnection") as connection, \
+                 redirect_stdout(io.StringIO()) as output:
+                self.assertEqual(check.main([mode]), 1)
+                connection.assert_not_called()
+                stop, help_line = output.getvalue().splitlines()
+                self.assertTrue(stop.startswith("STOP:"))
+                self.assertIn("SECURITY.md#what-to-do-until-fixed-releases-are-qualified", help_line)
+                self.assertIn("SERVICES.md", help_line)
+                self.assertIn("https://strixhaloguide.com/services/", help_line)
+                for phrase in ("pen" + "test", "certi" + "fied", "100% " + "safe",
+                               "com" + "pliant", "security " + "expert"):
+                    self.assertNotIn(phrase, help_line.lower())
+
+    def test_no_paid_help_for_a_loopback_listener_or_unknown_binding(self):
+        for table, status in ((HEADER + tcp(), 0), (HEADER + tcp("0200007F"), 1), (HEADER, 1)):
+            with self.subTest(table=table), \
+                 patch.object(check.Path, "read_text", side_effect=(table, HEADER)), \
+                 redirect_stdout(io.StringIO()) as output:
+                self.assertEqual(check.main(["--listeners"]), status)
+                self.assertNotIn("https://strixhaloguide.com/services/", output.getvalue())
+
     def test_no_listener_stops(self):
         for table in (HEADER, HEADER + tcp(state="01")):
             with self.assertRaisesRegex(check.CheckFailed, "Service not ready"):
@@ -140,6 +165,19 @@ class ListenerTests(unittest.TestCase):
             self.assertEqual(check.main(["answer"]), 1)
             fetch.assert_not_called()
             self.assertIn("STOP:", output.getvalue())
+
+
+    def test_listeners_cli_runs_only_the_listener_check(self):
+        for failure, expected in ((None, 0), (check.CheckFailed("non-profile listener"), 1)):
+            with self.subTest(failure=failure), \
+                 patch.object(check, "check_listeners", side_effect=failure) as listeners, \
+                 patch.object(check, "fetch_json") as fetch, patch.object(check, "check_boot") as boot, \
+                 redirect_stdout(io.StringIO()) as output:
+                self.assertEqual(check.main(["listeners"]), expected)
+                listeners.assert_called_once_with()
+                fetch.assert_not_called()
+                boot.assert_not_called()
+                self.assertTrue(output.getvalue().startswith("PASS" if expected == 0 else "STOP:"))
 
 
 class AnswerTests(unittest.TestCase):
@@ -308,7 +346,8 @@ class DriftTests(unittest.TestCase):
         parameters = re.search(r'^NEEDED_PARAMS="([^"]+)"$', setup, re.M).group(1).split()
         self.assertEqual(list(check.BOOT_PARAMETERS), parameters)
         pulled = re.findall(r'^\s*ollama pull ([^\s]+)', setup, re.M)
-        self.assertEqual(pulled, [check.MODEL])
+        self.assertEqual(pulled, ['"$TARGET_MODEL"'])
+        self.assertIn(f"\nTARGET_MODEL={check.MODEL}\n", setup)
         self.assertEqual(check.PAYLOAD["model"], check.MODEL)
         self.assertFalse(check.PAYLOAD["stream"])
         self.assertFalse(check.PAYLOAD["think"])
@@ -429,7 +468,7 @@ class ReportTests(unittest.TestCase):
         with patch.object(check, "system_metadata", return_value=system_fixture() if system is None else system), \
              patch.object(check, "check_listeners", side_effect=listener_error) as listener, \
              patch.object(check, "fetch_metadata", side_effect=error or [
-                 {"version": "0.31.2"} if version is None else version,
+                 {"version": "0.40.16"} if version is None else version,
                  {"models": [loaded_model()]} if models is None else models]) as fetch, \
              patch.object(check, "check_boot") as boot, patch.object(check, "check_answer") as answer, \
              redirect_stdout(io.StringIO()) as output:
@@ -445,6 +484,7 @@ class ReportTests(unittest.TestCase):
                 code, output, fetch = self.run_report(models={"models": [loaded_model(vram=vram)]})
                 self.assertEqual(code, 0)
                 self.assertIn(f"Allocation: {state}", output)
+                self.assertIn("Ollama version: 0.40.16", output)
                 self.assertIn("REPORT: complete (allocation only)", output)
                 self.assertNotIn("PASS", output)
                 self.assertIn(check.REPORT_NEXT[state], output)
@@ -453,7 +493,7 @@ class ReportTests(unittest.TestCase):
 
     def test_unknown_allocation_or_metadata_returns_two_without_pass(self):
         for kwargs in ({"models": {"models": []}}, {"models": {}}, {"version": {}},
-                       {"version": {"version": "0.31.2-secret-build"}},
+                       {"version": {"version": "0.40.16-secret-build"}},
                        {"system": {**system_fixture(), "memory_bytes": None}},
                        {"system": {**system_fixture(), "kernel": "unknown"}},
                        {"system": {**system_fixture(), "groups": {"render": "unknown", "video": "active"}}}):
@@ -496,10 +536,10 @@ class ReportTests(unittest.TestCase):
                 self.assertIn("STOP:", output)
 
     def test_failure_of_second_get_keeps_safe_version_but_allocation_unknown(self):
-        code, output, fetch = self.run_report(error=[{"version": "0.31.2"}, TimeoutError("private")])
+        code, output, fetch = self.run_report(error=[{"version": "0.40.16"}, TimeoutError("private")])
         self.assertEqual(code, 1)
         self.assertEqual(fetch.call_count, 2)
-        self.assertIn("Ollama version: 0.31.2", output)
+        self.assertIn("Ollama version: 0.40.16", output)
         self.assertIn("Allocation: unknown", output)
 
     def test_private_model_fields_error_text_and_versions_are_not_printed(self):
@@ -527,11 +567,11 @@ class ReportTests(unittest.TestCase):
                 self.assertNotIn("31457280", output)
 
     def test_runtime_version_allows_numeric_release_or_rc_only(self):
-        for value, expected in (("0.31.2", "0.31.2"), ("0.31.2-rc1", "0.31.2-rc1"),
-                                ("0.31.2\n", "unknown"), ("0.31.2-private", "unknown"),
+        for value, expected in (("0.40.16", "0.40.16"), ("0.40.16-rc1", "0.40.16-rc1"),
+                                ("0.40.16\n", "unknown"), ("0.40.16-private", "unknown"),
                                 (17, "unknown"), ([], "unknown"), (None, "unknown")):
             self.assertEqual(check.runtime_version({"version": value}), expected)
-        self.assertEqual(check.runtime_version({"version": "0.31.2", "error": "secret"}), "unknown")
+        self.assertEqual(check.runtime_version({"version": "0.40.16", "error": "secret"}), "unknown")
 
 
 class ReportHttpTests(unittest.TestCase):
@@ -560,7 +600,7 @@ class ReportHttpTests(unittest.TestCase):
         return response
 
     def test_synthetic_cpu_fixture_uses_only_two_fixed_gets_despite_host_and_proxy_env(self):
-        responses = [self.response({"version": "0.31.2"}),
+        responses = [self.response({"version": "0.40.16"}),
                      self.response({"models": [loaded_model(vram=0)]})]
         with patch.dict(check.os.environ, {"OLLAMA_HOST": "https://PRIVATE_PROXY_96.invalid",
                                           "HTTP_PROXY": "http://PRIVATE_PROXY_96.invalid",
@@ -592,7 +632,7 @@ class ReportHttpTests(unittest.TestCase):
 
     def test_malformed_json_duplicate_keys_and_large_body_stop_privately(self):
         for body in (b"PRIVATE_JSON_98", b"\xff", b"", b"x" * (check.MAX_RESPONSE_BYTES + 1),
-                     b'{"version":"0.31.2","version":"PRIVATE_JSON_98"}',
+                     b'{"version":"0.40.16","version":"PRIVATE_JSON_98"}',
                      b'{"version":NaN}', b'{"version":Infinity}'):
             with self.subTest(body_length=len(body)):
                 code, output, factory, _ = self.run_http_report([self.response(body=body)])
@@ -610,7 +650,7 @@ class ReportHttpTests(unittest.TestCase):
     def test_duplicate_allocation_fields_are_not_silently_accepted(self):
         body = ('{"models":[{"name":"%s","model":"%s","size":1024,"size_vram":0,"size_vram":1024}]}'
                 % (check.MODEL, check.MODEL)).encode()
-        code, output, _, _ = self.run_http_report([self.response({"version": "0.31.2"}), self.response(body=body)])
+        code, output, _, _ = self.run_http_report([self.response({"version": "0.40.16"}), self.response(body=body)])
         self.assertEqual(code, 1)
         self.assertIn("Allocation: unknown", output)
 
@@ -634,6 +674,143 @@ class ReportHttpTests(unittest.TestCase):
                 with self.assertRaises(check.CheckFailed):
                     check.fetch_metadata(path)
             connection.assert_not_called()
+
+
+class ShareTests(unittest.TestCase):
+    HOSTNAME = "fixture-machine.example.invalid"
+    USERNAME = "fixture-user-8472"
+    HOME_PATH = "/" + f"home/{USERNAME}/models"
+    LAN_ADDRESS = ".".join(("192", "168", "92", "41"))
+    PRIVATE = f"{HOSTNAME} {USERNAME} {HOME_PATH} {LAN_ADDRESS} ![x](https://example.invalid)"
+
+    def run_share(self, *, tables=None, answer=None, version=None, allocation=None,
+                  cpu_name="AMD Ryzen AI Max+ 395 w/ Radeon 8060S Graphics"):
+        tables = tables if tables is not None else [HEADER + tcp(), HEADER]
+        if answer is None:
+            answer = reply()
+        if version is None:
+            version = {"version": "0.40.16", "debug": self.PRIVATE}
+        if allocation is None:
+            allocation = {"models": [dict(loaded_model(), details=self.PRIVATE)]}
+
+        def read_proc(path):
+            values = {
+                "/proc/meminfo": f"MemTotal: 130023424 kB\nHidden: {self.PRIVATE}",
+                "/proc/cpuinfo": f"model name : {cpu_name}\nhostname : {self.PRIVATE}",
+                "/proc/cmdline": self.PRIVATE,
+            }
+            return values[str(path)]
+
+        with patch.object(check, "read_metadata_file", side_effect=read_proc), \
+             patch.object(check.os, "uname", return_value=SimpleNamespace(
+                 release=f"7.0.0-{self.PRIVATE}", nodename=self.HOSTNAME)), \
+             patch.object(check.Path, "read_text", side_effect=tables), \
+             patch.object(check.subprocess, "run", return_value=SimpleNamespace(
+                 stdout=f"deviceName = {self.PRIVATE}\n  driverInfo = Mesa 26.2.6 - {self.PRIVATE}\n")), \
+             patch.object(check, "fetch_metadata", side_effect=[version, allocation]) as metadata, \
+             patch.object(check, "fetch_answer") as task, redirect_stdout(io.StringIO()) as output:
+            if isinstance(answer, BaseException):
+                task.side_effect = answer
+            else:
+                task.return_value = answer
+            status = check.main(["--share"])
+        card = output.getvalue()
+        for value in (self.HOSTNAME, self.USERNAME, self.HOME_PATH, self.LAN_ADDRESS, "https://example.invalid"):
+            self.assertNotIn(value, card)
+        if status:
+            self.assertNotIn("Verified with", card)
+            self.assertIn("Check status:", card)
+            self.assertTrue(card.endswith("Checked with strixhaloguide.com\n"))
+        return status, card, metadata, task
+
+    def test_share_card_has_only_allowlisted_fields(self):
+        status, card, metadata, task = self.run_share()
+        self.assertEqual(status, 0)
+        self.assertEqual(card, """**Strix Halo local AI check**
+
+- Hardware: AMD Strix Halo class
+- RAM class: near 128 GiB visible
+- Linux kernel: 7.0.0
+- Mesa (Vulkan probe): 26.2.6
+- Backend: Ollama 0.40.16
+- Model (selected): `qwen3.6:35b-a3b`
+- GPU status (Ollama allocation): GPU
+- Known answer: pass
+- Network (Ollama listener in this namespace): localhost only
+
+Verified with strixhaloguide.com
+""")
+        self.assertEqual([call.args for call in metadata.call_args_list], [("/api/version",), ("/api/ps",)])
+        task.assert_called_once_with(strict=True)
+
+    def test_share_accepts_recorded_beelink_cpu_name(self):
+        fixture = ROOT / "data/raw/2026-11-16/ram-fit-tools/llmfit-system.json"
+        cpu_name = json.loads(fixture.read_text())["system"]["cpu_name"]
+        self.assertEqual(cpu_name, "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S")
+        status, card, _, _ = self.run_share(cpu_name=cpu_name)
+        self.assertEqual(status, 0)
+        self.assertIn("Hardware: AMD Strix Halo class", card)
+        self.assertTrue(card.endswith("Verified with strixhaloguide.com\n"))
+
+    def test_share_marks_incomplete_metadata_and_non_gpu_allocation(self):
+        for overrides in (
+            {"cpu_name": "Unrecognized CPU"},
+            {"allocation": {"models": [dict(loaded_model(), size_vram=0)]}},
+            {"allocation": {"models": [dict(loaded_model(), size_vram=1)]}},
+        ):
+            with self.subTest(overrides=overrides):
+                status, card, _, _ = self.run_share(**overrides)
+                self.assertEqual(status, 2)
+                self.assertIn("Check status: incomplete verification", card)
+
+    def test_private_reply_invalid_version_and_custom_model_never_leak(self):
+        status, card, metadata, task = self.run_share(
+            answer=reply(self.PRIVATE), version={"version": f"0.40.16-{self.PRIVATE}"},
+            allocation={"models": [loaded_model(self.PRIVATE)]},
+        )
+        self.assertEqual(status, 1)
+        for line in ("Backend: Ollama unknown", "GPU status (Ollama allocation): unknown", "Known answer: fail"):
+            self.assertIn(line, card)
+        task.assert_called_once_with(strict=True)
+
+    def test_exposed_loopback_variant_and_unreadable_tables_send_no_request(self):
+        for tables, expected in (
+            ([HEADER + tcp() + tcp("295CA8C0"), HEADER], "exposed"),
+            ([HEADER + tcp(), HEADER + tcp("0" * 32)], "exposed"),
+            ([HEADER + tcp("0200007F"), HEADER], "localhost only"),
+            ([HEADER, HEADER + tcp("0" * 24 + "01000000")], "localhost only"),
+            ([HEADER, HEADER], "unknown"),
+            ([HEADER + tcp(), OSError(self.PRIVATE)], "unknown"),
+            ([HEADER + self.PRIVATE, HEADER], "unknown"),
+        ):
+            with self.subTest(expected=expected, tables=tables):
+                status, card, metadata, task = self.run_share(tables=tables)
+                self.assertEqual(status, 1)
+                self.assertIn(f"in this namespace): {expected}", card)
+                self.assertIn("Known answer: not run", card)
+                metadata.assert_not_called()
+                task.assert_not_called()
+
+    def test_request_error_text_stays_private(self):
+        status, card, metadata, task = self.run_share(answer=TimeoutError(self.PRIVATE))
+        self.assertEqual(status, 1)
+        self.assertIn("Known answer: not run", card)
+        metadata.assert_called_once_with("/api/version")
+        task.assert_called_once_with(strict=True)
+
+    def test_vulkan_probe_drops_private_or_conflicting_versions(self):
+        for output in (f"driverInfo = Mesa {self.LAN_ADDRESS} {self.PRIVATE}",
+                       "driverInfo = Mesa 25.0.0\ndriverInfo = Mesa 26.0.0"):
+            with patch.object(check.subprocess, "run", return_value=SimpleNamespace(stdout=output)):
+                self.assertEqual(check.mesa_version(), "unknown")
+
+    def test_share_cannot_be_combined_with_an_interactive_check(self):
+        with patch.object(check, "check_answer") as answer, patch.object(check, "check_share") as share, \
+             redirect_stdout(io.StringIO()):
+            self.assertEqual(check.main(["answer", "--share"]), 1)
+            answer.assert_not_called()
+            share.assert_not_called()
+
 
 
 if __name__ == "__main__":
