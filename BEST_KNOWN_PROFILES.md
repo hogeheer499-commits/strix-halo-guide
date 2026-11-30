@@ -6,7 +6,7 @@ and v0.4.1 direct/server/HIP controls. Historical reboot default 0.31.2 and
 Qwen3.8-on-0.32.13 measurements remain separate; official Qwen3.8 on the candidate
 and a new full-host reboot are not qualified.
 
-**Profiles reviewed:** November 9, 2026.
+**Profiles reviewed:** November 29, 2026.
 
 This is a compact recommendation index, not another benchmark leaderboard. It turns qualified evidence into a practical first choice for common workloads; the separate historical-throughput section is not a recommendation. The machine-readable source is [`data/best_known_profiles.csv`](data/best_known_profiles.csv); detailed caveats remain in the linked evidence pages.
 

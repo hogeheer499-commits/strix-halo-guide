@@ -281,20 +281,18 @@ All first-party numbers come from one Beelink GTR9 Pro with 128GB; community row
 
 **Maintenance update: November 8, 2026.** Model choices by RAM and task, corrected setup evidence, selected release and issue states, 192GB order phases and service details: [MAINTENANCE_REVIEW_2026-11-08.md](MAINTENANCE_REVIEW_2026-11-08.md). The [November 9 broad evidence review](ACTIVE_EVIDENCE_REVIEW_2026-11-09.md) follows this scoped update; historical measurements keep their original dates.
 
-**Current evidence state, November 9, 2026 review:** Qwen3.8 27B is
-measured through the official Ollama route, labelled as Ollama-default MTP drafting; a matched
-control on Ollama 0.32.15 (2026-09-26) measured 12.89 t/s without drafting versus 22.71 t/s with
-default MTP. See [the active-evidence review](ACTIVE_EVIDENCE_REVIEW_2026-11-09.md); the
-[September 26 review](ACTIVE_EVIDENCE_REVIEW_2026-09-26.md) keeps its original wording. The August 30 b10687 Vulkan sentinel and Flash-Next
-scout are indexed with their own stack and caveats; see
-[the measured update](BENCHMARKS.md#2026-08-30-vulkan-sentinel-and-flash-next-scout).
-The [November 9 availability check](ROCM_VLLM_BUGWATCH.md#november-9-2026-broad-recheck)
-records Ollama 0.40.15, `llama.cpp` v0.9.0 and numbered prerelease b12211 as
-available, not measured or qualified here. The [security recheck](SECURITY.md#november-9-2026-recheck)
-adds published reports affecting older pins, including Ollama's pull API and
-llama.cpp parser/GGUF/RPC paths. Storefront blocks and advisory-feed limits are
-explicit in the review. The
-machine-readable freshness record is [`data/public_state.json`](data/public_state.json).
+**Current evidence state, November 29, 2026.** The
+[active-evidence review](ACTIVE_EVIDENCE_REVIEW_2026-11-29.md) describes current
+setup scope, model artifacts, benchmarks, buyer guidance and remaining source
+gaps. Qwen3.8 27B is measured through the official Ollama route, labelled as
+Ollama-default MTP drafting. The September 26 Ollama 0.32.15 control retains its measured
+12.89 t/s without drafting and 22.71 t/s with default MTP. The
+[upstream check](ROCM_VLLM_BUGWATCH.md#november-29-2026-source-check) records
+Ollama 0.40.19, `llama.cpp` v1.1.0 and numbered prerelease b12847 as
+available, not measured or qualified here.
+The [advisory check](SECURITY.md#november-29-2026-advisory-source-check) has the
+pin and coverage limits. See [`data/public_state.json`](data/public_state.json)
+for review and publication state.
 
 Older changes are in the [Changelog](#changelog).
 

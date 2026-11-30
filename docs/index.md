@@ -32,7 +32,7 @@ archives of tagged releases excepted), and a copy that offers one is not this gu
 
 It focuses on Ryzen AI MAX+ 395 / Radeon 8060S (`gfx1151`) systems, practical local setup, and evidence links for benchmark claims. AMD now uses Ryzen AI Halo for its official developer platform; this guide remains an independent setup and evidence source for the wider Strix Halo hardware category.
 
-**Web guide published:** June 13, 2026. **Evidence reviewed:** November 9, 2026. The raw directories and structured claim indexes remain the source of truth for each individual run.
+**Web guide published:** June 13, 2026. **Evidence reviewed:** November 29, 2026. Ollama 0.40.19 was available at the review. The raw directories and structured claim indexes remain the source of truth for each individual run.
 
 Start with the [Strix Halo Guide website](https://strixhaloguide.com/) for the
 readable buyer/setup route, then use the

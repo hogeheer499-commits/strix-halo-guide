@@ -19,12 +19,12 @@ seo:
 
 # Best Strix Halo Mini PC for Local LLMs (2026)
 
-**Evidence reviewed:** November 9, 2026.
+**Evidence reviewed:** November 29, 2026.
 
 Choose the task first, then the memory, then the system. Start with
 [What can I run with my RAM?](models.md#what-can-i-run-with-my-ram): it gives a
-starting model from 32GB to 192GB and separates the guide's tested 128GB
-retrieval route from the untested candidates.
+starting model from 32GB to 192GB and labels the isolated 128GB GPU-answer
+check, the separate retrieval test and the other candidates.
 
 | Your starting point | What to compare before buying |
 | --- | --- |
@@ -42,25 +42,24 @@ The broad [September 30 price snapshot](https://github.com/hogeheer499-commits/s
 is historical. The 192GB update below is limited to three listings; it is not
 a new price comparison across the market.
 
-**November 9 access check:** Framework's announcement and NL configurator returned
-HTTP 403; the selected Beelink, GMKtec and Minisforum EU product pages returned
-HTTP 429. Their prices, stock and dispatch text were **not rechecked**. The
-Corsair US CS-9080003-NA page was readable and still said out of stock; its
-comparison card prices a different SKU, so the exact-SKU price remains unresolved.
-No checkout quote was verified. [Review sources and limits](https://github.com/hogeheer499-commits/strix-halo-guide/blob/main/ACTIVE_EVIDENCE_REVIEW_2026-11-09.md).
+**November 29 access check:** The Framework NL configurator could not reliably
+be read. Selected Beelink, GMKtec and Minisforum EU product pages returned
+HTTP 429. Their prices, stock and dispatch text remain dated observations.
+The [Corsair US CS-9080003-NA listing](https://www.corsair.com/us/en/p/gaming-computers/cs-9080003-na/corsair-ai-workstation-300-amd-ryzen-ai-max-395-processor-amd-radeon-8060s-igpu-up-to-96gb-vram-128gb-lpddr5x-memory-4tb-2tb-2tb-m2-ssd-win11-home-cs-9080003-na) said out of stock.
+No checkout quote was verified. [Review sources and limits](https://github.com/hogeheer499-commits/strix-halo-guide/blob/main/ACTIVE_EVIDENCE_REVIEW_2026-11-29.md).
 
 <a id="192gb-order-status"></a>
 
 ## PRO 495 / 192GB: Platform And Dispatch Check
 
-**Store text read November 8, 2026.** The table shows what each seller states,
-with prices as observed on that date. No delivery was independently confirmed,
-and the guide has no 192GB measurement or qualified boot profile.
+**Store text read November 8, 2026.** The table shows dated seller observations,
+including the September 30 Framework price. No delivery was independently
+confirmed, and the guide has no 192GB measurement or qualified boot profile.
 
 | Exact system | Listed price and phase | What remains unknown |
 | --- | --- | --- |
-| [Framework Desktop PRO 495, 192GB](https://frame.work/blog/192gb-framework-desktop-open-for-pre-order/) | **Pre-order**, with first shipments planned from November. The [NL store's link](https://frame.work/nl/en/products/desktop-diy-amd-aimax300/configuration/new) says **from €7,659**. | The current 192GB configurator could not be read reliably. The starting price is not a complete quote or a delivery confirmation. |
-| [GMKtec EU EVO-X5 Pro, 192GB + 2TB](https://de.gmktec.com/en/products/gmktec-evo-x5-pro-ai-max-495) | **€6,599**. The store shows an in-stock label, but orders from October 16 have **expected dispatch November 20–30**. | Dispatch is when the seller expects to send the system, not when it arrives. No delivery to a buyer was verified. |
+| [Framework Desktop PRO 495, 192GB](https://frame.work/blog/192gb-framework-desktop-open-for-pre-order/) | **Pre-order**, with first shipments planned from November. The [September 30 snapshot](https://github.com/hogeheer499-commits/strix-halo-guide/blob/main/BUYER_SNAPSHOT_2026-10-01.md) records **€7,659** for the NL DIY configuration. | The [NL PRO 495 configurator](https://frame.work/nl/en/products/desktop-diy-amd-aimax400/configuration/new) returned HTTP 408 on November 29. The starting price is not a complete quote or a delivery confirmation. |
+| [GMKtec EU EVO-X5 Pro, 192GB + 2TB](https://de.gmktec.com/en/products/gmktec-evo-x5-pro-ai-max-495) | **€6,599**. The listing showed an in-stock label and **expected dispatch November 20–30** for orders from October 16. That dispatch window was unverified on November 29. | Dispatch is when the seller expects to send the system, not when it arrives. No delivery to a buyer was verified. |
 | [Minisforum EU MS-S1 MAX-P495, 192GB + 2TB](https://minisforumpc.eu/products/minisforum-ms-s1-max-p495) | **€7,799**. The same page contains both a German-warehouse stock claim and **Sold out** purchase text. | **Whether it can be ordered is unknown.** The two labels conflict, so they establish neither immediate availability nor a delivery promise. |
 
 Confirm SSD, OS, VAT, shipping and destination at checkout; these three prices

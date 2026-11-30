@@ -1,6 +1,6 @@
 # Vendor and reviewer proof summary
 
-**Active-surface review: November 9, 2026.** [Review scope](ACTIVE_EVIDENCE_REVIEW_2026-11-09.md): historical technical results, relationship declarations and external listing/reuse observations retain their stated dates. No new vendor endorsement, relationship, sales or support-cost outcome is established.
+**Active-surface review: November 29, 2026.** [Review scope](ACTIVE_EVIDENCE_REVIEW_2026-11-29.md): historical technical results, relationship declarations and external listing/reuse observations retain their stated dates. No new vendor endorsement, relationship, sales or support-cost outcome is established.
 
 **Scope: September 19, 2026 functional campaign and the matched controls of September 26, 2026, plus attributed historical evidence. Each statement carries its own date; versions named are the versions tested, not the latest available.**
 

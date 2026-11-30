@@ -1,8 +1,8 @@
 # ROCm and vLLM Bugwatch
 
-**Latest broad source check: November 9, 2026.** Availability and issue states
-below are observations, not local runtime qualification.
-[Review scope and gaps](ACTIVE_EVIDENCE_REVIEW_2026-11-09.md).
+**Latest broad source check: November 29, 2026.** Availability and issue states
+describe public sources. Local acceptance keeps its own dates and builds.
+[Review scope and gaps](ACTIVE_EVIDENCE_REVIEW_2026-11-29.md).
 
 **September 19 scoped qualification:** [the existing-user runtime result](RUNTIME_QUALIFICATION_2026-09-19.md)
 separates the 0.32.15 service/client pass, useful-but-not-default isolated 0.34.2,
@@ -17,6 +17,23 @@ This file tracks fast-moving upstream items that affect Strix Halo local AI work
 **New-install pin, November 16:** Ollama 0.40.16 passed an isolated existing-host check on 2026-11-16 (100% GPU, known-answer and listener checks); a fresh install and a full reboot on 0.40.16 are not yet tested. Normal service upgrade, browser integration and Qwen3.8 compatibility on 0.40.16 are also untested.
 [Raw evidence and duplicate-argument boot failure](data/raw/2026-11-16/ollama-upgrade-qualification/).
 The older runtime, speed and reboot records below retain their measured versions.
+
+## November 29, 2026 Source Check
+
+| Source | Availability observed November 29 |
+| --- | --- |
+| [Ollama](https://github.com/ollama/ollama/releases) | Stable 0.40.19, November 26. 0.40.20-rc0 is a prerelease. The 0.40.17 notes list an integrated-GPU Vulkan allocation fix. These builds still need local acceptance. |
+| [llama.cpp stable](https://github.com/ggml-org/llama.cpp/releases/tag/v1.1.0) and [numbered feed](https://github.com/ggml-org/llama.cpp/releases) | v1.1.0, November 26, and numbered prerelease b12847, November 29, 18:11 UTC. The November 12 b12321 batched sentinel and September 26 b11146 direct rerun answer different questions. |
+| [Mesa](https://docs.mesa3d.org/relnotes/26.3.1.html) and [AMD Core SDK](https://rocm.docs.amd.com/en/latest/about/release-notes.html) | Mesa 26.3.1, November 18. AMD's current Core SDK notes cover 10.2.0. The [ROCm repository feed](https://github.com/ROCm/ROCm/releases) separately lists rocm-7.14.0. |
+| [Open WebUI](https://github.com/open-webui/open-webui/releases), [Lemonade](https://github.com/lemonade-sdk/lemonade/releases) and [rocm-cli](https://github.com/ROCm/rocm-cli/releases) | Stable releases 0.13.5, v2026.48.3 and v0.3.0, respectively. No new browser, server or packaging qualification. |
+| [vLLM](https://github.com/vllm-project/vllm/releases) and [SGLang](https://github.com/sgl-project/sglang/releases) | Stable v0.34.0 and v0.5.23, respectively. No new Strix Halo serving qualification. |
+
+HIP [#26209](https://github.com/ggml-org/llama.cpp/issues/26209) and
+[#28211](https://github.com/ggml-org/llama.cpp/issues/28211) are closed as not
+planned. The guide has no verified correction for the reported behavior.
+Vulkan Q8 [PR #31196](https://github.com/ggml-org/llama.cpp/pull/31196) is open
+and unmerged. The [advisory check](SECURITY.md#november-29-2026-advisory-source-check)
+records published ranges and limits.
 
 ## November 9, 2026 Broad Recheck
 

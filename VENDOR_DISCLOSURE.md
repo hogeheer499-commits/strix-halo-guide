@@ -1,6 +1,6 @@
 # Vendor Disclosure Policy
 
-**Active-surface review: November 9, 2026.** [Review scope](ACTIVE_EVIDENCE_REVIEW_2026-11-09.md): historical technical results, relationship declarations and external listing/reuse observations retain their stated dates. No new vendor endorsement, relationship, sales or support-cost outcome is established.
+**Active-surface review: November 29, 2026.** [Review scope](ACTIVE_EVIDENCE_REVIEW_2026-11-29.md): historical technical results, relationship declarations and external listing/reuse observations retain their stated dates. No new vendor endorsement, relationship, sales or support-cost outcome is established.
 
 This guide is independent and evidence-first. Vendor support can improve the quality of public testing, but it must be visible to readers and must not control benchmark conclusions.
 

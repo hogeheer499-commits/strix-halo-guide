@@ -70,12 +70,35 @@ project and should be treated as unofficial.
 
 ## Security Status Of Pinned Components
 
-**Sources rechecked November 9, 2026.** This is a review of published reports,
+**Selected sources rechecked November 29, 2026.** This is a review of published reports,
 not a full audit or an exploit test. Earlier entries below retain their own
 read dates unless the new recheck explicitly repeats them. Sources are project
 advisory lists and issue trackers, [NVD](https://nvd.nist.gov/) and AMD
 [Product Security](https://www.amd.com/en/resources/product-security.html).
 Practical exposure guidance is in [SECURE_LOCAL_AI.md](SECURE_LOCAL_AI.md).
+
+### November 29, 2026 Advisory Source Check
+
+The [Open WebUI advisory](https://github.com/open-webui/open-webui/security/advisories/GHSA-3vvh-g22g-jq6r)
+still lists versions 0.7.0 through releases before 0.12.2 as affected, which
+includes the guide's 0.11.4 browser component pin.
+[NVD CVE-2026-85180](https://nvd.nist.gov/vuln/detail/CVE-2026-85180) and
+[Ollama #17041](https://github.com/ollama/ollama/issues/17041) still did not
+confirm a fixed release. Newer Ollama versions require their own verification.
+
+Selected newly published llama.cpp records list affected build ranges. These
+matter when you reuse an old runtime from a dated reproduction:
+
+| Record | Published build range |
+| --- | --- |
+| [CVE-2026-133710](https://nvd.nist.gov/vuln/detail/CVE-2026-133710), model file loader | b11003 up to b12556, excluding b12556 |
+| [CVE-2026-137057](https://nvd.nist.gov/vuln/detail/CVE-2026-137057), grammar parser | b7118 up to b12604, excluding b12604 |
+| [CVE-2026-137567](https://nvd.nist.gov/vuln/detail/CVE-2026-137567), RPC server | b11450 up to b12658, excluding b12658 |
+
+The NVD publication-window searches included unrelated products. Repository
+advisory feeds and these searches have different coverage. The AMD SB-6033 and
+SB-6034 pages could not be read in this round. Keep runtime services local and
+use only model files you trust. See the [review scope](ACTIVE_EVIDENCE_REVIEW_2026-11-29.md).
 
 ### November 16, 2026 Ollama Pin Update
 

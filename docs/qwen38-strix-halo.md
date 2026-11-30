@@ -32,7 +32,7 @@ systems. The useful question is no longer only “does it run?” It is which
 official, stock, MTP, DFlash, ROCmFP4, or performance-fork route fits the
 workload—and which published numbers are actually comparable.
 
-**Evidence reviewed:** November 9, 2026.
+**Evidence reviewed:** November 29, 2026.
 
 Project home: [Strix Halo Guide](https://strixhaloguide.com/). The [canonical Qwen3.8 evidence page](https://strixhaloguide.com/qwen38-strix-halo/) is on the project domain; this page remains a technical mirror.
 
@@ -61,11 +61,11 @@ ollama run qwen3.8:27b
 ```
 
 The Strix Halo service still needs the guide's Vulkan/iGPU environment,
-including `OLLAMA_VULKAN=1` and `OLLAMA_IGPU_ENABLE=1`. Ollama 0.40.15 is the latest
-stable release checked (November 9, 2026; availability only, not qualified here).
+including `OLLAMA_VULKAN=1` and `OLLAMA_IGPU_ENABLE=1`. Ollama 0.40.19 was the stable release observed
+on November 29. This review checks availability.
 Ollama 0.34.2 passed isolated controls on September 19. Neither observation
 inherits the measured 0.32.13 result or full normal-service/reboot qualification.
-See the [advisory recheck](https://github.com/hogeheer499-commits/strix-halo-guide/blob/main/SECURITY.md#november-9-2026-recheck).
+See the [advisory recheck](https://github.com/hogeheer499-commits/strix-halo-guide/blob/main/SECURITY.md#november-29-2026-advisory-source-check).
 
 **New-install pin, November 16:** Ollama 0.40.16 passed an isolated existing-host check on 2026-11-16 (100% GPU, known-answer and listener checks); a fresh install and a full reboot on 0.40.16 are not yet tested. Normal service upgrade, browser integration and Qwen3.8 compatibility on 0.40.16 are also untested.
 The pin meets Qwen3.8's recorded 0.32.12 minimum, but this model on 0.40.16

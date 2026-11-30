@@ -6,7 +6,7 @@ and v0.4.1 direct/server/HIP controls. Historical reboot default 0.31.2 and
 Qwen3.8-on-0.32.13 measurements remain separate; official Qwen3.8 on the candidate
 and a new full-host reboot are not qualified.
 
-**Evidence reviewed:** November 9, 2026.
+**Evidence reviewed:** November 29, 2026.
 
 Qwen3.8 27B is a practical dense multimodal model on AMD Strix Halo / Ryzen AI
 MAX+ 395 with Radeon 8060S and 96GB/128GB unified memory. The difficult part is
@@ -87,10 +87,10 @@ no longer matches the measurement. To reproduce exactly, pin
 ID and runner a Linux client shows for the plain tag has not been verified here.
 
 Keep the Strix Halo service environment documented in the main guide,
-including `OLLAMA_VULKAN=1` and `OLLAMA_IGPU_ENABLE=1`. Ollama 0.40.15 is the latest
-stable release checked (November 9, 2026; availability only, not qualified here).
+including `OLLAMA_VULKAN=1` and `OLLAMA_IGPU_ENABLE=1`. Ollama 0.40.19 was the stable release observed
+on November 29. This review checks availability.
 Ollama 0.34.2 passed isolated controls on September 19; neither observation
-inherits the 0.32.13 measurement results. See the [new advisory observations](SECURITY.md#november-9-2026-recheck). The 0.31.2 full-reboot result remains historical. The new-install default is
+inherits the 0.32.13 measurement results. See the [new advisory observations](SECURITY.md#november-29-2026-advisory-source-check). The 0.31.2 full-reboot result remains historical. The new-install default is
 Ollama 0.40.16. Ollama 0.40.16 passed an isolated existing-host check on 2026-11-16 (100% GPU, known-answer and listener checks); a fresh install and a full reboot on 0.40.16 are not yet tested. Normal service upgrade, browser integration and Qwen3.8 compatibility on 0.40.16 are also untested.
 [Raw evidence and boot-check failure](data/raw/2026-11-16/ollama-upgrade-qualification/).
 

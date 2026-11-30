@@ -172,7 +172,7 @@ remain open. The tested host's Ollama listener was LAN-reachable, not local-only
 Released llama.cpp v0.4.1 passed bounded direct/server/HIP controls; this does
 not qualify every model, long-context shape or maximum-memory allocation.
 
-**Evidence reviewed:** November 9, 2026.
+**Evidence reviewed:** November 29, 2026.
 
 **Model watchlist update (public sources checked 2026-09-30; merge states re-read
 2026-10-01):** adds a table of third-party public capability scores next to fit on

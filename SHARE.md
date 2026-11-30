@@ -181,11 +181,10 @@ public headline claims map to their sources in
 
 ## Check Freshness Before Sharing Numbers
 
-Evidence was reviewed on November 9, 2026. Availability checked that day includes
-Ollama 0.40.15, `llama.cpp` v0.9.0 and numbered prerelease b12211. These are
-available targets, not replacements for the runtime versions attached to measured
-rows. Read the [review and its coverage gaps](ACTIVE_EVIDENCE_REVIEW_2026-11-09.md)
-and the [advisory recheck](SECURITY.md#november-9-2026-recheck) before sharing setup advice.
+Evidence was reviewed on November 29, 2026. Availability checked that day includes
+Ollama 0.40.19, `llama.cpp` v1.1.0 and numbered prerelease b12847. Quote each
+measured row with its recorded runtime. Read the [review and its coverage gaps](ACTIVE_EVIDENCE_REVIEW_2026-11-29.md)
+and the [advisory recheck](SECURITY.md#november-29-2026-advisory-source-check) before sharing setup advice.
 
 Before copying a version or benchmark claim, check
 [`data/public_state.json`](data/public_state.json) and the linked evidence page.

@@ -27,7 +27,7 @@ remain open. The tested host's Ollama listener was LAN-reachable, not local-only
 Released llama.cpp v0.4.1 passed bounded direct/server/HIP controls; this does
 not qualify every model, long-context shape or maximum-memory allocation.
 
-**Evidence reviewed:** November 9, 2026.
+**Evidence reviewed:** November 29, 2026.
 
 **Security sources rechecked November 9:** the start route uses a component-tested
 Open WebUI **0.11.4 candidate**, not the historical 0.10.2 image. A later

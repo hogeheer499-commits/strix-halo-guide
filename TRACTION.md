@@ -1,25 +1,25 @@
 # Public Project Signals And Evidence
 
-**Active-surface review: November 9, 2026.** [Review scope](ACTIVE_EVIDENCE_REVIEW_2026-11-09.md): historical technical results, relationship declarations and external listing/reuse observations retain their stated dates. No new vendor endorsement, relationship, sales or support-cost outcome is established.
+**Active-surface review: November 29, 2026.** [Review scope](ACTIVE_EVIDENCE_REVIEW_2026-11-29.md): historical technical results, relationship declarations and external listing/reuse observations retain their stated dates. No new vendor endorsement, relationship, sales or support-cost outcome is established.
 
 This page records public, independently checkable project signals. It supports
 vendor and reviewer conversations, but it does not claim attributable hardware
 sales, buyer conversion, endorsement, or private audience behavior.
 
-Repository-stat snapshot date: 2026-11-09.
+Repository-stat snapshot date: 2026-11-29.
 
 ## Dated Public Snapshot
 
 | Metric | Value | As of | Public source |
 | --- | ---: | --- | --- |
-| Stars | 371 | 2026-11-09 | [GitHub repository](https://github.com/hogeheer499-commits/strix-halo-guide) API |
-| Forks | 27 | 2026-11-09 | [GitHub repository](https://github.com/hogeheer499-commits/strix-halo-guide) API |
+| Stars | 374 | 2026-11-29 | [GitHub repository](https://github.com/hogeheer499-commits/strix-halo-guide) API |
+| Forks | 29 | 2026-11-29 | [GitHub repository](https://github.com/hogeheer499-commits/strix-halo-guide) API |
 | GitHub contributors | 4 | 2026-08-27 | [GitHub Contributors](https://github.com/hogeheer499-commits/strix-halo-guide/graphs/contributors) |
 | Credited community benchmark contributors | 10 | 2026-09-19 evidence review | [`CONTRIBUTORS.md`](CONTRIBUTORS.md) |
 | Strix Halo-class systems or independent sources represented | 13 | 2026-09-19 evidence review | [`SYSTEM_EVIDENCE_MATRIX.md`](SYSTEM_EVIDENCE_MATRIX.md) |
 
-The previous repository-stat snapshot was 300 stars and 21 forks (GitHub API,
-2026-08-27).
+The previous repository-stat snapshot was 371 stars and 27 forks (GitHub API,
+2026-11-09).
 
 These counts are public project and evidence-coverage signals. They do not show
 who bought hardware, whether the guide caused a sale, or how readers moved

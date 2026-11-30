@@ -1,13 +1,13 @@
 {
   "schema_version": 1,
-  "evidence_reviewed": "2026-11-09",
-  "evidence_reviewed_human": "November 9, 2026",
-  "evidence_review_scope": "ACTIVE_EVIDENCE_REVIEW_2026-11-09.md; active recommendation surfaces, upstream releases, pinned-component advisory sources, buyer context and vendor surfaces rechecked 2026-11-09; storefront access and advisory coverage gaps explicit; not remeasurement of historical archives",
+  "evidence_reviewed": "2026-11-29",
+  "evidence_reviewed_human": "November 29, 2026",
+  "evidence_review_scope": "ACTIVE_EVIDENCE_REVIEW_2026-11-29.md; setup and runtime scope, model artifacts, benchmark claim links, release feeds, selected advisory records, buyer pages and commercial surfaces; gaps recorded; measurement and qualification dates preserved",
   "freshness_max_age_days": 21,
   "publication": {
-    "expected_content_revision": "active-evidence-review-2026-11-09",
+    "expected_content_revision": "active-evidence-review-2026-11-29",
     "deployment_verified": null,
-    "scope": "Broad active-evidence review with explicit source/access limits; no new runtime, fresh-install, reboot or hardware qualification. Guide/mirror/site publication and verification remain separate.",
+    "scope": "Local source review of active guidance. Canonical site deployment and live verification pending.",
     "previous_verified_record": {
       "revision": "closeout-2026-09-19",
       "deployment_verified": "2026-09-19T21:58:27Z",
@@ -21,8 +21,8 @@
     "date": "2026-10-02"
   },
   "runtime": {
-    "ollama_current_checked": "0.40.16",
-    "availability_checked": "2026-11-16",
+    "ollama_current_checked": "0.40.19",
+    "availability_checked": "2026-11-29",
     "ollama_qwen38_measured": "0.32.13",
     "ollama_reboot_qualified_default": "0.31.2",
     "ollama_existing_service_qualified": "0.32.15; scoped functions after service restart, no new full reboot",
@@ -30,20 +30,20 @@
     "ollama_previous_checked_scope": "isolated controls on 2026-09-19; 0.40.15 availability checked 2026-11-09. See the separate November 16 isolated 0.40.16 record; no later full install/reboot acceptance.",
     "ollama_previous_candidate_decision": "0.34.2 useful but not default; official Qwen3.8 and normal upgrade/client/reboot acceptance open",
     "llama_cpp_functional_qualification": "v0.4.1 b29c606; scoped Coder direct/server and HIP controls; see RUNTIME_QUALIFICATION_2026-09-19.md",
-    "llama_cpp_current_release": "v0.9.0",
-    "llama_cpp_current_release_build": "released 2026-11-04; available, not measured or qualified here; semantic release and numbered build observations are separate",
-    "llama_cpp_latest_build_available": "b12211; published 2026-11-08 16:48 UTC, checked 2026-11-09; marked prerelease, not measured here",
-    "llama_cpp_latest_locally_measured": "b11146",
-    "llama_cpp_build_scope": "b11146 was measured locally on 2026-09-26 (controlled re-check, not a fully idle host; see BENCHMARKS.md); the August 30 b10687 Vulkan sentinel is a separate earlier measurement; availability above is not a measurement",
-    "upstream_availability_checked": "2026-11-09",
-    "upstream_availability_scope": "Available only, not latest measured or recommended; see ROCM_VLLM_BUGWATCH.md November 9, 2026 Broad Recheck",
-    "ollama_latest_prerelease_available": "0.40.17-rc0; release feed checked 2026-11-16; not qualified here",
+    "llama_cpp_current_release": "v1.1.0",
+    "llama_cpp_current_release_build": "released 2026-11-26; available and unqualified here; semantic releases and numbered builds are tracked separately",
+    "llama_cpp_latest_build_available": "b12847; published 2026-11-29 18:11 UTC; numbered prerelease; not measured here",
+    "llama_cpp_latest_locally_measured": "b12321",
+    "llama_cpp_build_scope": "November 12 b12321 Vulkan batched np8/np9 sentinel on one 30B MoE; September 26 b11146 remains a separate controlled direct test. See BENCHMARKS.md and MOE_CONCURRENCY.md.",
+    "upstream_availability_checked": "2026-11-29",
+    "upstream_availability_scope": "Availability only; see ROCM_VLLM_BUGWATCH.md November 29, 2026 Source Check.",
+    "ollama_latest_prerelease_available": "0.40.20-rc0; release feed checked 2026-11-29; not qualified here",
     "ollama_latest_release_observed_2026_10_01": "0.35.0; published 2026-09-28, marked pre-release on 2026-09-30 and returned by the GitHub latest-release endpoint on 2026-10-01; not qualified here",
-    "vllm_latest_available": "0.32.0 stable; 0.33.0rc3 is a release candidate by version name despite GitHub prerelease=false",
+    "vllm_latest_available": "0.34.0 stable",
     "sglang_latest_available": "0.5.23; published 2026-11-02, not qualified here",
-    "lemonade_latest_available": "v2026.45.3; published 2026-11-04; candidate-v2026.46.1 is a prerelease",
-    "rocm_cli_latest_stable_available": "v0.2.1; published 2026-10-29; v0.3.0-rc.1 is a prerelease",
-    "rocm_vendor_support_scope": "ROCm Core SDK 10.1.0 release notes read 2026-11-09; ROCm/ROCm GitHub latest endpoint still returns rocm-7.14.0, not the whole SDK release state. Vendor documentation, not local qualification; measured host is outside the previously recorded Ryzen OS matrix",
+    "lemonade_latest_available": "v2026.48.3; candidate-v2026.49.0 is a prerelease",
+    "rocm_cli_latest_stable_available": "v0.3.0; published 2026-11-18, not measured here",
+    "rocm_vendor_support_scope": "ROCm Core SDK 10.2.0 notes read 2026-11-29; ROCm/ROCm repository feed lists rocm-7.14.0 separately. Vendor documentation; no new local qualification.",
     "observed_update_2026_10_03": {
       "ollama_stable": "0.35.1",
       "llama_cpp_numbered_build": "b11379",
@@ -92,7 +92,12 @@
       "evidence": "data/raw/2026-11-16/ollama-upgrade-qualification/",
       "scope": "Ollama 0.40.16 passed an isolated existing-host check on 2026-11-16 (100% GPU, known-answer and listener checks); a fresh install and a full reboot on 0.40.16 are not yet tested."
     },
-    "ollama_reboot_qualified_default_scope": "Historical 0.31.2 full-host reboot result; not the current new-install pin."
+    "ollama_reboot_qualified_default_scope": "Historical 0.31.2 full-host reboot result; not the current new-install pin.",
+    "observed_update_2026_11_29": {
+      "mesa": "26.3.1; official release notes dated 2026-11-18",
+      "open_webui": "0.13.5; published 2026-11-25; available, unqualified",
+      "scope": "Official release observations. Measured installations retain their original versions."
+    }
   },
   "qwen38": {
     "official_model": "Qwen3.8 27B",
@@ -114,15 +119,15 @@
     "community_benchmark_contributors": 10
   },
   "public_project_snapshot": {
-    "date": "2026-11-09",
-    "stars": 371,
-    "forks": 27,
-    "source": "GitHub repository API, observed 2026-11-09",
+    "date": "2026-11-29",
+    "stars": 374,
+    "forks": 29,
+    "source": "GitHub repository API, observed 2026-11-29",
     "previous": {
-      "date": "2026-09-25",
-      "stars": 345,
-      "forks": 24,
-      "source": "GitHub repository page, observed 2026-09-25"
+      "date": "2026-11-09",
+      "stars": 371,
+      "forks": 27,
+      "source": "GitHub repository API, observed 2026-11-09"
     }
   },
   "affiliate_status": {
@@ -130,7 +135,7 @@
     "checked": "2026-09-19",
     "policy": "VENDOR_DISCLOSURE.md"
   },
-  "content_modified": "2026-11-16",
+  "content_modified": "2026-11-29",
   "maintenance_reviewed": "2026-11-09",
   "maintenance_review_scope": "MAINTENANCE_REVIEW_2026-11-08.md; RAM/task artifacts, setup component evidence and advisory conditions, selected releases/issues, 192GB storefront text and service/contact/funding correction; sources read November 8 UTC; does not reset broad evidence review or freshness limit",
   "storefront_recheck_2026_11_09": {
@@ -138,5 +143,11 @@
     "framework": "403; announcement/configurator not rechecked",
     "beelink_gmktec_minisforum_eu": "429; selected 128GB/192GB pages not rechecked",
     "scope": "No delivered checkout quote; storefront_observed retains the broad 2026-09-30 price snapshot"
+  },
+  "storefront_recheck_2026_11_29": {
+    "corsair": "CS-9080003-NA marked out of stock; no delivered quote",
+    "framework": "NL configurator not reliably readable",
+    "beelink_gmktec_minisforum_eu": "Selected exact pages returned HTTP 429",
+    "scope": "Partial access check; historical storefront snapshot date retained."
   }
 }
