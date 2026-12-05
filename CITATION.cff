@@ -1,6 +1,6 @@
 cff-version: 1.2.0
 message: >-
-  Use this citation for release 3.1.0. For another revision, cite the tag or
+  Use this citation for release 3.2.0. For another revision, cite the tag or
   commit you used. In the current guide, original code is MIT and original
   text and data are CC BY 4.0. For material from others, credit its source
   and follow its terms. See README.md#license for details.
@@ -13,8 +13,8 @@ authors:
     alias: "hogeheer499-commits"
 repository-code: "https://github.com/hogeheer499-commits/strix-halo-guide"
 url: "https://strixhaloguide.com/"
-version: "3.1.0"
-date-released: "2026-10-02"
+version: "3.2.0"
+date-released: "2026-12-05"
 keywords:
   - AMD Strix Halo
   - Ryzen AI MAX 395
