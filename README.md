@@ -24,7 +24,8 @@ This guide gives you one setup script and measurements from one 128GB Beelink GT
 [![Primary test system: 128GB unified memory](https://img.shields.io/badge/128GB-unified_memory-blue?style=flat-square)](#strix-halo-specs)
 [![Results from 13 Strix Halo systems or independent sources](https://img.shields.io/badge/13_systems%2Fsources-success?style=flat-square)](COMMUNITY_RESULTS.md)
 [![GitHub stars](https://img.shields.io/github/stars/hogeheer499-commits/strix-halo-guide?style=flat-square)](https://github.com/hogeheer499-commits/strix-halo-guide)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow?style=flat-square)](LICENSE)
+[![Guide code under MIT](https://img.shields.io/badge/guide_code-MIT-yellow?style=flat-square)](#license)
+[![Guide text and data under CC BY 4.0](https://img.shields.io/badge/guide_text_and_data-CC_BY_4.0-blue?style=flat-square)](#license)
 
 ## Quick Start (6 Steps)
 
@@ -262,7 +263,7 @@ If your setup differs, rerun the benchmark scripts and cite the date, command, C
 
 ## Reuse And Citing The Numbers
 
-Other projects and sites already read the data in this repository (see [`TRACTION.md`](TRACTION.md#where-the-data-is-reused-checked-2026-09-30)), and a number copied without its qualification can say more than the measurement shows. The repository license stays MIT (see [`LICENSE`](LICENSE)). When you cite a headline, keep its qualification next to it, and give the date, the commit or release you read, and the source file.
+Other projects and sites already read the data in this repository (see [`TRACTION.md`](TRACTION.md#where-the-data-is-reused-checked-2026-09-30)), and a number copied without its qualification can say more than the measurement shows. See [License](#license) for reuse terms. When you cite a headline, keep its qualification next to it, and give the date, the commit or release you read, and the source file.
 
 | Headline | Keep this qualification with it | Source |
 | --- | --- | --- |
@@ -2969,7 +2970,18 @@ These are the highest-value tests to add next, because they answer practical buy
 
 ## License
 
-This project is licensed under the MIT License. See [LICENSE](LICENSE).
+Which terms apply depends on the material itself, not on the file it is in.
+
+- **Code.** The guide's original scripts, tests, templates, configuration, and code examples are under the [MIT License](LICENSE), including commands and scripts embedded in documentation.
+- **Text and data.** The guide's original prose, first-party benchmark data, and its selection and arrangement of records, including normalization in CSV and JSON exports, are under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) ([full text](LICENSE-CC-BY-4.0.txt)). This covers the guide's own visual presentation of data in [generated charts](charts/README.md). The source data keeps its own terms. Facts may be used freely wherever no permission is required.
+- **Other artwork.** For standalone images such as the site icon and social previews, refer to the terms supplied with the asset or with the revision you obtained.
+- **Contributions and external material.** Keep the original terms and credits for community reports and measurements, quotes, third-party code, model cards, copied images, and logos, including material embedded in a guide page, chart, or [raw bundle](data/raw/). Examples include the external rows in [long_context.csv](data/long_context.csv) and [the model export](data/strix_halo_models.json), and [Fail-Safe's original Corsair graph](data/raw/2026-07-18/community-failsafe-corsair-thermal-sclk-issue24/contributor-graph.svg). See the [contributor credits](CONTRIBUTORS.md) and source notes. Trademark rights remain with their holders.
+
+Earlier MIT grants continue to apply to copies received under those terms. The contributions by Tsopic and Martin Kask to the [July 2026 price snapshot](data/buyer_price_snapshot_2026-07-27.csv) and README in [PR #29](https://github.com/hogeheer499-commits/strix-halo-guide/pull/29) retain their original MIT terms. Include the [MIT copyright and permission notice](LICENSE) when redistributing copies or substantial portions of MIT material.
+
+Example attribution for an adapted table of first-party data:
+
+> Adapted from the [backend crossover benchmark data](https://github.com/hogeheer499-commits/strix-halo-guide/blob/main/data/backend_crossover.csv) by Jesse van Dijk ([Strix Halo Guide](https://strixhaloguide.com/)), under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Changes: selected rows and rounded throughput to one decimal place.
 
 ---
 

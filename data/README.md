@@ -55,10 +55,12 @@ recorded prompt and context settings.
 Regenerate with `python3 scripts/export_strix_halo_models.py`. To verify that the
 export matches the current inputs, add `--check`.
 
-The export's selection and normalization are available under
-[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Credit **Strix Halo
-Guide (https://strixhaloguide.com/)** and keep the evidence and contributor
-references. Linked third-party materials retain their own terms.
+The guide's first-party benchmark data and its own selection and normalization
+of records in this export are available under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+Credit **Strix Halo Guide (https://strixhaloguide.com/)** and keep the evidence
+and contributor references. Community records and other third-party material
+retain their own terms, including where they appear in mixed CSV or JSON files.
+See the [guide license](../README.md#license) for scope and an attribution example.
 
 ## Files
 
