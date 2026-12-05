@@ -181,17 +181,45 @@ class ListenerTests(unittest.TestCase):
 
 
 class AnswerTests(unittest.TestCase):
-    def run_answer(self, value=None, failure=None):
+    def run_answer(self, value=None, failure=None, *, terminal=False):
+        output = io.StringIO()
         with patch.object(check, "check_listeners"), \
              patch.object(check, "fetch_answer", return_value=value, side_effect=failure), \
-             redirect_stdout(io.StringIO()) as output:
-            code = check.main(["answer"])
-            return code, output.getvalue()
+             patch.object(output, "isatty", return_value=terminal), redirect_stdout(output):
+            return check.main(["answer"]), output.getvalue()
 
     def test_known_answer_and_normal_completion_pass(self):
         code, output = self.run_answer(reply())
         self.assertEqual(code, 0)
-        self.assertIn("Answer: STRIX_CHECK=391\nCompletion: True stop\nPASS\n", output)
+        self.assertEqual(output, "Answer: STRIX_CHECK=391\nCompletion: True stop\nPASS\n")
+
+    def test_answer_pass_with_stdout_writer_without_isatty(self):
+        output = io.StringIO()
+        writer = SimpleNamespace(write=output.write, flush=output.flush)
+        with patch.object(check, "check_listeners"), \
+             patch.object(check, "fetch_answer", return_value=reply()), redirect_stdout(writer):
+            self.assertEqual(check.main(["answer"]), 0)
+        self.assertEqual(output.getvalue(), "Answer: STRIX_CHECK=391\nCompletion: True stop\nPASS\n")
+
+    def test_terminal_pass_shows_share_command_and_star_link(self):
+        code, output = self.run_answer(reply(), terminal=True)
+        self.assertEqual(code, 0)
+        self.assertIn("\nPASS\nOptional: to make a share card, return to the shell in the guide folder "
+                      "and run the command below. It runs the local answer check again.\n", output)
+        self.assertIn("\npython3 scripts/check_local_ai.py --share\n", output)
+        self.assertIn("If the guide helped, you can star it on GitHub.", output)
+        self.assertTrue(output.endswith("https://github.com/hogeheer499-commits/strix-halo-guide\n"))
+
+    def test_terminal_stop_links_to_free_help_without_share_prompt(self):
+        for failure in (None, TimeoutError(), ConnectionRefusedError(), KeyboardInterrupt()):
+            with self.subTest(failure=failure):
+                code, output = self.run_answer(reply("wrong"), failure=failure, terminal=True)
+                self.assertEqual(code, 1)
+                self.assertIn("STOP:", output)
+                self.assertTrue(output.endswith(f'→ see "If A Step Fails" at {check.FAILURE_URL}\n'))
+                self.assertNotIn("\nPASS\n", output)
+                self.assertNotIn("--share", output)
+                self.assertNotIn("you can star it on GitHub", output)
 
     def test_missing_empty_repeated_wrong_and_abnormal_answers_stop(self):
         values = [None, [], {}, {"message": None}, {"message": {"content": 391}},
@@ -219,7 +247,7 @@ class AnswerTests(unittest.TestCase):
             with self.subTest(failure=failure):
                 code, output = self.run_answer(failure=failure)
                 self.assertEqual(code, 1)
-                self.assertIn('→ see "If A Step Fails"', output)
+                self.assertTrue(output.endswith('→ see "If A Step Fails"\n'))
                 self.assertNotIn("Traceback", output)
 
     def test_large_repeated_or_terminal_control_output_is_bounded(self):

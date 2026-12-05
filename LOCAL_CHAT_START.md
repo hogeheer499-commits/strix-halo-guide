@@ -216,6 +216,12 @@ normally. With Ollama 0.31.2, this check passed in a fresh VM (CPU only), a
 clean GPU container and on the existing host (November 12 and 14). A full
 fresh hardware install remains open;
 [evidence and limits](#version-and-security-status).
+
+In a terminal, `PASS` is followed by a command to make a share card and a
+link to star the guide. `STOP` links to the free failure steps below. When
+you pipe or redirect the output, the checker leaves these additions out, so
+scripts get the plain output.
+
 **If not:** stop at the error line, which is written to be readable, and look it
 up in [the failure table](#if-a-step-fails). Do not "fix" a listener warning by
 opening Ollama to the network, and do not treat a speed figure as a substitute

@@ -120,7 +120,7 @@ still need redaction.
 
 **Still stuck at boot, GPU setup or browser chat?** The checks here and
 [GitHub Discussions](https://github.com/hogeheer499-commits/strix-halo-guide/discussions)
-are free. [Setup Rescue](https://github.com/hogeheer499-commits/strix-halo-guide/blob/main/SERVICES.md#setup-rescue)
+are free. [Setup Rescue](https://strixhaloguide.com/services/#setup-rescue)
 is paid personal help: one 128GB machine on Ubuntu 24.04, up to 90 minutes,
 ending in a working path or a documented blocker. Other configurations get a
 bounded diagnosis only, after an intake.

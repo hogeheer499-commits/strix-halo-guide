@@ -35,6 +35,14 @@ CONNECT_TIMEOUT, TOTAL_TIMEOUT = 5, 180
 MAX_RESPONSE_BYTES = 64 * 1024
 REPORT_TIMEOUT = 10  # Per GET; at most two GETs, no retries.
 GUIDE_URL = "https://github.com/hogeheer499-commits/strix-halo-guide/blob/main/LOCAL_CHAT_START.md"
+FAILURE_URL = GUIDE_URL + "#if-a-step-fails"
+PASS_NEXT = (
+    "Optional: to make a share card, return to the shell in the guide folder "
+    "and run the command below. It runs the local answer check again.\n"
+    "python3 scripts/check_local_ai.py --share\n"
+    "If the guide helped, you can star it on GitHub. "
+    "https://github.com/hogeheer499-commits/strix-halo-guide"
+)
 EXPOSURE_HELP = (
     "Free steps to limit exposure are in SECURITY.md "
     "(https://github.com/hogeheer499-commits/strix-halo-guide/blob/main/SECURITY.md"
@@ -351,7 +359,7 @@ def render_report(system, version, allocation, *, stopped=False):
         print(f"Reported bytes: size={sizes[0]}, size_vram={sizes[1]}")
     print("Scope: allocation is not proof of GPU execution, correct answers or speed; boot/answer checks were not run.")
     print(REPORT_NEXT["STOP" if stopped else state])
-    print(f"Guide: {GUIDE_URL}#if-a-step-fails")
+    print(f"Guide: {FAILURE_URL}")
 
 
 def check_report():
@@ -513,6 +521,10 @@ def main(argv=None):
     mode.add_argument("check", nargs="?", choices=("boot", "answer", "report", "listeners"))
     mode.add_argument("--share", action="store_true", help="print a shareable Markdown card")
     mode.add_argument("--listeners", action="store_true", help="check the local Ollama TCP bindings")
+    terminal = getattr(sys.stdout, "isatty", lambda: False)()
+    failure_hint = 'see "If A Step Fails"'
+    if terminal:
+        failure_hint += f" at {FAILURE_URL}"
     try:
         args = parser.parse_args(argv)
         if args.share:
@@ -526,20 +538,22 @@ def main(argv=None):
         else:
             check_answer()
     except CheckFailed as exc:
-        print(f'STOP: {exc} → see "If A Step Fails"')
+        print(f"STOP: {exc} → {failure_hint}")
         if isinstance(exc, ExposedListener):
             print(EXPOSURE_HELP)
         return 1
     except TimeoutError:
-        print('STOP: Request timed out (5s connect, 180s total) → see "If A Step Fails"')
+        print(f"STOP: Request timed out (5s connect, 180s total) → {failure_hint}")
         return 1
     except (OSError, http.client.HTTPException) as exc:
-        print(f'STOP: Cannot complete the check ({type(exc).__name__}); check the service and retry deliberately → see "If A Step Fails"')
+        print(f"STOP: Cannot complete the check ({type(exc).__name__}); check the service and retry deliberately → {failure_hint}")
         return 1
     except KeyboardInterrupt:
-        print('STOP: Check cancelled → see "If A Step Fails"')
+        print(f"STOP: Check cancelled → {failure_hint}")
         return 1
     print("PASS")
+    if args.check == "answer" and terminal:
+        print(PASS_NEXT)
     return 0
 
 

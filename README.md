@@ -7,6 +7,8 @@
 
 Every row is single-stream (one request at a time) on Vulkan/RADV, measured with direct `llama-bench`. [Raw logs and caveats](#headline-evidence).
 
+**Buying?** [Compare Strix Halo systems](docs/best-strix-halo-mini-pc.md) · **Own one?** [Quick Start](#quick-start-6-steps) · **For your team?** [Custom local AI proof of concept](SERVICES.md#custom-local-ai-proof-of-concept)
+
 This guide gives you one setup script and measurements from one 128GB Beelink GTR9 Pro. Community results are kept separate: [evidence from 13 systems and sources](SYSTEM_EVIDENCE_MATRIX.md).
 
 <a id="by-a-contributor-to-llamacpp-lemonade-openais-net-sdk-and-nvidia-aicr"></a>
@@ -35,7 +37,7 @@ Run a local LLM on the GPU of a 128GB AMD Strix Halo / Ryzen AI MAX+ 395 (Radeon
 2. **Ubuntu:** install Ubuntu 24.04 LTS Desktop directly on the hardware, on its current supported Ubuntu HWE kernel. If `uname -r` shows 6.8 (the GA track, the Server default), install `linux-generic-hwe-24.04` and reboot before step 3; `apt upgrade` alone does not move a GA installation to HWE. [Kernel details](#step-31-kernel-version).
 3. **Install:** run the [setup script](#setup-script) below. It adds the 128GB boot parameters `amdgpu.gttsize=131072 ttm.pages_limit=31457280 amdgpu.cwsr_enable=0`, upgrades Mesa/RADV and configures Ollama for Vulkan with `OLLAMA_VULKAN=1`, `OLLAMA_IGPU_ENABLE=1` and `HIP_VISIBLE_DEVICES=-1`.
 4. **Reboot** when the script prints `REBOOT REQUIRED`.
-5. **Check:** the boot check and the known-answer check must both end in `PASS`.
+5. **Check:** run the boot check and the known-answer check. Continue when each check prints `PASS` on its own line.
 6. **Chat:** run `OLLAMA_HOST=http://127.0.0.1:11434 ollama run qwen3.6:35b-a3b`, then confirm that `OLLAMA_HOST=http://127.0.0.1:11434 ollama ps` shows `100% GPU`.
 
 **Choosing a model:** [What to run today](docs/models.md#what-can-i-run-with-my-ram) lists one starting model and command per RAM size.
@@ -74,7 +76,7 @@ python3 scripts/check_local_ai.py answer &&
 OLLAMA_HOST=http://127.0.0.1:11434 ollama run qwen3.6:35b-a3b
 ```
 
-**Good:** both checks end in `PASS` and the model answers your question. Type `/bye` to leave the chat, then check the GPU:
+**Good:** each check prints `PASS` on its own line and the model answers your question. Type `/bye` to leave the chat, then check the GPU:
 
 ```bash
 OLLAMA_HOST=http://127.0.0.1:11434 ollama ps
@@ -86,7 +88,7 @@ It should show `100% GPU`. An empty list means the model has already unloaded: r
 
 **Working?** Choose a [model for your RAM and task](docs/models.md#what-can-i-run-with-my-ram) or add [browser chat](LOCAL_CHAT_START.md#2-optional-browser-ui-linux-docker-engine).
 
-**Stuck?** Stop at the first error and use [If a step fails](LOCAL_CHAT_START.md#if-a-step-fails); [Get local AI running, step by step](LOCAL_CHAT_START.md) shows what every step should print. Still stuck after that? I can help on your own machine in one remote session for a fixed price: [Setup Rescue](SERVICES.md).
+**Stuck?** Stop at the first error and use [If a step fails](LOCAL_CHAT_START.md#if-a-step-fails). [Get local AI running, step by step](LOCAL_CHAT_START.md) shows what every step should print. Still stuck after that? [Setup Rescue](https://strixhaloguide.com/services/#setup-rescue) offers one remote session on your own machine for a fixed price.
 
 New measurements are published as releases. To be notified, choose **Watch → Custom → Releases** at the top of this page.
 
