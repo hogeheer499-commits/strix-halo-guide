@@ -1,0 +1,90 @@
+{
+  "ggml-balanced-bench": {
+    "pre_launch_gtt_used_bytes": 338579456,
+    "guard_peaks": {
+      "loading": {
+        "min_mem_available_bytes": 99037356032,
+        "scope_memory_peak_bytes": 478924800,
+        "gtt_total_used_bytes": 21393821696,
+        "swap_in_mib_s": 0.0,
+        "swap_out_mib_s": 0.0
+      }
+    }
+  },
+  "context-4k": {
+    "pre_launch_gtt_used_bytes": 338579456,
+    "guard_peaks": {
+      "loading": {
+        "min_mem_available_bytes": 99197583360,
+        "scope_memory_peak_bytes": 21613121536,
+        "gtt_total_used_bytes": 21413347328,
+        "swap_in_mib_s": 0.0,
+        "swap_out_mib_s": 0.0
+      },
+      "running": {
+        "min_mem_available_bytes": 98746327040,
+        "scope_memory_peak_bytes": 21904318464,
+        "gtt_total_used_bytes": 21526347776,
+        "swap_in_mib_s": 0.0,
+        "swap_out_mib_s": 0.0
+      }
+    }
+  },
+  "context-16k": {
+    "pre_launch_gtt_used_bytes": 338579456,
+    "guard_peaks": {
+      "loading": {
+        "min_mem_available_bytes": 98787028992,
+        "scope_memory_peak_bytes": 234307584,
+        "gtt_total_used_bytes": 21730107392,
+        "swap_in_mib_s": 0.0,
+        "swap_out_mib_s": 0.0
+      },
+      "running": {
+        "min_mem_available_bytes": 98655838208,
+        "scope_memory_peak_bytes": 449019904,
+        "gtt_total_used_bytes": 21847302144,
+        "swap_in_mib_s": 0.06145158918873643,
+        "swap_out_mib_s": 0.0
+      }
+    }
+  },
+  "tasks-qwen4": {
+    "pre_launch_gtt_used_bytes": 338579456,
+    "guard_peaks": {
+      "loading": {
+        "min_mem_available_bytes": 98909700096,
+        "scope_memory_peak_bytes": 234749952,
+        "gtt_total_used_bytes": 21703712768,
+        "swap_in_mib_s": 0.0,
+        "swap_out_mib_s": 0.0
+      },
+      "running": {
+        "min_mem_available_bytes": 94046777344,
+        "scope_memory_peak_bytes": 632995840,
+        "gtt_total_used_bytes": 21818384384,
+        "swap_in_mib_s": 0.0,
+        "swap_out_mib_s": 0.0
+      }
+    }
+  },
+  "tasks-qwen36": {
+    "pre_launch_gtt_used_bytes": 338579456,
+    "guard_peaks": {
+      "loading": {
+        "min_mem_available_bytes": 98884395008,
+        "scope_memory_peak_bytes": 21955829760,
+        "gtt_total_used_bytes": 21622235136,
+        "swap_in_mib_s": 0.0,
+        "swap_out_mib_s": 0.0
+      },
+      "running": {
+        "min_mem_available_bytes": 98641801216,
+        "scope_memory_peak_bytes": 22157049856,
+        "gtt_total_used_bytes": 21735694336,
+        "swap_in_mib_s": 0.0,
+        "swap_out_mib_s": 0.0
+      }
+    }
+  }
+}

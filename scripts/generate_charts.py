@@ -245,7 +245,10 @@ def chart_long_context_prompt() -> None:
     rows = [
         r
         for r in read_csv("long_context.csv")
-        if r["status"] == "measured-local" and r["metric"] == "pp" and int(r["context_tokens"]) > 0
+        if r["status"] == "measured-local"
+        and r["tool"].startswith("llama-bench ")
+        and r["metric"] == "pp"
+        and int(r["context_tokens"]) > 0
     ]
     contexts = sorted({int(r["context_tokens"]) for r in rows})
     by_model: dict[str, dict[int, float]] = defaultdict(dict)
@@ -258,7 +261,7 @@ def chart_long_context_prompt() -> None:
     line_chart(
         "long_context_prompt.svg",
         "Long-context prompt processing",
-        "Vulkan RADV llama-bench prompt processing; not decode after a filled KV cache",
+        "Direct llama-bench prompt processing on Vulkan RADV",
         [f"{ctx // 1024}K" for ctx in contexts],
         series,
         "prompt eval tokens/s",

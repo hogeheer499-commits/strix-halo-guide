@@ -1,0 +1,114 @@
+{
+  "date": "2026-12-06",
+  "scope": "shared workstation, exploratory",
+  "power_profile_verified": "balanced",
+  "backend": "llamacpp",
+  "build": "b12992-a274a3948",
+  "model": "06c1bf24df22f0045948928730f4ac8169a81f30",
+  "quant": "Q4_K_M",
+  "context_requested": 2048,
+  "spec": "none",
+  "status": "PASS",
+  "files": [
+    {
+      "name": "Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf",
+      "size": 10948032,
+      "sha256": "3541f3a49fa532033534566924d059f408365636fb0bb7e43743e3a1868e972c"
+    },
+    {
+      "name": "Qwen4-35B-A3B-Q4_K_M-00002-of-00003.gguf",
+      "size": 27989660224,
+      "sha256": "5adee87dac6970b651dae0221d822f8ffbe99f3dbd49b9f654c750ae091a0634"
+    },
+    {
+      "name": "Qwen4-35B-A3B-Q4_K_M-00003-of-00003.gguf",
+      "size": 4897230240,
+      "sha256": "70d8ede707bb6c36bdd91c3d728b76378e61a991177cdcc7b65bee70dde5f5e7"
+    }
+  ],
+  "artifact_sha256": {
+    "Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf": "3541f3a49fa532033534566924d059f408365636fb0bb7e43743e3a1868e972c",
+    "Qwen4-35B-A3B-Q4_K_M-00002-of-00003.gguf": "5adee87dac6970b651dae0221d822f8ffbe99f3dbd49b9f654c750ae091a0634",
+    "Qwen4-35B-A3B-Q4_K_M-00003-of-00003.gguf": "70d8ede707bb6c36bdd91c3d728b76378e61a991177cdcc7b65bee70dde5f5e7"
+  },
+  "gpu": {
+    "scope": "Full GPU layer offload reported by llama-server for Radeon 8060S RADV",
+    "device": "Vulkan0",
+    "device_name": "AMD Radeon 8060S Graphics (RADV STRIX_HALO)",
+    "offloaded": 41,
+    "layers": 41,
+    "vulkan_model_buffers_mib": [
+      19861.44
+    ],
+    "pci_address": "0000:c6:00.0"
+  },
+  "checks": {
+    "known_answer": {
+      "ok": true,
+      "finish": "stop"
+    },
+    "extraction": {
+      "ok": true,
+      "finish": "stop"
+    }
+  },
+  "warm": {
+    "samples": 3,
+    "ttft_s": 0.7808015089831315,
+    "decode_tps": 50.38162109950803,
+    "decode_tps_range": [
+      50.24387907868427,
+      50.469126300565726
+    ]
+  },
+  "samples": [
+    {
+      "finish": "length",
+      "ttft_s": 0.8535451740026474,
+      "wall_s": 3.399278826022055,
+      "prompt_tokens": 533,
+      "cached_prompt_tokens": 0,
+      "output_tokens": 128,
+      "decode_s": 2.545105,
+      "load_s": null,
+      "phase": "cold",
+      "decode_tps": 50.29262054021347
+    },
+    {
+      "finish": "length",
+      "ttft_s": 0.780474329018034,
+      "wall_s": 3.3281248380080797,
+      "prompt_tokens": 533,
+      "cached_prompt_tokens": 0,
+      "output_tokens": 128,
+      "decode_s": 2.547574,
+      "load_s": null,
+      "phase": "warm",
+      "decode_tps": 50.24387907868427
+    },
+    {
+      "finish": "length",
+      "ttft_s": 0.7808015089831315,
+      "wall_s": 3.3212336669676006,
+      "prompt_tokens": 533,
+      "cached_prompt_tokens": 0,
+      "output_tokens": 128,
+      "decode_s": 2.540609,
+      "load_s": null,
+      "phase": "warm",
+      "decode_tps": 50.38162109950803
+    },
+    {
+      "finish": "length",
+      "ttft_s": 0.7832087039714679,
+      "wall_s": 3.319229666958563,
+      "prompt_tokens": 533,
+      "cached_prompt_tokens": 0,
+      "output_tokens": 128,
+      "decode_s": 2.536204,
+      "load_s": null,
+      "phase": "warm",
+      "decode_tps": 50.469126300565726
+    }
+  ]
+}

@@ -1,0 +1,395 @@
+{
+  "date": "2026-12-06",
+  "scope": "shared workstation, exploratory",
+  "power_profile_note": "Power profile sampled before, during and after every job.",
+  "jobs": [
+    {
+      "job": "B1-ollama-modelfile",
+      "layer": 5,
+      "group": "B option-b",
+      "label": "Ollama 0.40.21 Vulkan",
+      "status": "afgerond",
+      "wall_s": 45.0,
+      "batch_used": null,
+      "memory": {
+        "samples": 31,
+        "min_available_gib": 85.003,
+        "start_available_gib": 107.422,
+        "max_gtt_gib": 22.554,
+        "max_gpu_busy": 93
+      },
+      "bench": null,
+      "client": {
+        "ready_s": 1.0,
+        "actions": {
+          "ollama-modelfile": {
+            "modelfile_created": true,
+            "ps_entry": {
+              "name": "qwen4-tuned-check:latest",
+              "context_length": 4096,
+              "size": 22197903030,
+              "size_vram": 22197903030
+            },
+            "rows": [
+              {
+                "repeat": 0,
+                "task": "code",
+                "tps": 89.36,
+                "eval_count": 122,
+                "load_s": 20.205,
+                "wall_s": 21.79
+              },
+              {
+                "repeat": 0,
+                "task": "short",
+                "tps": 81.91,
+                "eval_count": 75,
+                "load_s": 0.0,
+                "wall_s": 1.08
+              },
+              {
+                "repeat": 0,
+                "task": "prose",
+                "tps": 61.57,
+                "eval_count": 187,
+                "load_s": 0.0,
+                "wall_s": 3.19
+              },
+              {
+                "repeat": 1,
+                "task": "code",
+                "tps": 95.03,
+                "eval_count": 118,
+                "load_s": 0.001,
+                "wall_s": 1.3
+              },
+              {
+                "repeat": 1,
+                "task": "short",
+                "tps": 79.86,
+                "eval_count": 76,
+                "load_s": 0.001,
+                "wall_s": 1.01
+              },
+              {
+                "repeat": 1,
+                "task": "prose",
+                "tps": 68.03,
+                "eval_count": 196,
+                "load_s": 0.001,
+                "wall_s": 3.03
+              }
+            ],
+            "code_mean_tps": 92.19,
+            "short_mean_tps": 80.88,
+            "prose_mean_tps": 64.8
+          }
+        }
+      },
+      "power_profile": {
+        "samples": 8,
+        "profiles_observed": [
+          "balanced"
+        ]
+      }
+    },
+    {
+      "job": "B2-agent-q8-think-mtp2",
+      "layer": 5,
+      "group": "B option-b",
+      "label": "End-to-end multi-file coding agent on Q8_0 + thinking + MTP 2",
+      "status": "afgerond",
+      "wall_s": 69.07,
+      "batch_used": [
+        "256",
+        "128"
+      ],
+      "memory": {
+        "samples": 54,
+        "min_available_gib": 71.651,
+        "start_available_gib": 107.567,
+        "max_gtt_gib": 37.167,
+        "max_gpu_busy": 95
+      },
+      "bench": null,
+      "client": {
+        "ready_s": 34.03,
+        "actions": {
+          "coding-agent": {
+            "passed": true,
+            "test_returncode": 0,
+            "test_file_untouched": true,
+            "turns": 6,
+            "tool_calls_total": 10,
+            "tool_errors": 0,
+            "empty_new_text_seen": true,
+            "empty_new_text_ok": true,
+            "total_wall_s": 22.61,
+            "final_reply_head": "All 4 tests pass. \u2705\n\n## Summary of fixes\n\n**`ledger.py`**\n1. **`summarize_by_category`** \u2014 was adding every entry's cents, including negatives and zeros. Added a guard `if item[\"cents\"] > 0` so only positive entries count (negative refunds "
+          }
+        }
+      },
+      "power_profile": {
+        "samples": 35,
+        "profiles_observed": [
+          "balanced"
+        ]
+      },
+      "agent_turn_stats": {
+        "draft_accepted": 637,
+        "draft_total": 900,
+        "draft_accept_rate": 0.7078,
+        "turns_detail": [
+          {
+            "turn": 1,
+            "elapsed_s": 1.852,
+            "finish_reason": "tool_calls",
+            "predicted_per_second": 61.99,
+            "tool_names": [
+              "list_files",
+              "run_tests"
+            ]
+          },
+          {
+            "turn": 2,
+            "elapsed_s": 2.585,
+            "finish_reason": "tool_calls",
+            "predicted_per_second": 68.39,
+            "tool_names": [
+              "read_file",
+              "read_file",
+              "read_file"
+            ]
+          },
+          {
+            "turn": 3,
+            "elapsed_s": 8.975,
+            "finish_reason": "tool_calls",
+            "predicted_per_second": 60.3,
+            "tool_names": [
+              "replace_in_file",
+              "replace_in_file",
+              "replace_in_file"
+            ]
+          },
+          {
+            "turn": 4,
+            "elapsed_s": 3.775,
+            "finish_reason": "tool_calls",
+            "predicted_per_second": 62.54,
+            "tool_names": [
+              "replace_in_file"
+            ]
+          },
+          {
+            "turn": 5,
+            "elapsed_s": 0.372,
+            "finish_reason": "tool_calls",
+            "predicted_per_second": 62.51,
+            "tool_names": [
+              "run_tests"
+            ]
+          },
+          {
+            "turn": 6,
+            "elapsed_s": 4.949,
+            "finish_reason": "stop",
+            "predicted_per_second": 59.12,
+            "tool_names": []
+          }
+        ]
+      }
+    },
+    {
+      "job": "B3-agent-q4-b2048-mtp2",
+      "layer": 5,
+      "group": "B option-b",
+      "label": "End-to-end multi-file coding agent on Q4_K_M + b2048/ub2048 + MTP 2 (thinking off)",
+      "status": "afgerond",
+      "wall_s": 39.23,
+      "batch_used": [
+        "2048",
+        "2048"
+      ],
+      "memory": {
+        "samples": 26,
+        "min_available_gib": 89.592,
+        "start_available_gib": 113.459,
+        "max_gtt_gib": 23.339,
+        "max_gpu_busy": 90
+      },
+      "bench": null,
+      "client": {
+        "ready_s": 10.01,
+        "actions": {
+          "coding-agent": {
+            "passed": true,
+            "test_returncode": 0,
+            "test_file_untouched": true,
+            "turns": 9,
+            "tool_calls_total": 10,
+            "tool_errors": 0,
+            "empty_new_text_seen": false,
+            "empty_new_text_ok": false,
+            "total_wall_s": 16.77,
+            "final_reply_head": "### Response\n\nPerfect! All tests are now passing. Here's a summary of the fixes I made:\n\n## Summary of Fixes\n\n**ledger.py:**\n1. **Fixed `summarize_by_category`**: Added a check to only include entries with positive cents (`if item[\"cents\"] "
+          }
+        }
+      },
+      "power_profile": {
+        "samples": 21,
+        "profiles_observed": [
+          "balanced"
+        ]
+      },
+      "agent_turn_stats": {
+        "draft_accepted": 563,
+        "draft_total": 744,
+        "draft_accept_rate": 0.7567,
+        "turns_detail": [
+          {
+            "turn": 1,
+            "elapsed_s": 1.276,
+            "finish_reason": "tool_calls",
+            "predicted_per_second": 57.32,
+            "tool_names": [
+              "list_files"
+            ]
+          },
+          {
+            "turn": 2,
+            "elapsed_s": 1.392,
+            "finish_reason": "tool_calls",
+            "predicted_per_second": 75.0,
+            "tool_names": [
+              "read_file",
+              "read_file",
+              "read_file"
+            ]
+          },
+          {
+            "turn": 3,
+            "elapsed_s": 1.149,
+            "finish_reason": "tool_calls",
+            "predicted_per_second": 67.4,
+            "tool_names": [
+              "run_tests"
+            ]
+          },
+          {
+            "turn": 4,
+            "elapsed_s": 4.199,
+            "finish_reason": "tool_calls",
+            "predicted_per_second": 69.91,
+            "tool_names": [
+              "replace_in_file"
+            ]
+          },
+          {
+            "turn": 5,
+            "elapsed_s": 2.163,
+            "finish_reason": "tool_calls",
+            "predicted_per_second": 72.59,
+            "tool_names": [
+              "replace_in_file"
+            ]
+          },
+          {
+            "turn": 6,
+            "elapsed_s": 1.471,
+            "finish_reason": "tool_calls",
+            "predicted_per_second": 73.79,
+            "tool_names": [
+              "replace_in_file"
+            ]
+          },
+          {
+            "turn": 7,
+            "elapsed_s": 0.591,
+            "finish_reason": "tool_calls",
+            "predicted_per_second": 64.44,
+            "tool_names": [
+              "run_tests"
+            ]
+          },
+          {
+            "turn": 8,
+            "elapsed_s": 1.034,
+            "finish_reason": "tool_calls",
+            "predicted_per_second": 62.43,
+            "tool_names": [
+              "read_file"
+            ]
+          },
+          {
+            "turn": 9,
+            "elapsed_s": 3.397,
+            "finish_reason": "stop",
+            "predicted_per_second": 68.9,
+            "tool_names": []
+          }
+        ]
+      }
+    },
+    {
+      "job": "B4-ctx-128k-f16",
+      "layer": 5,
+      "group": "B option-b",
+      "label": "128K (131,072-token) fresh document + cached follow-up on Q4_K_M + b2048/ub2048 + f16 KV",
+      "status": "afgerond",
+      "wall_s": 173.79,
+      "batch_used": [
+        "2048",
+        "2048"
+      ],
+      "memory": {
+        "samples": 151,
+        "min_available_gib": 87.499,
+        "start_available_gib": 113.578,
+        "max_gtt_gib": 25.549,
+        "max_gpu_busy": 100
+      },
+      "bench": null,
+      "client": {
+        "ready_s": 5.01,
+        "actions": {
+          "ctx-128k": {
+            "fresh_128k": {
+              "prompt_tokens_sent": 131072,
+              "cache_n": 0,
+              "prompt_n": 131072,
+              "prompt_ms": 151868.009,
+              "prompt_per_second": 863.07,
+              "predicted_n": 9,
+              "predicted_ms": 238.773,
+              "predicted_per_second": 33.5,
+              "wall_s": 152.14,
+              "ttft_est_s": 151.87,
+              "contains_anchor": true,
+              "answer_head": "\nQUARRY-814"
+            },
+            "cached_followup_128k": {
+              "prompt_tokens_sent": 131196,
+              "cache_n": 129024,
+              "prompt_n": 2172,
+              "prompt_ms": 3400.168,
+              "prompt_per_second": 638.79,
+              "predicted_n": 32,
+              "predicted_per_second": 35.53,
+              "wall_s": 4.301,
+              "ttft_est_s": 3.4,
+              "contains_follow": false,
+              "answer_head": "\n# Brindle Harbor operations review\n\nSynthetic reference document. It describes a fictional ferry and public pier operat"
+            }
+          }
+        }
+      },
+      "power_profile": {
+        "samples": 86,
+        "profiles_observed": [
+          "balanced"
+        ]
+      }
+    }
+  ]
+}

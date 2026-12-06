@@ -117,8 +117,8 @@ class ModelEvidenceExportTests(unittest.TestCase):
     def test_direct_runs_keep_test_lengths_separate_from_filled_context(self):
         direct = [r for r in self.data["records"]
                   if r["record_kind"] == "benchmark" and r["scope"]["evidence_class"] == "direct-llama-bench"]
-        self.assertEqual(len(direct), 78)
-        self.assertEqual(sum(r["provenance"]["model_size_source"] is not None for r in direct), 63)
+        self.assertEqual(len(direct), 81)
+        self.assertEqual(sum(r["provenance"]["model_size_source"] is not None for r in direct), 66)
         for item in direct:
             with self.subTest(provenance=item["provenance"]):
                 m = item["metrics"]

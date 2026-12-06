@@ -1,0 +1,85 @@
+{
+  "backend": "llamacpp",
+  "mode": "self-test",
+  "host": {
+    "os": "ubuntu-24.04",
+    "kernel": "7.0.0-44-generic",
+    "ram_gib": 124.9,
+    "ram_class": 128,
+    "available_gib": 112.0
+  },
+  "vulkan": {
+    "deviceName": "AMD Radeon 8060S Graphics (RADV STRIX_HALO)",
+    "driverName": "radv",
+    "driverInfo": "Mesa 26.3.1 - kisak-mesa PPA",
+    "apiVersion": "1.4.363"
+  },
+  "build": "b12992-a274a3948",
+  "files": [
+    {
+      "name": "Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf",
+      "size": 10948032,
+      "sha256": "3541f3a49fa532033534566924d059f408365636fb0bb7e43743e3a1868e972c"
+    },
+    {
+      "name": "Qwen4-35B-A3B-Q4_K_M-00002-of-00003.gguf",
+      "size": 27989660224,
+      "sha256": "5adee87dac6970b651dae0221d822f8ffbe99f3dbd49b9f654c750ae091a0634"
+    },
+    {
+      "name": "Qwen4-35B-A3B-Q4_K_M-00003-of-00003.gguf",
+      "size": 4897230240,
+      "sha256": "70d8ede707bb6c36bdd91c3d728b76378e61a991177cdcc7b65bee70dde5f5e7"
+    }
+  ],
+  "model": "06c1bf24df22f0045948928730f4ac8169a81f30",
+  "quant": "Q4_K_M",
+  "context_requested": 2048,
+  "local_transport": "loopback; llama-server --offline",
+  "spec": "none",
+  "model_verification": "Preflight matched SHA-256 evidence and checked file identity before load",
+  "startup_s": 9.905548820039257,
+  "gpu": {
+    "scope": "Full GPU layer offload reported by llama-server for Radeon 8060S RADV",
+    "device": "Vulkan0",
+    "device_name": "AMD Radeon 8060S Graphics (RADV STRIX_HALO)) (0000:c6:00.0",
+    "offloaded": 41,
+    "layers": 41,
+    "vulkan_model_buffers_mib": [
+      19861.44
+    ]
+  },
+  "context": 2048,
+  "speed_prompt": "Copy the following fictional depot record exactly, one line per entry, starting at entry 01. Output only the record, no introduction or Markdown.\n\n01. Depot staff counted 12 wooden trays with blue labels, checked the paper seal, and returned each tray to the north shelf.\n02. Depot staff counted 13 wooden trays with blue labels, checked the paper seal, and returned each tray to the north shelf.\n03. Depot staff counted 14 wooden trays with blue labels, checked the paper seal, and returned each tray to the north shelf.\n04. Depot staff counted 15 wooden trays with blue labels, checked the paper seal, and returned each tray to the north shelf.\n05. Depot staff counted 16 wooden trays with blue labels, checked the paper seal, and returned each tray to the north shelf.\n06. Depot staff counted 17 wooden trays with blue labels, checked the paper seal, and returned each tray to the north shelf.\n07. Depot staff counted 18 wooden trays with blue labels, checked the paper seal, and returned each tray to the north shelf.\n08. Depot staff counted 19 wooden trays with blue labels, checked the paper seal, and returned each tray to the north shelf.\n09. Depot staff counted 20 wooden trays with blue labels, checked the paper seal, and returned each tray to the north shelf.\n10. Depot staff counted 21 wooden trays with blue labels, checked the paper seal, and returned each tray to the north shelf.\n11. Depot staff counted 22 wooden trays with blue labels, checked the paper seal, and returned each tray to the north shelf.\n12. Depot staff counted 23 wooden trays with blue labels, checked the paper seal, and returned each tray to the north shelf.\n13. Depot staff counted 24 wooden trays with blue labels, checked the paper seal, and returned each tray to the north shelf.\n14. Depot staff counted 25 wooden trays with blue labels, checked the paper seal, and returned each tray to the north shelf.\n15. Depot staff counted 26 wooden trays with blue labels, checked the paper seal, and returned each tray to the north shelf.\n16. Depot staff counted 27 wooden trays with blue labels, checked the paper seal, and returned each tray to the north shelf.",
+  "samples": [
+    {
+      "text": "01. Depot staff counted 12 wooden trays with blue labels, checked the paper seal, and returned each tray to the north shelf.\n02. Depot staff counted 13 wooden trays with blue labels, checked the paper seal, and returned each tray to the north shelf.\n03. Depot staff counted 14 wooden trays with blue labels, checked the paper seal, and returned each tray to the north shelf.\n04. Depot staff counted 15 wooden trays with blue labels, checked the paper seal, and returned each tray to the north shelf.\n05. Depot staff counted 1",
+      "finish": "length",
+      "ttft_s": 1.0213320900220424,
+      "wall_s": 3.612354747019708,
+      "prompt_tokens": 533,
+      "cached_prompt_tokens": 0,
+      "output_tokens": 128,
+      "decode_s": 2.591919,
+      "load_s": null,
+      "phase": "cold",
+      "decode_tps": 49.384259307486076
+    }
+  ],
+  "checks": {
+    "known_answer": {
+      "ok": true,
+      "prompt": "Test note: delivery on Tuesday, 18 boxes, code LIMOEN-47. Reply with the code only.",
+      "response": "LIMOEN-47",
+      "finish": "stop"
+    },
+    "extraction": {
+      "ok": false,
+      "prompt": "Fictional delivery note: On 2031-07-14, the depot received 27 crates of blue pebbles. The clerk signed the receipt. Return exactly one JSON object with keys \"date\", \"crates\", and \"carrier\". Include each requested key once and use null for missing information. Use an ISO date and an integer crate count.",
+      "response": "```json\n{\n  \"date\": \"2031-07-14\",\n  \"crates\": 27,\n  \"carrier\": null\n}\n```",
+      "finish": "stop"
+    }
+  },
+  "status": "FAIL",
+  "reason": "extraction"
+}

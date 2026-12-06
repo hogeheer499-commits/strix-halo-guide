@@ -1,0 +1,33 @@
+<svg viewBox="0 0 400 245" width="400" height="245" role="img" aria-label="Prompt reading: Vulkan vs ROCm" xmlns="http://www.w3.org/2000/svg" font-family="Inter, Noto Sans, Segoe UI, Arial, sans-serif">
+<rect x="0.5" y="0.5" width="399" height="244" rx="8" fill="#ffffff" stroke="#dfe4ea"/>
+<text x="54" y="22" font-size="13" font-weight="700" fill="#17202a">Prompt reading: Vulkan vs ROCm</text>
+<text x="54" y="38" font-size="10.5" fill="#475569">tok/s reading prompt · ggml-org Q4_K_M · matched settings</text>
+<line x1="54" x2="382" y1="193.0" y2="193.0" stroke="#e5e9f0" stroke-width="1"/>
+<text x="46" y="196.5" font-size="10" fill="#64748b" text-anchor="end">0</text>
+<line x1="54" x2="382" y1="144.9" y2="144.9" stroke="#e5e9f0" stroke-width="1"/>
+<text x="46" y="148.4" font-size="10" fill="#64748b" text-anchor="end">500</text>
+<line x1="54" x2="382" y1="96.8" y2="96.8" stroke="#e5e9f0" stroke-width="1"/>
+<text x="46" y="100.3" font-size="10" fill="#64748b" text-anchor="end">1 000</text>
+<line x1="54" x2="382" y1="48.7" y2="48.7" stroke="#e5e9f0" stroke-width="1"/>
+<text x="46" y="52.2" font-size="10" fill="#64748b" text-anchor="end">1 500</text>
+<path d="M73.2,193.0 V107.2 Q73.2,103.2 77.2,103.2 H103.2 Q107.2,103.2 107.2,107.2 V193.0 Z" fill="#2563eb"><title>Vulkan b13023 · 512 tokens: 933</title></path>
+<text x="90.2" y="99.2" font-size="9.5" font-weight="600" fill="#17202a" text-anchor="middle">933</text>
+<path d="M110.2,193.0 V108.0 Q110.2,104.0 114.2,104.0 H140.2 Q144.2,104.0 144.2,108.0 V193.0 Z" fill="#ea580c"><title>ROCm Lemonade b1399 · 512 tokens: 925</title></path>
+<text x="127.2" y="100.0" font-size="9.5" font-weight="600" fill="#17202a" text-anchor="middle">925</text>
+<text x="108.7" y="209.0" font-size="10.5" fill="#17202a" text-anchor="middle">512 tokens</text>
+<path d="M182.5,193.0 V69.2 Q182.5,65.2 186.5,65.2 H212.5 Q216.5,65.2 216.5,69.2 V193.0 Z" fill="#2563eb"><title>Vulkan b13023 · 16K tokens: 1 329</title></path>
+<text x="199.5" y="61.2" font-size="9.5" font-weight="600" fill="#17202a" text-anchor="middle">1 329</text>
+<path d="M219.5,193.0 V71.7 Q219.5,67.7 223.5,67.7 H249.5 Q253.5,67.7 253.5,71.7 V193.0 Z" fill="#ea580c"><title>ROCm Lemonade b1399 · 16K tokens: 1 302</title></path>
+<text x="236.5" y="63.7" font-size="9.5" font-weight="600" fill="#17202a" text-anchor="middle">1 302</text>
+<text x="218.0" y="209.0" font-size="10.5" fill="#17202a" text-anchor="middle">16K tokens</text>
+<path d="M291.8,193.0 V115.3 Q291.8,111.3 295.8,111.3 H321.8 Q325.8,111.3 325.8,115.3 V193.0 Z" fill="#2563eb"><title>Vulkan b13023 · 512 at 32K: 849</title></path>
+<text x="308.8" y="107.3" font-size="9.5" font-weight="600" fill="#17202a" text-anchor="middle">849</text>
+<path d="M328.8,193.0 V111.2 Q328.8,107.2 332.8,107.2 H358.8 Q362.8,107.2 362.8,111.2 V193.0 Z" fill="#ea580c"><title>ROCm Lemonade b1399 · 512 at 32K: 891</title></path>
+<text x="345.8" y="103.2" font-size="9.5" font-weight="600" fill="#17202a" text-anchor="middle">891</text>
+<text x="327.3" y="209.0" font-size="10.5" fill="#17202a" text-anchor="middle">512 at 32K</text>
+<line x1="54" x2="382" y1="193" y2="193" stroke="#64748b" stroke-width="1"/>
+<rect x="54" y="225" width="11" height="11" rx="2.5" fill="#2563eb"/>
+<text x="69" y="234.5" font-size="10.5" fill="#17202a">Vulkan b13023</text>
+<rect x="166.5" y="225" width="11" height="11" rx="2.5" fill="#ea580c"/>
+<text x="181.5" y="234.5" font-size="10.5" fill="#17202a">ROCm Lemonade b1399</text>
+</svg>

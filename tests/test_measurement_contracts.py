@@ -19,6 +19,25 @@ def load(name):
 
 benchmark = load('benchmark_openai_server')
 features = load('check_openai_server_features')
+charts = load('generate_charts')
+
+
+class ChartScopeTests(unittest.TestCase):
+    def test_long_context_chart_excludes_streaming_server_measurements(self):
+        rows = charts.read_csv('long_context.csv')
+        server = [row for row in rows if row['model'] == 'Qwen4-35B-A3B']
+        self.assertEqual(len(server), 4)
+        self.assertTrue(all(row['status'] == 'measured-local-real-world'
+                            and row['tool'].startswith('llama-server ') for row in server))
+
+        # A server row marked as measured-local must still be excluded.
+        promoted = [row | {'status': 'measured-local'} for row in server]
+        with patch.object(charts, 'read_csv', return_value=rows + promoted), \
+                patch.object(charts, 'line_chart') as chart:
+            charts.chart_long_context_prompt()
+        models = {series['name'] for series in chart.call_args.args[4]}
+        self.assertIn('Qwen3.6 35B-A3B', models)
+        self.assertNotIn('Qwen4-35B-A3B', models)
 
 
 class Response(io.BytesIO):

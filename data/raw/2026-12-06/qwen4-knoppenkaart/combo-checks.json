@@ -1,0 +1,250 @@
+{
+  "date": "2026-12-06",
+  "scope": "shared workstation, exploratory",
+  "power_profile_note": "Power profile sampled before, during and after every job.",
+  "jobs": [
+    {
+      "job": "X1-q4-batch2048-mtp2",
+      "layer": 4,
+      "group": "X combo",
+      "label": "Q4_K_M + b2048/ub2048 + f16 KV + MTP 2 (speed + 32K context)",
+      "status": "afgerond",
+      "wall_s": 235.32,
+      "batch_used": [
+        "2048",
+        "2048"
+      ],
+      "memory": {
+        "samples": 209,
+        "min_available_gib": 81.972,
+        "start_available_gib": 109.133,
+        "max_gtt_gib": 24.334,
+        "max_gpu_busy": 100
+      },
+      "bench": null,
+      "client": {
+        "ready_s": 5.01,
+        "actions": {
+          "speed": {
+            "short": {
+              "tg": [
+                62.59,
+                58.4
+              ],
+              "pp": [
+                125.8,
+                167.2
+              ],
+              "draft_n": 158,
+              "draft_accepted": 90
+            },
+            "code": {
+              "tg": [
+                73.01,
+                74.92
+              ],
+              "pp": [
+                262.5,
+                270.5
+              ],
+              "draft_n": 188,
+              "draft_accepted": 155
+            },
+            "prose": {
+              "tg": [
+                48.5,
+                51.28
+              ],
+              "pp": [
+                208.6,
+                206.3
+              ],
+              "draft_n": 482,
+              "draft_accepted": 171
+            }
+          },
+          "context": {
+            "speed": {
+              "n": 3,
+              "correct": 0,
+              "ttft": [
+                30.5,
+                30.62,
+                30.9
+              ],
+              "pp": [
+                1074.7,
+                1070.3,
+                1060.6
+              ],
+              "tg": [
+                39.25,
+                41.59,
+                45.14
+              ]
+            },
+            "lookup": {
+              "n": 3,
+              "correct": 0,
+              "ttft": [
+                30.11,
+                30.91,
+                30.35
+              ],
+              "pp": [
+                1088.4,
+                1060.2,
+                1080.0
+              ],
+              "tg": [
+                64.79,
+                65.01,
+                47.52
+              ]
+            },
+            "follow-up": {
+              "n": 3,
+              "correct": 0,
+              "ttft": [
+                2.29,
+                2.28,
+                2.28
+              ],
+              "pp": [
+                897.7,
+                899.1,
+                900.7
+              ],
+              "tg": [
+                64.8,
+                65.91,
+                58.24
+              ]
+            }
+          }
+        }
+      },
+      "power_profile": {
+        "samples": 116,
+        "profiles_observed": [
+          "balanced"
+        ]
+      }
+    },
+    {
+      "job": "X2-q8-think-mtp2",
+      "layer": 4,
+      "group": "X combo",
+      "label": "Q8_0 + thinking on (6144 cap) + MTP 2 (Python repair, 3 seeds)",
+      "status": "afgerond",
+      "wall_s": 180.96,
+      "batch_used": [
+        "256",
+        "128"
+      ],
+      "memory": {
+        "samples": 157,
+        "min_available_gib": 69.036,
+        "start_available_gib": 106.121,
+        "max_gtt_gib": 37.158,
+        "max_gpu_busy": 96
+      },
+      "bench": null,
+      "client": {
+        "ready_s": 29.22,
+        "actions": {
+          "tasks": {
+            "exit": 0,
+            "rows": 3,
+            "summary": {
+              "code": {
+                "pass": 3,
+                "n": 3,
+                "times_correct": [
+                  45.45,
+                  45.34,
+                  48.31
+                ]
+              }
+            }
+          }
+        }
+      },
+      "power_profile": {
+        "samples": 90,
+        "profiles_observed": [
+          "balanced"
+        ]
+      }
+    },
+    {
+      "job": "X3-q8-batch2048-mtp2",
+      "layer": 4,
+      "group": "X combo",
+      "label": "Q8_0 + b2048/ub2048 + MTP 2 (speed probe, thinking off)",
+      "status": "afgerond",
+      "wall_s": 52.38,
+      "batch_used": [
+        "2048",
+        "2048"
+      ],
+      "memory": {
+        "samples": 38,
+        "min_available_gib": 68.958,
+        "start_available_gib": 106.32,
+        "max_gtt_gib": 38.233,
+        "max_gpu_busy": 92
+      },
+      "bench": null,
+      "client": {
+        "ready_s": 23.14,
+        "actions": {
+          "speed": {
+            "short": {
+              "tg": [
+                54.15,
+                49.41
+              ],
+              "pp": [
+                120.6,
+                164.6
+              ],
+              "draft_n": 152,
+              "draft_accepted": 80
+            },
+            "code": {
+              "tg": [
+                63.45,
+                64.76
+              ],
+              "pp": [
+                237.9,
+                248.2
+              ],
+              "draft_n": 188,
+              "draft_accepted": 148
+            },
+            "prose": {
+              "tg": [
+                45.27,
+                51.05
+              ],
+              "pp": [
+                197.7,
+                199.7
+              ],
+              "draft_n": 466,
+              "draft_accepted": 199
+            }
+          }
+        }
+      },
+      "power_profile": {
+        "samples": 27,
+        "profiles_observed": [
+          "balanced"
+        ]
+      }
+    }
+  ]
+}

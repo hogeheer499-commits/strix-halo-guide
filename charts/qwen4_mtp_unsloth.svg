@@ -1,0 +1,52 @@
+<svg viewBox="0 0 640 235" width="640" height="235" role="img" aria-label="MTP draft depth — Unsloth UD-Q4_K_XL (built-in head)" xmlns="http://www.w3.org/2000/svg" font-family="Inter, Noto Sans, Segoe UI, Arial, sans-serif">
+<rect x="0.5" y="0.5" width="639" height="234" rx="8" fill="#ffffff" stroke="#dfe4ea"/>
+<text x="54" y="22" font-size="13" font-weight="700" fill="#17202a">MTP draft depth — Unsloth UD-Q4_K_XL (built-in head)</text>
+<text x="54" y="38" font-size="10.5" fill="#475569">tok/s generation · llama.cpp b13023 Vulkan · temp 0, 256 tokens, mean of 2 repeats</text>
+<line x1="54" x2="622" y1="183.0" y2="183.0" stroke="#e5e9f0" stroke-width="1"/>
+<text x="46" y="186.5" font-size="10" fill="#64748b" text-anchor="end">0</text>
+<line x1="54" x2="622" y1="155.6" y2="155.6" stroke="#e5e9f0" stroke-width="1"/>
+<text x="46" y="159.1" font-size="10" fill="#64748b" text-anchor="end">20</text>
+<line x1="54" x2="622" y1="128.2" y2="128.2" stroke="#e5e9f0" stroke-width="1"/>
+<text x="46" y="131.7" font-size="10" fill="#64748b" text-anchor="end">40</text>
+<line x1="54" x2="622" y1="100.8" y2="100.8" stroke="#e5e9f0" stroke-width="1"/>
+<text x="46" y="104.3" font-size="10" fill="#64748b" text-anchor="end">60</text>
+<line x1="54" x2="622" y1="73.4" y2="73.4" stroke="#e5e9f0" stroke-width="1"/>
+<text x="46" y="76.9" font-size="10" fill="#64748b" text-anchor="end">80</text>
+<line x1="54" x2="622" y1="46.0" y2="46.0" stroke="#e5e9f0" stroke-width="1"/>
+<text x="46" y="49.5" font-size="10" fill="#64748b" text-anchor="end">100</text>
+<path d="M73.9,183.0 V120.8 Q73.9,116.8 77.9,116.8 H102.0 Q106.0,116.8 106.0,120.8 V183.0 Z" fill="#2563eb"><title>Code · off: 48.3</title></path>
+<text x="89.9" y="112.8" font-size="9.5" font-weight="600" fill="#17202a" text-anchor="middle">48.3</text>
+<path d="M109.0,183.0 V121.9 Q109.0,117.9 113.0,117.9 H137.0 Q141.0,117.9 141.0,121.9 V183.0 Z" fill="#ea580c"><title>Prose · off: 47.5</title></path>
+<text x="125.0" y="113.9" font-size="9.5" font-weight="600" fill="#17202a" text-anchor="middle">47.5</text>
+<path d="M144.0,183.0 V121.7 Q144.0,117.7 148.0,117.7 H172.1 Q176.1,117.7 176.1,121.7 V183.0 Z" fill="#10b981"><title>Short answer · off: 47.7</title></path>
+<text x="160.1" y="113.7" font-size="9.5" font-weight="600" fill="#17202a" text-anchor="middle">47.7</text>
+<text x="125.0" y="199.0" font-size="10.5" fill="#17202a" text-anchor="middle">off</text>
+<path d="M215.9,183.0 V96.3 Q215.9,92.3 219.9,92.3 H244.0 Q248.0,92.3 248.0,96.3 V183.0 Z" fill="#2563eb"><title>Code · 1: 66.2</title></path>
+<text x="231.9" y="88.3" font-size="9.5" font-weight="600" fill="#17202a" text-anchor="middle">66.2</text>
+<path d="M251.0,183.0 V109.5 Q251.0,105.5 255.0,105.5 H279.0 Q283.0,105.5 283.0,109.5 V183.0 Z" fill="#ea580c"><title>Prose · 1: 56.6</title></path>
+<text x="267.0" y="101.5" font-size="9.5" font-weight="600" fill="#17202a" text-anchor="middle">56.6</text>
+<path d="M286.0,183.0 V107.3 Q286.0,103.3 290.0,103.3 H314.1 Q318.1,103.3 318.1,107.3 V183.0 Z" fill="#10b981"><title>Short answer · 1: 58.2</title></path>
+<text x="302.1" y="99.3" font-size="9.5" font-weight="600" fill="#17202a" text-anchor="middle">58.2</text>
+<text x="267.0" y="199.0" font-size="10.5" fill="#17202a" text-anchor="middle">1</text>
+<path d="M357.9,183.0 V80.4 Q357.9,76.4 361.9,76.4 H386.0 Q390.0,76.4 390.0,80.4 V183.0 Z" fill="#2563eb"><title>Code · 2: 77.8</title></path>
+<text x="373.9" y="72.4" font-size="9.5" font-weight="600" fill="#17202a" text-anchor="middle">77.8</text>
+<path d="M393.0,183.0 V113.7 Q393.0,109.7 397.0,109.7 H421.0 Q425.0,109.7 425.0,113.7 V183.0 Z" fill="#ea580c"><title>Prose · 2: 53.5</title></path>
+<text x="409.0" y="105.7" font-size="9.5" font-weight="600" fill="#17202a" text-anchor="middle">53.5</text>
+<path d="M428.0,183.0 V109.3 Q428.0,105.3 432.0,105.3 H456.1 Q460.1,105.3 460.1,109.3 V183.0 Z" fill="#10b981"><title>Short answer · 2: 56.7</title></path>
+<text x="444.1" y="101.3" font-size="9.5" font-weight="600" fill="#17202a" text-anchor="middle">56.7</text>
+<text x="409.0" y="199.0" font-size="10.5" fill="#17202a" text-anchor="middle">2</text>
+<path d="M499.9,183.0 V90.1 Q499.9,86.1 503.9,86.1 H528.0 Q532.0,86.1 532.0,90.1 V183.0 Z" fill="#2563eb"><title>Code · 3: 70.7</title></path>
+<text x="515.9" y="82.1" font-size="9.5" font-weight="600" fill="#17202a" text-anchor="middle">70.7</text>
+<path d="M535.0,183.0 V118.6 Q535.0,114.6 539.0,114.6 H563.0 Q567.0,114.6 567.0,118.6 V183.0 Z" fill="#ea580c"><title>Prose · 3: 49.9</title></path>
+<text x="551.0" y="110.6" font-size="9.5" font-weight="600" fill="#17202a" text-anchor="middle">49.9</text>
+<path d="M570.0,183.0 V113.6 Q570.0,109.6 574.0,109.6 H598.1 Q602.1,109.6 602.1,113.6 V183.0 Z" fill="#10b981"><title>Short answer · 3: 53.6</title></path>
+<text x="586.1" y="105.6" font-size="9.5" font-weight="600" fill="#17202a" text-anchor="middle">53.6</text>
+<text x="551.0" y="199.0" font-size="10.5" fill="#17202a" text-anchor="middle">3</text>
+<line x1="54" x2="622" y1="183" y2="183" stroke="#64748b" stroke-width="1"/>
+<rect x="54" y="215" width="11" height="11" rx="2.5" fill="#2563eb"/>
+<text x="69" y="224.5" font-size="10.5" fill="#17202a">Code</text>
+<rect x="108.0" y="215" width="11" height="11" rx="2.5" fill="#ea580c"/>
+<text x="123.0" y="224.5" font-size="10.5" fill="#17202a">Prose</text>
+<rect x="168.5" y="215" width="11" height="11" rx="2.5" fill="#10b981"/>
+<text x="183.5" y="224.5" font-size="10.5" fill="#17202a">Short answer</text>
+</svg>

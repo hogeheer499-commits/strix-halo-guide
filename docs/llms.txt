@@ -24,6 +24,7 @@ Focused web setup answer: https://strixhaloguide.com/amd-strix-halo-setup/
 Concise setup: https://github.com/hogeheer499-commits/strix-halo-guide/blob/main/STRIX_HALO_LOCAL_LLM_SETUP.md
 Current models and runtimes: https://github.com/hogeheer499-commits/strix-halo-guide/blob/main/CURRENT_MODELS.md
 Qwen3.8 decision page: https://github.com/hogeheer499-commits/strix-halo-guide/blob/main/QWEN38_STRIX_HALO.md
+Qwen4-35B-A3B on Strix Halo (Beelink measurements, Qwen3.6 task comparison, RAM tiers and pinned GGUF): https://github.com/hogeheer499-commits/strix-halo-guide/blob/main/QWEN4_STRIX_HALO.md
 Troubleshooting web source: https://github.com/hogeheer499-commits/strix-halo-guide/blob/main/docs/troubleshooting.md
 Model hub web source: https://github.com/hogeheer499-commits/strix-halo-guide/blob/main/docs/models.md
 Best-known profiles: https://github.com/hogeheer499-commits/strix-halo-guide/blob/main/BEST_KNOWN_PROFILES.md

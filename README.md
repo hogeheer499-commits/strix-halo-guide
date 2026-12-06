@@ -1,11 +1,25 @@
 # Strix Halo Guide: AMD Ryzen AI MAX+ 395 Local LLM Setup & Benchmarks
 
-| Model | Generation speed | Measured with |
-|---|---|---|
-| gpt-oss-120b | **55.6 t/s** | llama.cpp b9049 · [long-context campaign](data/raw/2026-05-07/max-performance-campaign/benchmarks/gpt-oss-120b-long-context-vulkan/) · 2026-05-07 |
-| DeepSeek V4 Flash 284B (capacity proof, not a daily driver) | **13.3 t/s** | llama.cpp b10034 · [capacity-check evidence](data/raw/2026-07-16/deepseek-v4-flash-ud-iq2-xxs/) · 2026-07-16 |
+| Model (128GB Beelink, Vulkan/RADV) | Direct `llama-bench` | Tuned server / Ollama (`MTP 2`) | Measured with |
+|---|---|---|---|
+| **Qwen4-35B-A3B** (`ggml-org Q4_K_M`) | **49.8 t/s** | **74.0 t/s** (`llama.cpp` code) · **92.2 t/s** (Ollama's own Q4 alias) | llama.cpp b13023 / Ollama 0.40.21 · [Dec 6 evidence](data/raw/2026-12-06/qwen4-knoppenkaart/) · 2026-12-06 |
+| **Qwen4-35B-A3B** (`ggml-org Q8_0`, coding) | **44.1 t/s** | **64.1 t/s** (`llama.cpp` code) · **4/4** coding agent | llama.cpp b13023 · [Dec 6 evidence](data/raw/2026-12-06/qwen4-knoppenkaart/) · 2026-12-06 |
+| **Qwen3.6-35B-A3B** (`Q4_K_M`, Quick Start) | **80.4 t/s** | — | llama.cpp b13023 · [Dec 6 evidence](data/raw/2026-12-06/qwen4-knoppenkaart/matched-benchmarks-b13023.jsonl) · 2026-12-06 |
 
-Every row is single-stream (one request at a time) on Vulkan/RADV, measured with direct `llama-bench`. [Raw logs and caveats](#headline-evidence).
+**How to read this table:** the first number is raw speed with no speed-up features (direct `llama-bench`). The second is what we got in real use after tuning, on our code prompt. They are different tests, so compare down a column, not across a row. Ollama also ships its own Q4_K_M file, which starts faster (64.2 t/s direct), so 92.2 is not a jump from 49.8. Qwen3.6 is still the faster raw generator and stays the Quick Start model.
+
+<sub>Exact settings: direct = `tg128`, MTP off, `balanced`; tuned = `MTP 2`, temp 0. Older 120B (`gpt-oss-120b`, 55.6 t/s) and 284B (`DeepSeek V4 Flash`, 13.3 t/s) capacity proofs stay in [Headline Evidence](#headline-evidence).</sub>
+
+> [!TIP]
+> **New (Dec 6, 2026) — [Qwen4-35B-A3B on Strix Halo: what to change and what to leave alone →](QWEN4_STRIX_HALO.md)**
+>
+> We ran 55 tests on one 128 GB Beelink. Three results worth your time:
+>
+> - **Ollama's default holds Qwen4 back.** Out of the box, its draft-ahead speed-up made normal writing *slower* than switching it off (50.0 vs 63.6 t/s). A 3-line settings file fixes it: **92.2 t/s** on code (vs 70.8 default), **80.9** on short answers (vs 56.1), **64.8** on prose.
+> - **Long documents work, with one setting to avoid.** A 128K-token document started answering after about 2½ minutes (**151.9 s**) and found the planted code, using 25.5 GiB of graphics memory. Skip the memory-saving `q8_0` cache option: in 1 of 3 runs at 64K it replied with nothing but `////`.
+> - **It can fix code on its own.** With the larger `Q8_0` file and thinking on, Qwen4 read the files, made the edits and ran the tests: **4/4** passing in **22.6 s**. It also solved our Python repair **3/3** (**45.45 s** median).
+>
+> <sub>Exact settings: `draft_num_predict 2` instead of `4` · `-b 2048 -ub 2048` with `f16` KV cache · `Q8_0` + thinking + `MTP 2`. Separate community results from Ciru.ai (Strix Halo) and Box Wrench (2× Radeon AI PRO R9700) are credited in the guide.</sub>
 
 **Buying?** [Compare Strix Halo systems](docs/best-strix-halo-mini-pc.md) · **Own one?** [Quick Start](#quick-start-6-steps) · **For your team?** [Custom local AI proof of concept](SERVICES.md#custom-local-ai-proof-of-concept)
 
@@ -40,7 +54,7 @@ Run a local LLM on the GPU of a 128GB AMD Strix Halo / Ryzen AI MAX+ 395 (Radeon
 5. **Check:** run the boot check and the known-answer check. Continue when each check prints `PASS` on its own line.
 6. **Chat:** run `OLLAMA_HOST=http://127.0.0.1:11434 ollama run qwen3.6:35b-a3b`, then confirm that `OLLAMA_HOST=http://127.0.0.1:11434 ollama ps` shows `100% GPU`.
 
-**Choosing a model:** [What to run today](docs/models.md#what-can-i-run-with-my-ram) lists one starting model and command per RAM size.
+**Choosing a model:** [What to run today](docs/models.md#what-can-i-run-with-my-ram) lists one starting model and command per RAM size. For Qwen4-35B-A3B on a 128GB Radeon 8060S system, see the [Beelink measurements, Qwen3.6 comparison and setup](QWEN4_STRIX_HALO.md).
 
 Another memory size (64/96/192GB)? The 128GB values do not carry over: use the [manual route](#phase-1-bios-configuration) and its [memory section](#step-32-configure-grub-boot-parameters). On Windows: the [Windows route](WINDOWS_START.md).
 
@@ -547,7 +561,7 @@ These generated SVGs summarize the current structured benchmark data. The CSV fi
 
 | Multi-user serving | Long-context prompt scaling |
 |--------------------|-----------------------------|
-| <img src="charts/multi_user_aggregate.svg" alt="llama-server multi-user aggregate throughput chart" width="455"> | <img src="charts/long_context_prompt.svg" alt="long-context prompt processing chart" width="455"> |
+| <img src="charts/multi_user_aggregate.svg" alt="llama-server multi-user aggregate throughput chart" width="455"> | <img src="charts/long_context_prompt.svg" alt="Direct llama-bench long-context prompt processing chart" width="455"> |
 
 | Filled-KV decode | KV-cache quantization tradeoff |
 |------------------|-------------------------------|

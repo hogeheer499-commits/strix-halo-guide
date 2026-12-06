@@ -6,7 +6,7 @@ permalink: /strix-halo-models/
 canonical_url: "https://strixhaloguide.com/strix-halo-models/"
 sitemap: false
 date: "2026-08-30T00:00:00+02:00"
-last_modified_at: "2026-11-22T01:11:12+01:00"
+last_modified_at: "2026-12-06T16:30:00+01:00"
 image:
   path: "https://hogeheer499-commits.github.io/strix-halo-guide/assets/social-preview.png"
   height: 640
@@ -14,7 +14,7 @@ image:
   alt: "AMD Strix Halo model hub with measured evidence and published GGUF fit tiers"
 seo:
   type: "TechArticle"
-  date_modified: "2026-11-22T01:11:12+01:00"
+  date_modified: "2026-12-06T16:30:00+01:00"
 ---
 
 # What to Run Today on Strix Halo
@@ -44,6 +44,8 @@ version.
 | <a id="ram-96gb"></a>**96GB** | Qwen3.6 35B-A3B `Q4_K_M`; `qwen3.6:35b-a3b`, Ollama 0.40.16 candidate | `OLLAMA_HOST=http://127.0.0.1:11434 ollama run qwen3.6:35b-a3b` | **Community-tested at 96GB, not tested here**: `UD-Q4_K_M` on llama.cpp b9156, **not this Ollama command**. [C] |
 | <a id="ram-128gb"></a>**128GB** | Qwen3.6 35B-A3B `Q4_K_M`; `qwen3.6:35b-a3b`, Ollama 0.40.16 / Vulkan-RADV | `OLLAMA_HOST=http://127.0.0.1:11434 ollama run qwen3.6:35b-a3b` | **Tested here** on 128GB: isolated GPU-answer check, not a fresh installation. [Q] |
 | <a id="ram-192gb"></a>**192GB** | Qwen3.6 35B-A3B `Q4_K_M`; `qwen3.6:35b-a3b`, Ollama 0.40.16 candidate | `OLLAMA_HOST=http://127.0.0.1:11434 ollama run qwen3.6:35b-a3b` | **Not tested here at 192GB**; start with the smaller known route, not an untested larger model. [Q] |
+
+Already using the 128 GB Quick Start? The Qwen4 page now includes full `llama.cpp` and Ollama `0.40.21` hardware `PASS` checks, a verified 3-line `Modelfile` recipe (92.2 tok/s code on Ollama with `draft_num_predict 2`), 4K–128K context timings (32K cut from 46.0 s to 27.6–30.7 s; 128K in 151.9 s at 25.5 GiB GTT), and a `Q8_0` + thinking + `MTP 2` coding setup that solved our Python patch 3/3 and multi-file coding agent 4/4 in 22.6 s (tool round-trip 3/3 on Qwen4 vs 0/3 on Qwen3.6). Qwen3.6 remains the Quick Start model. [Qwen4-35B-A3B test page](https://github.com/hogeheer499-commits/strix-halo-guide/blob/main/QWEN4_STRIX_HALO.md)
 
 **[Q] Source:** the [November 16 isolated check](https://github.com/hogeheer499-commits/strix-halo-guide/blob/main/data/raw/2026-11-16/ollama-upgrade-qualification/README.md)
 on the existing 128GB Beelink, API/embedded manifest `a7eb95c53bcf`, weight blob

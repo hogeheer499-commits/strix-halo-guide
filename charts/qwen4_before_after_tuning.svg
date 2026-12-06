@@ -1,0 +1,57 @@
+<svg viewBox="0 0 820 410" width="820" height="410" role="img" aria-label="Qwen4-35B-A3B before and after tuning on 128 GB AMD Strix Halo" xmlns="http://www.w3.org/2000/svg" font-family="Inter, Noto Sans, Segoe UI, Arial, sans-serif">
+<rect x="0.5" y="0.5" width="819" height="409" rx="12" fill="#ffffff" stroke="#dfe4ea"/>
+<text x="24" y="34" font-size="18" font-weight="700" fill="#17202a">Qwen4-35B-A3B on Strix Halo: Default vs. Tuned</text>
+<text x="24" y="54" font-size="11.5" fill="#475569">Beelink GTR9 Pro (Radeon 8060S, 128 GB, Vulkan RADV) · Dec 6, 2026 exploratory measurements</text>
+<rect x="592" y="22" width="11" height="11" rx="2.5" fill="#94a3b8"/>
+<text x="608" y="31.5" font-size="11" fill="#475569">Default / off</text>
+<rect x="702" y="22" width="11" height="11" rx="2.5" fill="#16a34a"/>
+<text x="718" y="31.5" font-size="11" fill="#17202a">Tuned setting</text>
+<line x1="24" x2="796" y1="70" y2="70" stroke="#e5e9f0" stroke-width="1"/>
+<text x="24" y="87" font-size="12" font-weight="700" fill="#17202a">Ollama 0.40.21 · code</text>
+<text x="24" y="103" font-size="10" fill="#64748b">default MTP 4 → MTP 2</text>
+<rect x="265" y="77" width="272.6" height="12" rx="3" fill="#94a3b8"/>
+<text x="544.6" y="86.5" font-size="10.5" fill="#475569">70.8 tok/s</text>
+<rect x="265" y="93" width="351.9" height="14" rx="3" fill="#16a34a"/>
+<text x="623.9" y="104" font-size="11" font-weight="700" fill="#17202a">91.4 tok/s</text>
+<rect x="720" y="83" width="76" height="22" rx="11" fill="#dcfce7" stroke="#86efac"/>
+<text x="758" y="97.5" font-size="11" font-weight="700" fill="#166534" text-anchor="middle">+29%</text>
+<line x1="24" x2="796" y1="120" y2="120" stroke="#e5e9f0" stroke-width="1"/>
+<text x="24" y="137" font-size="12" font-weight="700" fill="#17202a">Ollama 0.40.21 · prose</text>
+<text x="24" y="153" font-size="10" fill="#64748b">default MTP 4 → MTP 1</text>
+<rect x="265" y="127" width="192.5" height="12" rx="3" fill="#94a3b8"/>
+<text x="464.5" y="136.5" font-size="10.5" fill="#475569">50.0 tok/s</text>
+<rect x="265" y="143" width="280.7" height="14" rx="3" fill="#16a34a"/>
+<text x="552.7" y="154" font-size="11" font-weight="700" fill="#17202a">72.9 tok/s</text>
+<rect x="720" y="133" width="76" height="22" rx="11" fill="#dcfce7" stroke="#86efac"/>
+<text x="758" y="147.5" font-size="11" font-weight="700" fill="#166534" text-anchor="middle">+46%</text>
+<line x1="24" x2="796" y1="170" y2="170" stroke="#e5e9f0" stroke-width="1"/>
+<text x="24" y="187" font-size="12" font-weight="700" fill="#17202a">llama.cpp ggml Q4 · code</text>
+<text x="24" y="203" font-size="10" fill="#64748b">MTP off → MTP 2 (b13023)</text>
+<rect x="265" y="177" width="180.6" height="12" rx="3" fill="#94a3b8"/>
+<text x="452.6" y="186.5" font-size="10.5" fill="#475569">46.9 tok/s</text>
+<rect x="265" y="193" width="281.1" height="14" rx="3" fill="#16a34a"/>
+<text x="553.0" y="204" font-size="11" font-weight="700" fill="#17202a">73.0 tok/s</text>
+<rect x="720" y="183" width="76" height="22" rx="11" fill="#dcfce7" stroke="#86efac"/>
+<text x="758" y="197.5" font-size="11" font-weight="700" fill="#166534" text-anchor="middle">+56%</text>
+<line x1="24" x2="796" y1="220" y2="220" stroke="#e5e9f0" stroke-width="1"/>
+<text x="24" y="237" font-size="12" font-weight="700" fill="#17202a">llama.cpp Unsloth Q4 · code</text>
+<text x="24" y="253" font-size="10" fill="#64748b">MTP off → MTP 2 (built-in)</text>
+<rect x="265" y="227" width="186.0" height="12" rx="3" fill="#94a3b8"/>
+<text x="458.0" y="236.5" font-size="10.5" fill="#475569">48.3 tok/s</text>
+<rect x="265" y="243" width="299.5" height="14" rx="3" fill="#16a34a"/>
+<text x="571.5" y="254" font-size="11" font-weight="700" fill="#17202a">77.8 tok/s</text>
+<rect x="720" y="233" width="76" height="22" rx="11" fill="#dcfce7" stroke="#86efac"/>
+<text x="758" y="247.5" font-size="11" font-weight="700" fill="#166534" text-anchor="middle">+61%</text>
+<line x1="24" x2="796" y1="270" y2="270" stroke="#e5e9f0" stroke-width="1"/>
+<text x="24" y="287" font-size="12" font-weight="700" fill="#17202a">32K fresh doc wait (TTFT)</text>
+<text x="24" y="303" font-size="10" fill="#64748b">batch 256/128 → 2048/2048</text>
+<rect x="265" y="277" width="354.2" height="12" rx="3" fill="#94a3b8"/>
+<text x="626.2" y="286.5" font-size="10.5" fill="#475569">46.0 s</text>
+<rect x="265" y="293" width="212.5" height="14" rx="3" fill="#16a34a"/>
+<text x="484.5" y="304" font-size="11" font-weight="700" fill="#17202a">27.6 s</text>
+<rect x="720" y="283" width="76" height="22" rx="11" fill="#dcfce7" stroke="#86efac"/>
+<text x="758" y="297.5" font-size="11" font-weight="700" fill="#166534" text-anchor="middle">-40% wait</text>
+<rect x="24" y="338" width="772" height="54" rx="8" fill="#fef3c7" stroke="#f59e0b"/>
+<text x="36" y="359" font-size="10.4" font-weight="700" fill="#92400e">128 GB coding: Q8_0 + thinking + MTP 2 solved Python repair 3/3 in 45.5 s (-34.4%) and 4/4 multi-file coding agent in 22.6 s (6 turns).</text>
+<text x="36" y="378" font-size="9.9" fill="#92400e">Long context (f16 KV): 128K fresh doc ran in 151.9 s (33.5 tok/s, 25.5 GiB GTT, needle hit). Skip q8_0 KV (1/3 seeds output only &#x27;////&#x27; at 64K).</text>
+</svg>

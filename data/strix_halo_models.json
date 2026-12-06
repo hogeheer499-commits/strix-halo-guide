@@ -3968,6 +3968,117 @@
       }
     },
     {
+      "model": "Qwen4-35B-A3B",
+      "quantization": "Q4_K_M",
+      "record_kind": "benchmark",
+      "evidence_label": "first_party",
+      "source_status": "measured-local-real-world",
+      "date": "2026-12-05",
+      "runtime": "llama-bench",
+      "build_or_version": "b12992-a274a3948",
+      "backend": "Vulkan",
+      "scope": {
+        "system": "Beelink GTR9 Pro",
+        "kernel": "7.0.0-44-generic",
+        "mesa_or_driver": "Mesa 26.3.1",
+        "driver": "RADV",
+        "evidence_class": "direct-llama-bench",
+        "speculation": "none",
+        "notes": "Shared workstation, exploratory. Part 2, balanced during workload. ggml-org split Q4_K_M at revision 06c1bf24. 41/41 GPU layers. Separate pp512/tg128, five samples each. No closing reference."
+      },
+      "metrics": {
+        "model_size_bytes": 32886833664,
+        "model_size_gib": 30.628251,
+        "prompt_tokens": null,
+        "context_tokens": null,
+        "pp_test_tokens": 512,
+        "tg_test_tokens": 128,
+        "pp_tps": 929.73,
+        "tg_tps": 50.05
+      },
+      "provenance": {
+        "csv_path": "data/benchmarks.csv",
+        "csv_line": 109,
+        "evidence_url": "https://github.com/hogeheer499-commits/strix-halo-guide/blob/main/data/raw/2026-12-05/qwen4-first-check/ggml-balanced-bench.jsonl",
+        "contributor": null,
+        "model_size_source": "data/raw/2026-12-05/qwen4-first-check/ggml-balanced-bench.jsonl"
+      }
+    },
+    {
+      "model": "Qwen4-35B-A3B",
+      "quantization": "Q4_K_M",
+      "record_kind": "benchmark",
+      "evidence_label": "first_party",
+      "source_status": "measured-local-real-world",
+      "date": "2026-12-05",
+      "runtime": "llama-bench",
+      "build_or_version": "b12992-a274a3948",
+      "backend": "Vulkan",
+      "scope": {
+        "system": "Beelink GTR9 Pro",
+        "kernel": "7.0.0-44-generic",
+        "mesa_or_driver": "Mesa 26.3.1",
+        "driver": "RADV",
+        "evidence_class": "direct-llama-bench",
+        "speculation": "none",
+        "notes": "Shared workstation, exploratory. Part 1, balanced before and power-saver after. Same ggml-org split Q4_K_M at revision 06c1bf24. 41/41 GPU layers. Separate pp512/tg128, five samples each."
+      },
+      "metrics": {
+        "model_size_bytes": 32886833664,
+        "model_size_gib": 30.628251,
+        "prompt_tokens": null,
+        "context_tokens": null,
+        "pp_test_tokens": 512,
+        "tg_test_tokens": 128,
+        "pp_tps": 924.35,
+        "tg_tps": 49.71
+      },
+      "provenance": {
+        "csv_path": "data/benchmarks.csv",
+        "csv_line": 110,
+        "evidence_url": "https://github.com/hogeheer499-commits/strix-halo-guide/blob/main/data/raw/2026-12-05/qwen4-first-check/ggml-earlier-bench.jsonl",
+        "contributor": null,
+        "model_size_source": "data/raw/2026-12-05/qwen4-first-check/ggml-earlier-bench.jsonl"
+      }
+    },
+    {
+      "model": "Qwen4-35B-A3B",
+      "quantization": "Q4_K_M",
+      "record_kind": "benchmark",
+      "evidence_label": "first_party",
+      "source_status": "measured-local-real-world",
+      "date": "2026-12-05",
+      "runtime": "llama-bench",
+      "build_or_version": "b12992-a274a3948",
+      "backend": "Vulkan",
+      "scope": {
+        "system": "Beelink GTR9 Pro",
+        "kernel": "7.0.0-44-generic",
+        "mesa_or_driver": "Mesa 26.3.1",
+        "driver": "RADV",
+        "evidence_class": "direct-llama-bench",
+        "speculation": "none",
+        "notes": "Shared workstation, exploratory. Part 1, Ollama Q4_K_M weight file in llama-bench. Power-saver before and after. 42/42 GPU layers. Five samples per test. Native Ollama unmeasured. Different file and observed power profile from the balanced ggml run."
+      },
+      "metrics": {
+        "model_size_bytes": 36067185408,
+        "model_size_gib": 33.590184,
+        "prompt_tokens": null,
+        "context_tokens": null,
+        "pp_test_tokens": 512,
+        "tg_test_tokens": 128,
+        "pp_tps": 948.14,
+        "tg_tps": 63.84
+      },
+      "provenance": {
+        "csv_path": "data/benchmarks.csv",
+        "csv_line": 111,
+        "evidence_url": "https://github.com/hogeheer499-commits/strix-halo-guide/blob/main/data/raw/2026-12-05/qwen4-first-check/ollama-weights-bench.jsonl",
+        "contributor": null,
+        "model_size_source": "data/raw/2026-12-05/qwen4-first-check/ollama-weights-bench.jsonl"
+      }
+    },
+    {
       "model": "Qwen3-Coder 30B-A3B Instruct",
       "quantization": "UD-Q4_K_XL",
       "record_kind": "community_report",

@@ -1,0 +1,3 @@
+Fix a maintenance calendar bug in this small Python project. Implement only the body of merge_windows in windows.py. Accept any iterable of (start, end) integer tuples. Return new sorted (start, end) tuples. Combine overlapping or touching intervals and also combine intervals separated by at most gap; merging must be transitive. Raise ValueError for a negative gap or any window with end < start. Preserve the input. Keep the public signature and leave the tests unchanged. Use plain in-memory Python with built-ins and list operations, without imports or other functions at module level.
+
+Reply with a unified diff rooted at the project, affecting only windows.py. You may wrap the diff in a single Markdown diff fence.

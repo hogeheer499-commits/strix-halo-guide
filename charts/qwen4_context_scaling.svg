@@ -1,0 +1,53 @@
+<svg viewBox="0 0 680 290" width="680" height="290" role="img" aria-label="Qwen4-35B-A3B fresh document wait time and decode speed from 4K to 128K on 128 GB Strix Halo" xmlns="http://www.w3.org/2000/svg" font-family="Inter, Noto Sans, Segoe UI, Arial, sans-serif">
+<rect x="0.5" y="0.5" width="679" height="289" rx="8" fill="#ffffff" stroke="#dfe4ea"/>
+<text x="20" y="24" font-size="13.5" font-weight="700" fill="#17202a">Fresh Document Wait (TTFT) &amp; Decode Speed: 4K to 128K</text>
+<text x="20" y="40" font-size="9.8" fill="#475569">ggml-org Q4_K_M · f16 KV · Vulkan RADV · MTP off · 32K/64K decode via b2048 llama-bench · Peak GTT 25.5 GiB at 128K</text>
+<line x1="58" x2="658" y1="218.0" y2="218.0" stroke="#e5e9f0" stroke-width="1"/>
+<text x="50" y="221.5" font-size="10" fill="#64748b" text-anchor="end">0 s</text>
+<line x1="58" x2="658" y1="189.9" y2="189.9" stroke="#e5e9f0" stroke-width="1"/>
+<text x="50" y="193.4" font-size="10" fill="#64748b" text-anchor="end">30 s</text>
+<line x1="58" x2="658" y1="161.8" y2="161.8" stroke="#e5e9f0" stroke-width="1"/>
+<text x="50" y="165.3" font-size="10" fill="#64748b" text-anchor="end">60 s</text>
+<line x1="58" x2="658" y1="133.7" y2="133.7" stroke="#e5e9f0" stroke-width="1"/>
+<text x="50" y="137.2" font-size="10" fill="#64748b" text-anchor="end">90 s</text>
+<line x1="58" x2="658" y1="105.5" y2="105.5" stroke="#e5e9f0" stroke-width="1"/>
+<text x="50" y="109.0" font-size="10" fill="#64748b" text-anchor="end">120 s</text>
+<line x1="58" x2="658" y1="77.4" y2="77.4" stroke="#e5e9f0" stroke-width="1"/>
+<text x="50" y="80.9" font-size="10" fill="#64748b" text-anchor="end">150 s</text>
+<path d="M91.0,218.0 V217.1 Q91.0,213.1 95.0,213.1 H141.0 Q145.0,213.1 145.0,217.1 V218.0 Z" fill="#64748b"><title>4K (b256 · b12992): 5.3 s fresh TTFT, 45.3 tok/s decode, 0.24 s cached</title></path>
+<text x="118.0" y="199.1" font-size="10.5" font-weight="700" fill="#17202a" text-anchor="middle">5.3 s</text>
+<text x="118.0" y="210.1" font-size="9" font-weight="600" fill="#166534" text-anchor="middle">45.3 tok/s</text>
+<text x="118.0" y="233.0" font-size="11" font-weight="700" fill="#17202a" text-anchor="middle">4K</text>
+<text x="118.0" y="247.0" font-size="9" fill="#64748b" text-anchor="middle">b256 · b12992</text>
+<text x="118.0" y="260.0" font-size="8.8" fill="#475569" text-anchor="middle">0.24 s cached</text>
+<path d="M211.0,218.0 V201.6 Q211.0,197.6 215.0,197.6 H261.0 Q265.0,197.6 265.0,201.6 V218.0 Z" fill="#64748b"><title>16K (b256 · b12992): 21.8 s fresh TTFT, 44.3 tok/s decode, 0.27 s cached</title></path>
+<text x="238.0" y="183.6" font-size="10.5" font-weight="700" fill="#17202a" text-anchor="middle">21.8 s</text>
+<text x="238.0" y="194.6" font-size="9" font-weight="600" fill="#166534" text-anchor="middle">44.3 tok/s</text>
+<text x="238.0" y="233.0" font-size="11" font-weight="700" fill="#17202a" text-anchor="middle">16K</text>
+<text x="238.0" y="247.0" font-size="9" fill="#64748b" text-anchor="middle">b256 · b12992</text>
+<text x="238.0" y="260.0" font-size="8.8" fill="#475569" text-anchor="middle">0.27 s cached</text>
+<path d="M331.0,218.0 V196.1 Q331.0,192.1 335.0,192.1 H381.0 Q385.0,192.1 385.0,196.1 V218.0 Z" fill="#2563eb"><title>32K (b2048 · b13023): 27.6 s fresh TTFT, 45.0 tok/s decode, 2.08 s cached*</title></path>
+<text x="358.0" y="178.1" font-size="10.5" font-weight="700" fill="#17202a" text-anchor="middle">27.6 s</text>
+<text x="358.0" y="189.1" font-size="9" font-weight="600" fill="#166534" text-anchor="middle">45.0 tok/s</text>
+<text x="358.0" y="233.0" font-size="11" font-weight="700" fill="#17202a" text-anchor="middle">32K</text>
+<text x="358.0" y="247.0" font-size="9" fill="#64748b" text-anchor="middle">b2048 · b13023</text>
+<text x="358.0" y="260.0" font-size="8.8" fill="#475569" text-anchor="middle">2.08 s cached*</text>
+<path d="M451.0,218.0 V127.3 Q451.0,123.3 455.0,123.3 H501.0 Q505.0,123.3 505.0,127.3 V218.0 Z" fill="#64748b"><title>64K (b256 · b13023): 101.1 s fresh TTFT, 41.0 tok/s decode, 0.33 s cached</title></path>
+<text x="478.0" y="109.3" font-size="10.5" font-weight="700" fill="#17202a" text-anchor="middle">101.1 s</text>
+<text x="478.0" y="120.3" font-size="9" font-weight="600" fill="#166534" text-anchor="middle">41.0 tok/s</text>
+<text x="478.0" y="233.0" font-size="11" font-weight="700" fill="#17202a" text-anchor="middle">64K</text>
+<text x="478.0" y="247.0" font-size="9" fill="#64748b" text-anchor="middle">b256 · b13023</text>
+<text x="478.0" y="260.0" font-size="8.8" fill="#475569" text-anchor="middle">0.33 s cached</text>
+<path d="M571.0,218.0 V79.6 Q571.0,75.6 575.0,75.6 H621.0 Q625.0,75.6 625.0,79.6 V218.0 Z" fill="#2563eb"><title>128K (b2048 · b13023): 151.9 s fresh TTFT, 33.5 tok/s decode, 3.40 s cached*</title></path>
+<text x="598.0" y="61.6" font-size="10.5" font-weight="700" fill="#17202a" text-anchor="middle">151.9 s</text>
+<text x="598.0" y="72.6" font-size="9" font-weight="600" fill="#166534" text-anchor="middle">33.5 tok/s</text>
+<text x="598.0" y="233.0" font-size="11" font-weight="700" fill="#17202a" text-anchor="middle">128K</text>
+<text x="598.0" y="247.0" font-size="9" fill="#64748b" text-anchor="middle">b2048 · b13023</text>
+<text x="598.0" y="260.0" font-size="8.8" fill="#475569" text-anchor="middle">3.40 s cached*</text>
+<line x1="58" x2="658" y1="218" y2="218" stroke="#64748b" stroke-width="1"/>
+<rect x="20" y="271" width="10" height="10" rx="2" fill="#64748b"/>
+<text x="34" y="279.5" font-size="9.5" fill="#475569">batch 256/128</text>
+<rect x="115" y="271" width="10" height="10" rx="2" fill="#2563eb"/>
+<text x="129" y="279.5" font-size="9.5" fill="#475569">batch 2048/2048</text>
+<text x="660" y="279.5" font-size="9" fill="#64748b" text-anchor="end">*b2048 reprocesses ~2,048 tokens on cached follow-up (b256 32K was 46.0 s fresh / 0.29 s cached)</text>
+</svg>

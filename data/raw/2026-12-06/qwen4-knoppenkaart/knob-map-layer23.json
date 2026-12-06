@@ -1,0 +1,2820 @@
+{
+  "date": "2026-12-06",
+  "scope": "shared workstation, exploratory",
+  "power_profile_note": "Power profile was not recorded per job in this second set.",
+  "jobs": [
+    {
+      "job": "A1-build-b12992",
+      "layer": 2,
+      "group": "A build",
+      "label": "b12992 matched",
+      "status": "afgerond",
+      "wall_s": 20.07,
+      "batch_used": [
+        "256",
+        "128"
+      ],
+      "memory": {
+        "samples": 19,
+        "min_available_gib": 90.024,
+        "start_available_gib": 109.921,
+        "max_gtt_gib": 20.411,
+        "max_gpu_busy": 99
+      },
+      "bench": [
+        {
+          "build_number": 12992,
+          "build_commit": "a274a3948",
+          "backends": "Vulkan",
+          "n_batch": 256,
+          "n_ubatch": 128,
+          "type_k": "f16",
+          "type_v": "f16",
+          "n_prompt": 512,
+          "n_gen": 0,
+          "n_depth": 0,
+          "avg_ts": 932.595696,
+          "stddev_ts": 8.298719,
+          "samples_ts": [
+            938.249,
+            920.849,
+            934.217,
+            941.647,
+            928.016
+          ],
+          "load_mode": "mmap",
+          "lazy_mode": "auto",
+          "tensor_buft_overrides": "none",
+          "model_size": 32886833664
+        },
+        {
+          "build_number": 12992,
+          "build_commit": "a274a3948",
+          "backends": "Vulkan",
+          "n_batch": 256,
+          "n_ubatch": 128,
+          "type_k": "f16",
+          "type_v": "f16",
+          "n_prompt": 0,
+          "n_gen": 128,
+          "n_depth": 0,
+          "avg_ts": 50.686069,
+          "stddev_ts": 0.06254,
+          "samples_ts": [
+            50.6223,
+            50.6832,
+            50.6288,
+            50.7305,
+            50.7656
+          ],
+          "load_mode": "mmap",
+          "lazy_mode": "auto",
+          "tensor_buft_overrides": "none",
+          "model_size": 32886833664
+        }
+      ],
+      "client": {
+        "actions": {}
+      }
+    },
+    {
+      "job": "A2-build-b13023",
+      "layer": 2,
+      "group": "A build",
+      "label": "b13023 matched",
+      "status": "afgerond",
+      "wall_s": 20.07,
+      "batch_used": [
+        "256",
+        "128"
+      ],
+      "memory": {
+        "samples": 19,
+        "min_available_gib": 90.092,
+        "start_available_gib": 109.903,
+        "max_gtt_gib": 20.411,
+        "max_gpu_busy": 99
+      },
+      "bench": [
+        {
+          "build_number": 13023,
+          "build_commit": "7258196bf",
+          "backends": "Vulkan",
+          "n_batch": 256,
+          "n_ubatch": 128,
+          "type_k": "f16",
+          "type_v": "f16",
+          "n_prompt": 512,
+          "n_gen": 0,
+          "n_depth": 0,
+          "avg_ts": 933.023964,
+          "stddev_ts": 9.601765,
+          "samples_ts": [
+            941.543,
+            921.893,
+            935.633,
+            942.122,
+            923.929
+          ],
+          "load_mode": "mmap",
+          "lazy_mode": "auto",
+          "tensor_buft_overrides": "none",
+          "model_size": 32886833664
+        },
+        {
+          "build_number": 13023,
+          "build_commit": "7258196bf",
+          "backends": "Vulkan",
+          "n_batch": 256,
+          "n_ubatch": 128,
+          "type_k": "f16",
+          "type_v": "f16",
+          "n_prompt": 0,
+          "n_gen": 128,
+          "n_depth": 0,
+          "avg_ts": 50.68195,
+          "stddev_ts": 0.10069,
+          "samples_ts": [
+            50.8269,
+            50.6774,
+            50.5476,
+            50.7058,
+            50.652
+          ],
+          "load_mode": "mmap",
+          "lazy_mode": "auto",
+          "tensor_buft_overrides": "none",
+          "model_size": 32886833664
+        }
+      ],
+      "client": {
+        "actions": {}
+      }
+    },
+    {
+      "job": "B1-ple-lazy-ssd",
+      "layer": 2,
+      "group": "B lookup table",
+      "label": "lazy from SSD (default)",
+      "status": "afgerond",
+      "wall_s": 29.06,
+      "batch_used": [
+        "256",
+        "128"
+      ],
+      "memory": {
+        "samples": 28,
+        "min_available_gib": 90.157,
+        "start_available_gib": 110.098,
+        "max_gtt_gib": 20.411,
+        "max_gpu_busy": 96
+      },
+      "bench": [
+        {
+          "build_number": 13023,
+          "build_commit": "7258196bf",
+          "backends": "Vulkan",
+          "n_batch": 256,
+          "n_ubatch": 128,
+          "type_k": "f16",
+          "type_v": "f16",
+          "n_prompt": 512,
+          "n_gen": 0,
+          "n_depth": 0,
+          "avg_ts": 889.294513,
+          "stddev_ts": 52.600263,
+          "samples_ts": [
+            829.061,
+            926.174,
+            912.649
+          ],
+          "load_mode": "mmap",
+          "lazy_mode": "auto",
+          "tensor_buft_overrides": "none",
+          "model_size": 32886833664
+        },
+        {
+          "build_number": 13023,
+          "build_commit": "7258196bf",
+          "backends": "Vulkan",
+          "n_batch": 256,
+          "n_ubatch": 128,
+          "type_k": "f16",
+          "type_v": "f16",
+          "n_prompt": 0,
+          "n_gen": 128,
+          "n_depth": 0,
+          "avg_ts": 49.329795,
+          "stddev_ts": 0.325697,
+          "samples_ts": [
+            49.0857,
+            49.2041,
+            49.6996
+          ],
+          "load_mode": "mmap",
+          "lazy_mode": "auto",
+          "tensor_buft_overrides": "none",
+          "model_size": 32886833664
+        }
+      ],
+      "client": {
+        "actions": {}
+      }
+    },
+    {
+      "job": "B2-ple-resident",
+      "layer": 2,
+      "group": "B lookup table",
+      "label": "fully resident",
+      "status": "afgerond",
+      "wall_s": 39.56,
+      "batch_used": [
+        "256",
+        "128"
+      ],
+      "memory": {
+        "samples": 38,
+        "min_available_gib": 89.676,
+        "start_available_gib": 110.071,
+        "max_gtt_gib": 20.415,
+        "max_gpu_busy": 99
+      },
+      "bench": [
+        {
+          "build_number": 13023,
+          "build_commit": "7258196bf",
+          "backends": "Vulkan",
+          "n_batch": 256,
+          "n_ubatch": 128,
+          "type_k": "f16",
+          "type_v": "f16",
+          "n_prompt": 512,
+          "n_gen": 0,
+          "n_depth": 0,
+          "avg_ts": 888.700843,
+          "stddev_ts": 61.94707,
+          "samples_ts": [
+            818.216,
+            934.497,
+            913.39
+          ],
+          "load_mode": "mmap",
+          "lazy_mode": "off",
+          "tensor_buft_overrides": "none",
+          "model_size": 32886833664
+        },
+        {
+          "build_number": 13023,
+          "build_commit": "7258196bf",
+          "backends": "Vulkan",
+          "n_batch": 256,
+          "n_ubatch": 128,
+          "type_k": "f16",
+          "type_v": "f16",
+          "n_prompt": 0,
+          "n_gen": 128,
+          "n_depth": 0,
+          "avg_ts": 50.047837,
+          "stddev_ts": 0.062182,
+          "samples_ts": [
+            50.0584,
+            50.1041,
+            49.981
+          ],
+          "load_mode": "mmap",
+          "lazy_mode": "off",
+          "tensor_buft_overrides": "none",
+          "model_size": 32886833664
+        }
+      ],
+      "client": {
+        "actions": {}
+      }
+    },
+    {
+      "job": "B3-ple-cpu-ram",
+      "layer": 2,
+      "group": "B lookup table",
+      "label": "resident in RAM on the CPU",
+      "status": "afgerond",
+      "wall_s": 39.06,
+      "batch_used": [
+        "256",
+        "128"
+      ],
+      "memory": {
+        "samples": 37,
+        "min_available_gib": 89.246,
+        "start_available_gib": 108.861,
+        "max_gtt_gib": 20.415,
+        "max_gpu_busy": 99
+      },
+      "bench": [
+        {
+          "build_number": 13023,
+          "build_commit": "7258196bf",
+          "backends": "Vulkan",
+          "n_batch": 256,
+          "n_ubatch": 128,
+          "type_k": "f16",
+          "type_v": "f16",
+          "n_prompt": 512,
+          "n_gen": 0,
+          "n_depth": 0,
+          "avg_ts": 905.367884,
+          "stddev_ts": 36.572872,
+          "samples_ts": [
+            865.173,
+            936.684,
+            914.246
+          ],
+          "load_mode": "mmap",
+          "lazy_mode": "off",
+          "tensor_buft_overrides": "per_layer_token_embd=CPU",
+          "model_size": 32886833664
+        },
+        {
+          "build_number": 13023,
+          "build_commit": "7258196bf",
+          "backends": "Vulkan",
+          "n_batch": 256,
+          "n_ubatch": 128,
+          "type_k": "f16",
+          "type_v": "f16",
+          "n_prompt": 0,
+          "n_gen": 128,
+          "n_depth": 0,
+          "avg_ts": 50.103204,
+          "stddev_ts": 0.155818,
+          "samples_ts": [
+            49.968,
+            50.0679,
+            50.2736
+          ],
+          "load_mode": "mmap",
+          "lazy_mode": "off",
+          "tensor_buft_overrides": "per_layer_token_embd=CPU",
+          "model_size": 32886833664
+        }
+      ],
+      "client": {
+        "actions": {}
+      }
+    },
+    {
+      "job": "B4-ple-cpu-lazy",
+      "layer": 2,
+      "group": "B lookup table",
+      "label": "lazy on the CPU (64 GB recipe)",
+      "status": "afgerond",
+      "wall_s": 29.07,
+      "batch_used": [
+        "256",
+        "128"
+      ],
+      "memory": {
+        "samples": 28,
+        "min_available_gib": 89.308,
+        "start_available_gib": 109.242,
+        "max_gtt_gib": 20.411,
+        "max_gpu_busy": 96
+      },
+      "bench": [
+        {
+          "build_number": 13023,
+          "build_commit": "7258196bf",
+          "backends": "Vulkan",
+          "n_batch": 256,
+          "n_ubatch": 128,
+          "type_k": "f16",
+          "type_v": "f16",
+          "n_prompt": 512,
+          "n_gen": 0,
+          "n_depth": 0,
+          "avg_ts": 896.052004,
+          "stddev_ts": 10.789461,
+          "samples_ts": [
+            883.738,
+            900.572,
+            903.846
+          ],
+          "load_mode": "mmap",
+          "lazy_mode": "on",
+          "tensor_buft_overrides": "per_layer_token_embd=CPU",
+          "model_size": 32886833664
+        },
+        {
+          "build_number": 13023,
+          "build_commit": "7258196bf",
+          "backends": "Vulkan",
+          "n_batch": 256,
+          "n_ubatch": 128,
+          "type_k": "f16",
+          "type_v": "f16",
+          "n_prompt": 0,
+          "n_gen": 128,
+          "n_depth": 0,
+          "avg_ts": 49.213744,
+          "stddev_ts": 0.082874,
+          "samples_ts": [
+            49.2558,
+            49.2672,
+            49.1183
+          ],
+          "load_mode": "mmap",
+          "lazy_mode": "on",
+          "tensor_buft_overrides": "per_layer_token_embd=CPU",
+          "model_size": 32886833664
+        }
+      ],
+      "client": {
+        "actions": {}
+      }
+    },
+    {
+      "job": "C-batch-256-128",
+      "layer": 2,
+      "group": "C batch",
+      "label": "b256/ub128",
+      "status": "afgerond",
+      "wall_s": 73.06,
+      "batch_used": [
+        "256",
+        "128"
+      ],
+      "memory": {
+        "samples": 69,
+        "min_available_gib": 88.955,
+        "start_available_gib": 109.272,
+        "max_gtt_gib": 20.796,
+        "max_gpu_busy": 100
+      },
+      "bench": [
+        {
+          "build_number": 13023,
+          "build_commit": "7258196bf",
+          "backends": "Vulkan",
+          "n_batch": 256,
+          "n_ubatch": 128,
+          "type_k": "f16",
+          "type_v": "f16",
+          "n_prompt": 4096,
+          "n_gen": 0,
+          "n_depth": 0,
+          "avg_ts": 943.827452,
+          "stddev_ts": 15.189583,
+          "samples_ts": [
+            954.568,
+            933.087
+          ],
+          "load_mode": "mmap",
+          "lazy_mode": "auto",
+          "tensor_buft_overrides": "none",
+          "model_size": 32886833664
+        },
+        {
+          "build_number": 13023,
+          "build_commit": "7258196bf",
+          "backends": "Vulkan",
+          "n_batch": 256,
+          "n_ubatch": 128,
+          "type_k": "f16",
+          "type_v": "f16",
+          "n_prompt": 16384,
+          "n_gen": 0,
+          "n_depth": 0,
+          "avg_ts": 878.183275,
+          "stddev_ts": 1.822085,
+          "samples_ts": [
+            879.472,
+            876.895
+          ],
+          "load_mode": "mmap",
+          "lazy_mode": "auto",
+          "tensor_buft_overrides": "none",
+          "model_size": 32886833664
+        }
+      ],
+      "client": {
+        "actions": {}
+      }
+    },
+    {
+      "job": "C-batch-1024-512",
+      "layer": 2,
+      "group": "C batch",
+      "label": "b1024/ub512",
+      "status": "afgerond",
+      "wall_s": 54.58,
+      "batch_used": [
+        "1024",
+        "512"
+      ],
+      "memory": {
+        "samples": 51,
+        "min_available_gib": 88.075,
+        "start_available_gib": 109.221,
+        "max_gtt_gib": 21.27,
+        "max_gpu_busy": 100
+      },
+      "bench": [
+        {
+          "build_number": 13023,
+          "build_commit": "7258196bf",
+          "backends": "Vulkan",
+          "n_batch": 1024,
+          "n_ubatch": 512,
+          "type_k": "f16",
+          "type_v": "f16",
+          "n_prompt": 4096,
+          "n_gen": 0,
+          "n_depth": 0,
+          "avg_ts": 1340.906054,
+          "stddev_ts": 5.76994,
+          "samples_ts": [
+            1344.99,
+            1336.83
+          ],
+          "load_mode": "mmap",
+          "lazy_mode": "auto",
+          "tensor_buft_overrides": "none",
+          "model_size": 32886833664
+        },
+        {
+          "build_number": 13023,
+          "build_commit": "7258196bf",
+          "backends": "Vulkan",
+          "n_batch": 1024,
+          "n_ubatch": 512,
+          "type_k": "f16",
+          "type_v": "f16",
+          "n_prompt": 16384,
+          "n_gen": 0,
+          "n_depth": 0,
+          "avg_ts": 1204.410384,
+          "stddev_ts": 3.134355,
+          "samples_ts": [
+            1206.63,
+            1202.19
+          ],
+          "load_mode": "mmap",
+          "lazy_mode": "auto",
+          "tensor_buft_overrides": "none",
+          "model_size": 32886833664
+        }
+      ],
+      "client": {
+        "actions": {}
+      }
+    },
+    {
+      "job": "C-batch-2048-512",
+      "layer": 2,
+      "group": "C batch",
+      "label": "b2048/ub512",
+      "status": "afgerond",
+      "wall_s": 55.06,
+      "batch_used": [
+        "2048",
+        "512"
+      ],
+      "memory": {
+        "samples": 52,
+        "min_available_gib": 87.713,
+        "start_available_gib": 108.805,
+        "max_gtt_gib": 21.27,
+        "max_gpu_busy": 100
+      },
+      "bench": [
+        {
+          "build_number": 13023,
+          "build_commit": "7258196bf",
+          "backends": "Vulkan",
+          "n_batch": 2048,
+          "n_ubatch": 512,
+          "type_k": "f16",
+          "type_v": "f16",
+          "n_prompt": 4096,
+          "n_gen": 0,
+          "n_depth": 0,
+          "avg_ts": 1343.3803,
+          "stddev_ts": 6.544772,
+          "samples_ts": [
+            1348.01,
+            1338.75
+          ],
+          "load_mode": "mmap",
+          "lazy_mode": "auto",
+          "tensor_buft_overrides": "none",
+          "model_size": 32886833664
+        },
+        {
+          "build_number": 13023,
+          "build_commit": "7258196bf",
+          "backends": "Vulkan",
+          "n_batch": 2048,
+          "n_ubatch": 512,
+          "type_k": "f16",
+          "type_v": "f16",
+          "n_prompt": 16384,
+          "n_gen": 0,
+          "n_depth": 0,
+          "avg_ts": 1181.168169,
+          "stddev_ts": 34.409638,
+          "samples_ts": [
+            1156.84,
+            1205.5
+          ],
+          "load_mode": "mmap",
+          "lazy_mode": "auto",
+          "tensor_buft_overrides": "none",
+          "model_size": 32886833664
+        }
+      ],
+      "client": {
+        "actions": {}
+      }
+    },
+    {
+      "job": "C-batch-2048-1024",
+      "layer": 2,
+      "group": "C batch",
+      "label": "b2048/ub1024",
+      "status": "afgerond",
+      "wall_s": 51.57,
+      "batch_used": [
+        "2048",
+        "1024"
+      ],
+      "memory": {
+        "samples": 48,
+        "min_available_gib": 87.401,
+        "start_available_gib": 108.628,
+        "max_gtt_gib": 21.805,
+        "max_gpu_busy": 100
+      },
+      "bench": [
+        {
+          "build_number": 13023,
+          "build_commit": "7258196bf",
+          "backends": "Vulkan",
+          "n_batch": 2048,
+          "n_ubatch": 1024,
+          "type_k": "f16",
+          "type_v": "f16",
+          "n_prompt": 4096,
+          "n_gen": 0,
+          "n_depth": 0,
+          "avg_ts": 1419.741767,
+          "stddev_ts": 4.339428,
+          "samples_ts": [
+            1422.81,
+            1416.67
+          ],
+          "load_mode": "mmap",
+          "lazy_mode": "auto",
+          "tensor_buft_overrides": "none",
+          "model_size": 32886833664
+        },
+        {
+          "build_number": 13023,
+          "build_commit": "7258196bf",
+          "backends": "Vulkan",
+          "n_batch": 2048,
+          "n_ubatch": 1024,
+          "type_k": "f16",
+          "type_v": "f16",
+          "n_prompt": 16384,
+          "n_gen": 0,
+          "n_depth": 0,
+          "avg_ts": 1282.481575,
+          "stddev_ts": 0.552574,
+          "samples_ts": [
+            1282.09,
+            1282.87
+          ],
+          "load_mode": "mmap",
+          "lazy_mode": "auto",
+          "tensor_buft_overrides": "none",
+          "model_size": 32886833664
+        }
+      ],
+      "client": {
+        "actions": {}
+      }
+    },
+    {
+      "job": "C-batch-2048-2048",
+      "layer": 2,
+      "group": "C batch",
+      "label": "b2048/ub2048",
+      "status": "afgerond",
+      "wall_s": 50.07,
+      "batch_used": [
+        "2048",
+        "2048"
+      ],
+      "memory": {
+        "samples": 47,
+        "min_available_gib": 86.114,
+        "start_available_gib": 108.794,
+        "max_gtt_gib": 23.463,
+        "max_gpu_busy": 100
+      },
+      "bench": [
+        {
+          "build_number": 13023,
+          "build_commit": "7258196bf",
+          "backends": "Vulkan",
+          "n_batch": 2048,
+          "n_ubatch": 2048,
+          "type_k": "f16",
+          "type_v": "f16",
+          "n_prompt": 4096,
+          "n_gen": 0,
+          "n_depth": 0,
+          "avg_ts": 1474.104289,
+          "stddev_ts": 1.813967,
+          "samples_ts": [
+            1472.82,
+            1475.39
+          ],
+          "load_mode": "mmap",
+          "lazy_mode": "auto",
+          "tensor_buft_overrides": "none",
+          "model_size": 32886833664
+        },
+        {
+          "build_number": 13023,
+          "build_commit": "7258196bf",
+          "backends": "Vulkan",
+          "n_batch": 2048,
+          "n_ubatch": 2048,
+          "type_k": "f16",
+          "type_v": "f16",
+          "n_prompt": 16384,
+          "n_gen": 0,
+          "n_depth": 0,
+          "avg_ts": 1328.719529,
+          "stddev_ts": 1.985417,
+          "samples_ts": [
+            1330.12,
+            1327.32
+          ],
+          "load_mode": "mmap",
+          "lazy_mode": "auto",
+          "tensor_buft_overrides": "none",
+          "model_size": 32886833664
+        }
+      ],
+      "client": {
+        "actions": {}
+      }
+    },
+    {
+      "job": "D-kv-f16-depth",
+      "layer": 2,
+      "group": "D kv cache",
+      "label": "f16",
+      "status": "afgerond",
+      "wall_s": 116.58,
+      "batch_used": [
+        "2048",
+        "2048"
+      ],
+      "memory": {
+        "samples": 109,
+        "min_available_gib": 83.022,
+        "start_available_gib": 109.209,
+        "max_gtt_gib": 25.968,
+        "max_gpu_busy": 100
+      },
+      "bench": [
+        {
+          "build_number": 13023,
+          "build_commit": "7258196bf",
+          "backends": "Vulkan",
+          "n_batch": 2048,
+          "n_ubatch": 2048,
+          "type_k": "f16",
+          "type_v": "f16",
+          "n_prompt": 512,
+          "n_gen": 0,
+          "n_depth": 32768,
+          "avg_ts": 849.110285,
+          "stddev_ts": 2.680343,
+          "samples_ts": [
+            851.006,
+            847.215
+          ],
+          "load_mode": "mmap",
+          "lazy_mode": "auto",
+          "tensor_buft_overrides": "none",
+          "model_size": 32886833664
+        },
+        {
+          "build_number": 13023,
+          "build_commit": "7258196bf",
+          "backends": "Vulkan",
+          "n_batch": 2048,
+          "n_ubatch": 2048,
+          "type_k": "f16",
+          "type_v": "f16",
+          "n_prompt": 0,
+          "n_gen": 128,
+          "n_depth": 32768,
+          "avg_ts": 45.039997,
+          "stddev_ts": 0.087212,
+          "samples_ts": [
+            45.1017,
+            44.9783
+          ],
+          "load_mode": "mmap",
+          "lazy_mode": "auto",
+          "tensor_buft_overrides": "none",
+          "model_size": 32886833664
+        },
+        {
+          "build_number": 13023,
+          "build_commit": "7258196bf",
+          "backends": "Vulkan",
+          "n_batch": 2048,
+          "n_ubatch": 2048,
+          "type_k": "f16",
+          "type_v": "f16",
+          "n_prompt": 512,
+          "n_gen": 0,
+          "n_depth": 65536,
+          "avg_ts": 667.22223,
+          "stddev_ts": 9.760359,
+          "samples_ts": [
+            674.124,
+            660.321
+          ],
+          "load_mode": "mmap",
+          "lazy_mode": "auto",
+          "tensor_buft_overrides": "none",
+          "model_size": 32886833664
+        },
+        {
+          "build_number": 13023,
+          "build_commit": "7258196bf",
+          "backends": "Vulkan",
+          "n_batch": 2048,
+          "n_ubatch": 2048,
+          "type_k": "f16",
+          "type_v": "f16",
+          "n_prompt": 0,
+          "n_gen": 128,
+          "n_depth": 65536,
+          "avg_ts": 41.046083,
+          "stddev_ts": 0.031656,
+          "samples_ts": [
+            41.0237,
+            41.0685
+          ],
+          "load_mode": "mmap",
+          "lazy_mode": "auto",
+          "tensor_buft_overrides": "none",
+          "model_size": 32886833664
+        }
+      ],
+      "client": {
+        "actions": {}
+      }
+    },
+    {
+      "job": "D-kv-q8_0-depth",
+      "layer": 2,
+      "group": "D kv cache",
+      "label": "q8_0",
+      "status": "afgerond",
+      "wall_s": 116.07,
+      "batch_used": [
+        "2048",
+        "2048"
+      ],
+      "memory": {
+        "samples": 108,
+        "min_available_gib": 84.643,
+        "start_available_gib": 110.075,
+        "max_gtt_gib": 25.106,
+        "max_gpu_busy": 100
+      },
+      "bench": [
+        {
+          "build_number": 13023,
+          "build_commit": "7258196bf",
+          "backends": "Vulkan",
+          "n_batch": 2048,
+          "n_ubatch": 2048,
+          "type_k": "q8_0",
+          "type_v": "q8_0",
+          "n_prompt": 512,
+          "n_gen": 0,
+          "n_depth": 32768,
+          "avg_ts": 848.300886,
+          "stddev_ts": 5.1127,
+          "samples_ts": [
+            851.916,
+            844.686
+          ],
+          "load_mode": "mmap",
+          "lazy_mode": "auto",
+          "tensor_buft_overrides": "none",
+          "model_size": 32886833664
+        },
+        {
+          "build_number": 13023,
+          "build_commit": "7258196bf",
+          "backends": "Vulkan",
+          "n_batch": 2048,
+          "n_ubatch": 2048,
+          "type_k": "q8_0",
+          "type_v": "q8_0",
+          "n_prompt": 0,
+          "n_gen": 128,
+          "n_depth": 32768,
+          "avg_ts": 45.652975,
+          "stddev_ts": 1.046024,
+          "samples_ts": [
+            44.9133,
+            46.3926
+          ],
+          "load_mode": "mmap",
+          "lazy_mode": "auto",
+          "tensor_buft_overrides": "none",
+          "model_size": 32886833664
+        },
+        {
+          "build_number": 13023,
+          "build_commit": "7258196bf",
+          "backends": "Vulkan",
+          "n_batch": 2048,
+          "n_ubatch": 2048,
+          "type_k": "q8_0",
+          "type_v": "q8_0",
+          "n_prompt": 512,
+          "n_gen": 0,
+          "n_depth": 65536,
+          "avg_ts": 682.190754,
+          "stddev_ts": 12.559991,
+          "samples_ts": [
+            691.072,
+            673.309
+          ],
+          "load_mode": "mmap",
+          "lazy_mode": "auto",
+          "tensor_buft_overrides": "none",
+          "model_size": 32886833664
+        },
+        {
+          "build_number": 13023,
+          "build_commit": "7258196bf",
+          "backends": "Vulkan",
+          "n_batch": 2048,
+          "n_ubatch": 2048,
+          "type_k": "q8_0",
+          "type_v": "q8_0",
+          "n_prompt": 0,
+          "n_gen": 128,
+          "n_depth": 65536,
+          "avg_ts": 43.991258,
+          "stddev_ts": 0.022522,
+          "samples_ts": [
+            44.0072,
+            43.9753
+          ],
+          "load_mode": "mmap",
+          "lazy_mode": "auto",
+          "tensor_buft_overrides": "none",
+          "model_size": 32886833664
+        }
+      ],
+      "client": {
+        "actions": {}
+      }
+    },
+    {
+      "job": "D5-ctx32k-q8kv",
+      "layer": 2,
+      "group": "D kv quality",
+      "label": "32K q8_0 KV, b256/ub128 (pair with laag-1 14-ctx-32k f16)",
+      "status": "afgerond",
+      "wall_s": 312.75,
+      "batch_used": [
+        "256",
+        "128"
+      ],
+      "memory": {
+        "samples": 281,
+        "min_available_gib": 89.276,
+        "start_available_gib": 110.166,
+        "max_gtt_gib": 20.9,
+        "max_gpu_busy": 100
+      },
+      "bench": null,
+      "client": {
+        "ready_s": 4.01,
+        "actions": {
+          "context": {
+            "speed": {
+              "n": 3,
+              "correct": 0,
+              "ttft": [
+                47.04,
+                46.68,
+                47.2
+              ],
+              "pp": [
+                696.7,
+                702.0,
+                694.3
+              ],
+              "tg": [
+                42.63,
+                42.19,
+                42.53
+              ]
+            },
+            "lookup": {
+              "n": 3,
+              "correct": 0,
+              "ttft": [
+                46.72,
+                46.94,
+                47.49
+              ],
+              "pp": [
+                701.4,
+                698.2,
+                690.1
+              ],
+              "tg": [
+                42.94,
+                42.83,
+                42.46
+              ]
+            },
+            "follow-up": {
+              "n": 3,
+              "correct": 0,
+              "ttft": [
+                0.3,
+                0.29,
+                0.3
+              ],
+              "pp": [
+                452.6,
+                467.6,
+                455.4
+              ],
+              "tg": [
+                42.87,
+                43.11,
+                42.9
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "job": "D6-ctx64k-f16",
+      "layer": 2,
+      "group": "D kv quality",
+      "label": "64K f16 KV, b256/ub128",
+      "status": "afgerond",
+      "wall_s": 646.48,
+      "batch_used": [
+        "256",
+        "128"
+      ],
+      "memory": {
+        "samples": 592,
+        "min_available_gib": 85.838,
+        "start_available_gib": 110.095,
+        "max_gtt_gib": 22.032,
+        "max_gpu_busy": 100
+      },
+      "bench": null,
+      "client": {
+        "ready_s": 5.01,
+        "actions": {
+          "context": {
+            "speed": {
+              "n": 3,
+              "correct": 0,
+              "ttft": [
+                101.19,
+                103.68,
+                101.66
+              ],
+              "pp": [
+                647.8,
+                632.2,
+                644.8
+              ],
+              "tg": [
+                38.8,
+                39.16,
+                38.67
+              ]
+            },
+            "lookup": {
+              "n": 3,
+              "correct": 0,
+              "ttft": [
+                103.13,
+                101.47,
+                102.42
+              ],
+              "pp": [
+                635.6,
+                646.0,
+                640.0
+              ],
+              "tg": [
+                40.05,
+                39.71,
+                39.56
+              ]
+            },
+            "follow-up": {
+              "n": 3,
+              "correct": 0,
+              "ttft": [
+                0.32,
+                0.32,
+                0.32
+              ],
+              "pp": [
+                423.1,
+                427.7,
+                426.3
+              ],
+              "tg": [
+                40.01,
+                39.61,
+                39.78
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "job": "D7-ctx64k-q8kv",
+      "layer": 2,
+      "group": "D kv quality",
+      "label": "64K q8_0 KV, b256/ub128",
+      "status": "afgerond",
+      "wall_s": 627.62,
+      "batch_used": [
+        "256",
+        "128"
+      ],
+      "memory": {
+        "samples": 573,
+        "min_available_gib": 86.655,
+        "start_available_gib": 109.089,
+        "max_gtt_gib": 21.397,
+        "max_gpu_busy": 100
+      },
+      "bench": null,
+      "client": {
+        "ready_s": 4.01,
+        "actions": {
+          "context": {
+            "speed": {
+              "n": 3,
+              "correct": 0,
+              "ttft": [
+                106.06,
+                103.48,
+                84.64
+              ],
+              "pp": [
+                618.0,
+                633.4,
+                774.5
+              ],
+              "tg": [
+                40.37,
+                41.02,
+                44.36
+              ]
+            },
+            "lookup": {
+              "n": 3,
+              "correct": 0,
+              "ttft": [
+                104.15,
+                104.08,
+                94.27
+              ],
+              "pp": [
+                629.3,
+                629.8,
+                695.3
+              ],
+              "tg": [
+                40.74,
+                41.16,
+                42.94
+              ]
+            },
+            "follow-up": {
+              "n": 3,
+              "correct": 0,
+              "ttft": [
+                0.34,
+                0.34,
+                0.26
+              ],
+              "pp": [
+                408.1,
+                413.8,
+                545.2
+              ],
+              "tg": [
+                41.46,
+                41.1,
+                43.67
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "job": "D8-ctx32k-f16-bestbatch",
+      "layer": 2,
+      "group": "D kv quality",
+      "label": "32K f16 KV with the best batch from C",
+      "status": "afgerond",
+      "wall_s": 201.92,
+      "batch_used": [
+        "2048",
+        "2048"
+      ],
+      "memory": {
+        "samples": 176,
+        "min_available_gib": 87.159,
+        "start_available_gib": 108.783,
+        "max_gtt_gib": 22.222,
+        "max_gpu_busy": 100
+      },
+      "bench": null,
+      "client": {
+        "ready_s": 4.01,
+        "actions": {
+          "context": {
+            "speed": {
+              "n": 3,
+              "correct": 0,
+              "ttft": [
+                27.62,
+                27.51,
+                27.53
+              ],
+              "pp": [
+                1186.5,
+                1191.3,
+                1190.8
+              ],
+              "tg": [
+                41.09,
+                41.16,
+                41.32
+              ]
+            },
+            "lookup": {
+              "n": 3,
+              "correct": 0,
+              "ttft": [
+                27.61,
+                27.6,
+                27.64
+              ],
+              "pp": [
+                1187.1,
+                1188.0,
+                1185.8
+              ],
+              "tg": [
+                41.81,
+                41.83,
+                41.06
+              ]
+            },
+            "follow-up": {
+              "n": 3,
+              "correct": 0,
+              "ttft": [
+                2.08,
+                2.08,
+                2.09
+              ],
+              "pp": [
+                986.8,
+                988.8,
+                984.1
+              ],
+              "tg": [
+                42.38,
+                42.01,
+                41.87
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "job": "E-mtp-ggml-0",
+      "layer": 2,
+      "group": "E mtp",
+      "label": "ggml Q4_K_M, MTP 0",
+      "status": "afgerond",
+      "wall_s": 114.92,
+      "batch_used": [
+        "256",
+        "128"
+      ],
+      "memory": {
+        "samples": 95,
+        "min_available_gib": 88.501,
+        "start_available_gib": 109.114,
+        "max_gtt_gib": 20.762,
+        "max_gpu_busy": 93
+      },
+      "bench": null,
+      "client": {
+        "ready_s": 4.01,
+        "actions": {
+          "speed": {
+            "short": {
+              "tg": [
+                46.75,
+                47.56
+              ],
+              "pp": [
+                175.9,
+                171.0
+              ],
+              "draft_n": 0,
+              "draft_accepted": 0
+            },
+            "code": {
+              "tg": [
+                46.03,
+                47.68
+              ],
+              "pp": [
+                272.0,
+                278.7
+              ],
+              "draft_n": 0,
+              "draft_accepted": 0
+            },
+            "prose": {
+              "tg": [
+                45.88,
+                46.67
+              ],
+              "pp": [
+                214.6,
+                218.9
+              ],
+              "draft_n": 0,
+              "draft_accepted": 0
+            }
+          },
+          "tasks": {
+            "exit": 0,
+            "rows": 9,
+            "summary": {
+              "short": {
+                "pass": 0,
+                "n": 3,
+                "times_correct": []
+              },
+              "code": {
+                "pass": 1,
+                "n": 3,
+                "times_correct": [
+                  4.84
+                ]
+              },
+              "prose": {
+                "pass": 2,
+                "n": 3,
+                "times_correct": [
+                  16.93,
+                  16.84
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "job": "E-mtp-ggml-1",
+      "layer": 2,
+      "group": "E mtp",
+      "label": "ggml Q4_K_M, MTP 1",
+      "status": "afgerond",
+      "wall_s": 100.57,
+      "batch_used": [
+        "256",
+        "128"
+      ],
+      "memory": {
+        "samples": 82,
+        "min_available_gib": 86.983,
+        "start_available_gib": 109.142,
+        "max_gtt_gib": 22.235,
+        "max_gpu_busy": 91
+      },
+      "bench": null,
+      "client": {
+        "ready_s": 6.01,
+        "actions": {
+          "speed": {
+            "short": {
+              "tg": [
+                58.54,
+                54.75
+              ],
+              "pp": [
+                145.3,
+                165.3
+              ],
+              "draft_n": 93,
+              "draft_accepted": 70
+            },
+            "code": {
+              "tg": [
+                63.44,
+                64.96
+              ],
+              "pp": [
+                253.5,
+                261.6
+              ],
+              "draft_n": 120,
+              "draft_accepted": 115
+            },
+            "prose": {
+              "tg": [
+                51.54,
+                54.39
+              ],
+              "pp": [
+                197.9,
+                199.3
+              ],
+              "draft_n": 256,
+              "draft_accepted": 151
+            }
+          },
+          "tasks": {
+            "exit": 0,
+            "rows": 9,
+            "summary": {
+              "short": {
+                "pass": 0,
+                "n": 3,
+                "times_correct": []
+              },
+              "code": {
+                "pass": 0,
+                "n": 3,
+                "times_correct": []
+              },
+              "prose": {
+                "pass": 2,
+                "n": 3,
+                "times_correct": [
+                  15.08,
+                  16.08
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "job": "E-mtp-ggml-2",
+      "layer": 2,
+      "group": "E mtp",
+      "label": "ggml Q4_K_M, MTP 2",
+      "status": "afgerond",
+      "wall_s": 103.2,
+      "batch_used": [
+        "256",
+        "128"
+      ],
+      "memory": {
+        "samples": 84,
+        "min_available_gib": 86.974,
+        "start_available_gib": 109.001,
+        "max_gtt_gib": 22.236,
+        "max_gpu_busy": 90
+      },
+      "bench": null,
+      "client": {
+        "ready_s": 4.0,
+        "actions": {
+          "speed": {
+            "short": {
+              "tg": [
+                62.99,
+                57.48
+              ],
+              "pp": [
+                157.2,
+                162.0
+              ],
+              "draft_n": 158,
+              "draft_accepted": 90
+            },
+            "code": {
+              "tg": [
+                72.82,
+                73.24
+              ],
+              "pp": [
+                269.2,
+                260.3
+              ],
+              "draft_n": 188,
+              "draft_accepted": 155
+            },
+            "prose": {
+              "tg": [
+                47.27,
+                49.69
+              ],
+              "pp": [
+                204.6,
+                201.9
+              ],
+              "draft_n": 482,
+              "draft_accepted": 171
+            }
+          },
+          "tasks": {
+            "exit": 0,
+            "rows": 9,
+            "summary": {
+              "short": {
+                "pass": 0,
+                "n": 3,
+                "times_correct": []
+              },
+              "code": {
+                "pass": 1,
+                "n": 3,
+                "times_correct": [
+                  3.99
+                ]
+              },
+              "prose": {
+                "pass": 1,
+                "n": 3,
+                "times_correct": [
+                  16.58
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "job": "E-mtp-ggml-3",
+      "layer": 2,
+      "group": "E mtp",
+      "label": "ggml Q4_K_M, MTP 3",
+      "status": "afgerond",
+      "wall_s": 113.2,
+      "batch_used": [
+        "256",
+        "128"
+      ],
+      "memory": {
+        "samples": 93,
+        "min_available_gib": 86.683,
+        "start_available_gib": 109.082,
+        "max_gtt_gib": 22.239,
+        "max_gpu_busy": 93
+      },
+      "bench": null,
+      "client": {
+        "ready_s": 5.01,
+        "actions": {
+          "speed": {
+            "short": {
+              "tg": [
+                51.52,
+                53.73
+              ],
+              "pp": [
+                151.1,
+                168.8
+              ],
+              "draft_n": 228,
+              "draft_accepted": 89
+            },
+            "code": {
+              "tg": [
+                66.63,
+                67.87
+              ],
+              "pp": [
+                257.5,
+                266.9
+              ],
+              "draft_n": 252,
+              "draft_accepted": 152
+            },
+            "prose": {
+              "tg": [
+                45.49,
+                46.81
+              ],
+              "pp": [
+                203.1,
+                202.3
+              ],
+              "draft_n": 690,
+              "draft_accepted": 196
+            }
+          },
+          "tasks": {
+            "exit": 0,
+            "rows": 9,
+            "summary": {
+              "short": {
+                "pass": 0,
+                "n": 3,
+                "times_correct": []
+              },
+              "code": {
+                "pass": 1,
+                "n": 3,
+                "times_correct": [
+                  4.08
+                ]
+              },
+              "prose": {
+                "pass": 1,
+                "n": 3,
+                "times_correct": [
+                  17.17
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "job": "E-mtp-unsloth-0",
+      "layer": 2,
+      "group": "E mtp",
+      "label": "Unsloth UD-Q4_K_XL, built-in MTP 0",
+      "status": "afgerond",
+      "wall_s": 142.52,
+      "batch_used": [
+        "256",
+        "128"
+      ],
+      "memory": {
+        "samples": 121,
+        "min_available_gib": 85.7,
+        "start_available_gib": 108.877,
+        "max_gtt_gib": 23.581,
+        "max_gpu_busy": 94
+      },
+      "bench": null,
+      "client": {
+        "ready_s": 24.02,
+        "actions": {
+          "speed": {
+            "short": {
+              "tg": [
+                47.48,
+                47.82
+              ],
+              "pp": [
+                164.3,
+                171.0
+              ],
+              "draft_n": 0,
+              "draft_accepted": 0
+            },
+            "code": {
+              "tg": [
+                47.24,
+                49.34
+              ],
+              "pp": [
+                266.7,
+                272.7
+              ],
+              "draft_n": 0,
+              "draft_accepted": 0
+            },
+            "prose": {
+              "tg": [
+                47.05,
+                48.03
+              ],
+              "pp": [
+                205.6,
+                212.9
+              ],
+              "draft_n": 0,
+              "draft_accepted": 0
+            }
+          },
+          "tasks": {
+            "exit": 0,
+            "rows": 9,
+            "summary": {
+              "short": {
+                "pass": 0,
+                "n": 3,
+                "times_correct": []
+              },
+              "code": {
+                "pass": 1,
+                "n": 3,
+                "times_correct": [
+                  5.32
+                ]
+              },
+              "prose": {
+                "pass": 0,
+                "n": 3,
+                "times_correct": []
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "job": "E-mtp-unsloth-1",
+      "layer": 2,
+      "group": "E mtp",
+      "label": "Unsloth UD-Q4_K_XL, built-in MTP 1",
+      "status": "afgerond",
+      "wall_s": 111.34,
+      "batch_used": [
+        "256",
+        "128"
+      ],
+      "memory": {
+        "samples": 92,
+        "min_available_gib": 84.691,
+        "start_available_gib": 109.156,
+        "max_gtt_gib": 24.224,
+        "max_gpu_busy": 91
+      },
+      "bench": null,
+      "client": {
+        "ready_s": 5.01,
+        "actions": {
+          "speed": {
+            "short": {
+              "tg": [
+                59.1,
+                57.3
+              ],
+              "pp": [
+                94.0,
+                159.9
+              ],
+              "draft_n": 79,
+              "draft_accepted": 52
+            },
+            "code": {
+              "tg": [
+                66.0,
+                66.34
+              ],
+              "pp": [
+                260.8,
+                253.6
+              ],
+              "draft_n": 126,
+              "draft_accepted": 118
+            },
+            "prose": {
+              "tg": [
+                57.35,
+                55.9
+              ],
+              "pp": [
+                198.0,
+                197.5
+              ],
+              "draft_n": 255,
+              "draft_accepted": 161
+            }
+          },
+          "tasks": {
+            "exit": 0,
+            "rows": 9,
+            "summary": {
+              "short": {
+                "pass": 0,
+                "n": 3,
+                "times_correct": []
+              },
+              "code": {
+                "pass": 0,
+                "n": 3,
+                "times_correct": []
+              },
+              "prose": {
+                "pass": 1,
+                "n": 3,
+                "times_correct": [
+                  14.64
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "job": "E-mtp-unsloth-2",
+      "layer": 2,
+      "group": "E mtp",
+      "label": "Unsloth UD-Q4_K_XL, built-in MTP 2",
+      "status": "afgerond",
+      "wall_s": 105.59,
+      "batch_used": [
+        "256",
+        "128"
+      ],
+      "memory": {
+        "samples": 87,
+        "min_available_gib": 86.179,
+        "start_available_gib": 108.897,
+        "max_gtt_gib": 24.221,
+        "max_gpu_busy": 90
+      },
+      "bench": null,
+      "client": {
+        "ready_s": 7.01,
+        "actions": {
+          "speed": {
+            "short": {
+              "tg": [
+                58.26,
+                55.2
+              ],
+              "pp": [
+                146.5,
+                160.5
+              ],
+              "draft_n": 164,
+              "draft_accepted": 76
+            },
+            "code": {
+              "tg": [
+                78.05,
+                77.57
+              ],
+              "pp": [
+                257.1,
+                257.4
+              ],
+              "draft_n": 184,
+              "draft_accepted": 150
+            },
+            "prose": {
+              "tg": [
+                52.85,
+                54.12
+              ],
+              "pp": [
+                198.9,
+                201.6
+              ],
+              "draft_n": 484,
+              "draft_accepted": 184
+            }
+          },
+          "tasks": {
+            "exit": 0,
+            "rows": 9,
+            "summary": {
+              "short": {
+                "pass": 0,
+                "n": 3,
+                "times_correct": []
+              },
+              "code": {
+                "pass": 0,
+                "n": 3,
+                "times_correct": []
+              },
+              "prose": {
+                "pass": 0,
+                "n": 3,
+                "times_correct": []
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "job": "E-mtp-unsloth-3",
+      "layer": 2,
+      "group": "E mtp",
+      "label": "Unsloth UD-Q4_K_XL, built-in MTP 3",
+      "status": "afgerond",
+      "wall_s": 124.86,
+      "batch_used": [
+        "256",
+        "128"
+      ],
+      "memory": {
+        "samples": 104,
+        "min_available_gib": 86.441,
+        "start_available_gib": 110.262,
+        "max_gtt_gib": 24.225,
+        "max_gpu_busy": 91
+      },
+      "bench": null,
+      "client": {
+        "ready_s": 5.21,
+        "actions": {
+          "speed": {
+            "short": {
+              "tg": [
+                53.14,
+                53.99
+              ],
+              "pp": [
+                136.4,
+                161.8
+              ],
+              "draft_n": 213,
+              "draft_accepted": 77
+            },
+            "code": {
+              "tg": [
+                69.47,
+                71.92
+              ],
+              "pp": [
+                254.0,
+                255.4
+              ],
+              "draft_n": 261,
+              "draft_accepted": 155
+            },
+            "prose": {
+              "tg": [
+                49.37,
+                50.37
+              ],
+              "pp": [
+                199.9,
+                195.5
+              ],
+              "draft_n": 648,
+              "draft_accepted": 190
+            }
+          },
+          "tasks": {
+            "exit": 0,
+            "rows": 9,
+            "summary": {
+              "short": {
+                "pass": 0,
+                "n": 3,
+                "times_correct": []
+              },
+              "code": {
+                "pass": 0,
+                "n": 3,
+                "times_correct": []
+              },
+              "prose": {
+                "pass": 0,
+                "n": 3,
+                "times_correct": []
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "job": "E-mtp-ollama",
+      "layer": 2,
+      "group": "E mtp",
+      "label": "Ollama 0.40.21 Vulkan",
+      "status": "mislukt",
+      "wall_s": 111.4,
+      "batch_used": null,
+      "memory": {
+        "samples": 92,
+        "min_available_gib": 90.507,
+        "start_available_gib": 110.299,
+        "max_gtt_gib": 22.638,
+        "max_gpu_busy": 95
+      },
+      "bench": null,
+      "client": {
+        "ready_s": 1.0,
+        "actions": {},
+        "note": "post-check context mismatch (4096 vs expected 2048); 24 responses recorded"
+      },
+      "ollama_per_draft_task_tps": {
+        "0": {
+          "code": {
+            "repeats": [
+              62.22,
+              65.33
+            ],
+            "mean": 63.77
+          },
+          "prose": {
+            "repeats": [
+              63.31,
+              63.95
+            ],
+            "mean": 63.63
+          },
+          "short": {
+            "repeats": [
+              62.9,
+              64.4
+            ],
+            "mean": 63.65
+          }
+        },
+        "1": {
+          "code": {
+            "repeats": [
+              88.39,
+              86.92
+            ],
+            "mean": 87.66
+          },
+          "prose": {
+            "repeats": [
+              72.11,
+              73.62
+            ],
+            "mean": 72.87
+          },
+          "short": {
+            "repeats": [
+              65.42,
+              81.47
+            ],
+            "mean": 73.44
+          }
+        },
+        "2": {
+          "code": {
+            "repeats": [
+              90.87,
+              91.83
+            ],
+            "mean": 91.35
+          },
+          "prose": {
+            "repeats": [
+              66.29,
+              64.65
+            ],
+            "mean": 65.47
+          },
+          "short": {
+            "repeats": [
+              79.44,
+              75.9
+            ],
+            "mean": 77.67
+          }
+        },
+        "4": {
+          "code": {
+            "repeats": [
+              70.02,
+              71.55
+            ],
+            "mean": 70.78
+          },
+          "prose": {
+            "repeats": [
+              49.38,
+              50.55
+            ],
+            "mean": 49.97
+          },
+          "short": {
+            "repeats": [
+              54.18,
+              57.96
+            ],
+            "mean": 56.07
+          }
+        }
+      }
+    },
+    {
+      "job": "F-think-on-core",
+      "layer": 2,
+      "group": "F thinking",
+      "label": "Q4, thinking on, 6144-token cap",
+      "status": "afgerond",
+      "wall_s": 327.05,
+      "batch_used": [
+        "256",
+        "128"
+      ],
+      "memory": {
+        "samples": 290,
+        "min_available_gib": 93.21,
+        "start_available_gib": 113.766,
+        "max_gtt_gib": 20.784,
+        "max_gpu_busy": 100
+      },
+      "bench": null,
+      "client": {
+        "ready_s": 4.01,
+        "actions": {
+          "tasks": {
+            "exit": 0,
+            "rows": 12,
+            "summary": {
+              "document": {
+                "pass": 3,
+                "n": 3,
+                "times_correct": [
+                  19.77,
+                  18.85,
+                  88.23
+                ]
+              },
+              "code": {
+                "pass": 1,
+                "n": 3,
+                "times_correct": [
+                  42.54
+                ]
+              },
+              "tool": {
+                "pass": 3,
+                "n": 3,
+                "times_correct": [
+                  6.33,
+                  4.14,
+                  3.85
+                ]
+              },
+              "short": {
+                "pass": 0,
+                "n": 3,
+                "times_correct": []
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "job": "Q1-q8-bench",
+      "layer": 3,
+      "group": "Q q8",
+      "label": "Q8_0 matched",
+      "status": "afgerond",
+      "wall_s": 48.07,
+      "batch_used": [
+        "256",
+        "128"
+      ],
+      "memory": {
+        "samples": 45,
+        "min_available_gib": 80.531,
+        "start_available_gib": 113.995,
+        "max_gtt_gib": 35.425,
+        "max_gpu_busy": 96
+      },
+      "bench": [
+        {
+          "build_number": 13023,
+          "build_commit": "7258196bf",
+          "backends": "Vulkan",
+          "n_batch": 256,
+          "n_ubatch": 128,
+          "type_k": "f16",
+          "type_v": "f16",
+          "n_prompt": 512,
+          "n_gen": 0,
+          "n_depth": 0,
+          "avg_ts": 843.694759,
+          "stddev_ts": 13.60936,
+          "samples_ts": [
+            828.85,
+            846.651,
+            855.583
+          ],
+          "load_mode": "mmap",
+          "lazy_mode": "auto",
+          "tensor_buft_overrides": "none",
+          "model_size": 48992961024
+        },
+        {
+          "build_number": 13023,
+          "build_commit": "7258196bf",
+          "backends": "Vulkan",
+          "n_batch": 256,
+          "n_ubatch": 128,
+          "type_k": "f16",
+          "type_v": "f16",
+          "n_prompt": 0,
+          "n_gen": 128,
+          "n_depth": 0,
+          "avg_ts": 44.141034,
+          "stddev_ts": 0.088539,
+          "samples_ts": [
+            44.2432,
+            44.0863,
+            44.0936
+          ],
+          "load_mode": "mmap",
+          "lazy_mode": "auto",
+          "tensor_buft_overrides": "none",
+          "model_size": 48992961024
+        }
+      ],
+      "client": {
+        "actions": {}
+      }
+    },
+    {
+      "job": "Q2-q8-longprompt",
+      "layer": 3,
+      "group": "Q q8",
+      "label": "Q8_0 16K prompt",
+      "status": "afgerond",
+      "wall_s": 44.58,
+      "batch_used": [
+        "2048",
+        "2048"
+      ],
+      "memory": {
+        "samples": 42,
+        "min_available_gib": 77.138,
+        "start_available_gib": 115.33,
+        "max_gtt_gib": 38.463,
+        "max_gpu_busy": 100
+      },
+      "bench": [
+        {
+          "build_number": 13023,
+          "build_commit": "7258196bf",
+          "backends": "Vulkan",
+          "n_batch": 2048,
+          "n_ubatch": 2048,
+          "type_k": "f16",
+          "type_v": "f16",
+          "n_prompt": 16384,
+          "n_gen": 0,
+          "n_depth": 0,
+          "avg_ts": 1313.821739,
+          "stddev_ts": 3.724339,
+          "samples_ts": [
+            1316.46,
+            1311.19
+          ],
+          "load_mode": "mmap",
+          "lazy_mode": "auto",
+          "tensor_buft_overrides": "none",
+          "model_size": 48992961024
+        }
+      ],
+      "client": {
+        "actions": {}
+      }
+    },
+    {
+      "job": "Q3-q8-tasks-off",
+      "layer": 3,
+      "group": "Q q8",
+      "label": "Q8_0, thinking off",
+      "status": "afgerond",
+      "wall_s": 133.62,
+      "batch_used": [
+        "256",
+        "128"
+      ],
+      "memory": {
+        "samples": 112,
+        "min_available_gib": 79.559,
+        "start_available_gib": 115.267,
+        "max_gtt_gib": 35.785,
+        "max_gpu_busy": 100
+      },
+      "bench": null,
+      "client": {
+        "ready_s": 7.01,
+        "actions": {
+          "speed": {
+            "short": {
+              "tg": [
+                42.36,
+                42.71
+              ],
+              "pp": [
+                172.9,
+                168.2
+              ],
+              "draft_n": 0,
+              "draft_accepted": 0
+            },
+            "code": {
+              "tg": [
+                42.03,
+                43.42
+              ],
+              "pp": [
+                248.4,
+                260.1
+              ],
+              "draft_n": 0,
+              "draft_accepted": 0
+            },
+            "prose": {
+              "tg": [
+                42.01,
+                43.37
+              ],
+              "pp": [
+                203.9,
+                209.1
+              ],
+              "draft_n": 0,
+              "draft_accepted": 0
+            }
+          },
+          "tasks": {
+            "exit": 0,
+            "rows": 12,
+            "summary": {
+              "document": {
+                "pass": 3,
+                "n": 3,
+                "times_correct": [
+                  18.59,
+                  18.45,
+                  18.46
+                ]
+              },
+              "code": {
+                "pass": 0,
+                "n": 3,
+                "times_correct": []
+              },
+              "tool": {
+                "pass": 3,
+                "n": 3,
+                "times_correct": [
+                  2.94,
+                  2.9,
+                  2.9
+                ]
+              },
+              "short": {
+                "pass": 0,
+                "n": 3,
+                "times_correct": []
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "job": "Q4-q8-tasks-on",
+      "layer": 3,
+      "group": "Q q8",
+      "label": "Q8_0, thinking on, 6144-token cap",
+      "status": "afgerond",
+      "wall_s": 244.44,
+      "batch_used": [
+        "256",
+        "128"
+      ],
+      "memory": {
+        "samples": 214,
+        "min_available_gib": 79.607,
+        "start_available_gib": 115.238,
+        "max_gtt_gib": 35.751,
+        "max_gpu_busy": 98
+      },
+      "bench": null,
+      "client": {
+        "ready_s": 9.17,
+        "actions": {
+          "tasks": {
+            "exit": 0,
+            "rows": 6,
+            "summary": {
+              "code": {
+                "pass": 3,
+                "n": 3,
+                "times_correct": [
+                  61.13,
+                  72.75,
+                  69.28
+                ]
+              },
+              "short": {
+                "pass": 0,
+                "n": 3,
+                "times_correct": []
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "job": "R1-rocm-lemonade-matched",
+      "layer": 3,
+      "group": "R rocm",
+      "label": "ROCm Lemonade b1399 matched",
+      "status": "afgerond",
+      "wall_s": 44.58,
+      "batch_used": [
+        "256",
+        "128"
+      ],
+      "memory": {
+        "samples": 42,
+        "min_available_gib": 94.877,
+        "start_available_gib": 115.208,
+        "max_gtt_gib": 20.662,
+        "max_gpu_busy": 97
+      },
+      "bench": [
+        {
+          "build_number": 13012,
+          "build_commit": "4066b9d40",
+          "backends": "ROCm",
+          "n_batch": 256,
+          "n_ubatch": 128,
+          "type_k": "f16",
+          "type_v": "f16",
+          "n_prompt": 512,
+          "n_gen": 0,
+          "n_depth": 0,
+          "avg_ts": 925.124615,
+          "stddev_ts": 3.380559,
+          "samples_ts": [
+            919.152,
+            925.84,
+            926.433,
+            927.01,
+            927.189
+          ],
+          "load_mode": "mmap",
+          "lazy_mode": "auto",
+          "tensor_buft_overrides": "none",
+          "model_size": 32886833664
+        },
+        {
+          "build_number": 13012,
+          "build_commit": "4066b9d40",
+          "backends": "ROCm",
+          "n_batch": 256,
+          "n_ubatch": 128,
+          "type_k": "f16",
+          "type_v": "f16",
+          "n_prompt": 0,
+          "n_gen": 128,
+          "n_depth": 0,
+          "avg_ts": 41.804803,
+          "stddev_ts": 0.047791,
+          "samples_ts": [
+            41.7202,
+            41.8373,
+            41.8203,
+            41.8203,
+            41.8259
+          ],
+          "load_mode": "mmap",
+          "lazy_mode": "auto",
+          "tensor_buft_overrides": "none",
+          "model_size": 32886833664
+        }
+      ],
+      "client": {
+        "actions": {}
+      }
+    },
+    {
+      "job": "R2-rocm-lemonade-longprompt",
+      "layer": 3,
+      "group": "R rocm",
+      "label": "ROCm Lemonade, best Vulkan batch",
+      "status": "afgerond",
+      "wall_s": 51.07,
+      "batch_used": [
+        "2048",
+        "2048"
+      ],
+      "memory": {
+        "samples": 48,
+        "min_available_gib": 92.062,
+        "start_available_gib": 115.279,
+        "max_gtt_gib": 23.148,
+        "max_gpu_busy": 100
+      },
+      "bench": [
+        {
+          "build_number": 13012,
+          "build_commit": "4066b9d40",
+          "backends": "ROCm",
+          "n_batch": 2048,
+          "n_ubatch": 2048,
+          "type_k": "f16",
+          "type_v": "f16",
+          "n_prompt": 4096,
+          "n_gen": 0,
+          "n_depth": 0,
+          "avg_ts": 1390.698935,
+          "stddev_ts": 1.213165,
+          "samples_ts": [
+            1389.84,
+            1391.56
+          ],
+          "load_mode": "mmap",
+          "lazy_mode": "auto",
+          "tensor_buft_overrides": "none",
+          "model_size": 32886833664
+        },
+        {
+          "build_number": 13012,
+          "build_commit": "4066b9d40",
+          "backends": "ROCm",
+          "n_batch": 2048,
+          "n_ubatch": 2048,
+          "type_k": "f16",
+          "type_v": "f16",
+          "n_prompt": 16384,
+          "n_gen": 0,
+          "n_depth": 0,
+          "avg_ts": 1302.273451,
+          "stddev_ts": 10.121265,
+          "samples_ts": [
+            1295.12,
+            1309.43
+          ],
+          "load_mode": "mmap",
+          "lazy_mode": "auto",
+          "tensor_buft_overrides": "none",
+          "model_size": 32886833664
+        }
+      ],
+      "client": {
+        "actions": {}
+      }
+    },
+    {
+      "job": "R3-rocm-lemonade-depth",
+      "layer": 3,
+      "group": "R rocm",
+      "label": "ROCm Lemonade, depth 32K",
+      "status": "afgerond",
+      "wall_s": 41.57,
+      "batch_used": [
+        "2048",
+        "2048"
+      ],
+      "memory": {
+        "samples": 39,
+        "min_available_gib": 91.024,
+        "start_available_gib": 115.282,
+        "max_gtt_gib": 23.547,
+        "max_gpu_busy": 100
+      },
+      "bench": [
+        {
+          "build_number": 13012,
+          "build_commit": "4066b9d40",
+          "backends": "ROCm",
+          "n_batch": 2048,
+          "n_ubatch": 2048,
+          "type_k": "f16",
+          "type_v": "f16",
+          "n_prompt": 512,
+          "n_gen": 0,
+          "n_depth": 32768,
+          "avg_ts": 891.456207,
+          "stddev_ts": 4.714533,
+          "samples_ts": [
+            894.79,
+            888.123
+          ],
+          "load_mode": "mmap",
+          "lazy_mode": "auto",
+          "tensor_buft_overrides": "none",
+          "model_size": 32886833664
+        },
+        {
+          "build_number": 13012,
+          "build_commit": "4066b9d40",
+          "backends": "ROCm",
+          "n_batch": 2048,
+          "n_ubatch": 2048,
+          "type_k": "f16",
+          "type_v": "f16",
+          "n_prompt": 0,
+          "n_gen": 128,
+          "n_depth": 32768,
+          "avg_ts": 34.998172,
+          "stddev_ts": 0.046969,
+          "samples_ts": [
+            34.965,
+            35.0314
+          ],
+          "load_mode": "mmap",
+          "lazy_mode": "auto",
+          "tensor_buft_overrides": "none",
+          "model_size": 32886833664
+        }
+      ],
+      "client": {
+        "actions": {}
+      }
+    },
+    {
+      "job": "R4-rocm-official-b13023",
+      "layer": 3,
+      "group": "R rocm",
+      "label": "official b13023 ROCm build with Lemonade runtime libraries",
+      "status": "afgerond",
+      "wall_s": 15.57,
+      "batch_used": [
+        "256",
+        "128"
+      ],
+      "memory": {
+        "samples": 15,
+        "min_available_gib": 94.879,
+        "start_available_gib": 115.211,
+        "max_gtt_gib": 20.676,
+        "max_gpu_busy": 97
+      },
+      "bench": [
+        {
+          "build_number": 13023,
+          "build_commit": "7258196bf",
+          "backends": "ROCm",
+          "n_batch": 256,
+          "n_ubatch": 128,
+          "type_k": "f16",
+          "type_v": "f16",
+          "n_prompt": 512,
+          "n_gen": 0,
+          "n_depth": 0,
+          "avg_ts": 902.684931,
+          "stddev_ts": 13.911263,
+          "samples_ts": [
+            918.433,
+            897.554,
+            892.068
+          ],
+          "load_mode": "mmap",
+          "lazy_mode": "auto",
+          "tensor_buft_overrides": "none",
+          "model_size": 32886833664
+        },
+        {
+          "build_number": 13023,
+          "build_commit": "7258196bf",
+          "backends": "ROCm",
+          "n_batch": 256,
+          "n_ubatch": 128,
+          "type_k": "f16",
+          "type_v": "f16",
+          "n_prompt": 0,
+          "n_gen": 128,
+          "n_depth": 0,
+          "avg_ts": 41.482403,
+          "stddev_ts": 0.03125,
+          "samples_ts": [
+            41.4464,
+            41.502,
+            41.4988
+          ],
+          "load_mode": "mmap",
+          "lazy_mode": "auto",
+          "tensor_buft_overrides": "none",
+          "model_size": 32886833664
+        }
+      ],
+      "client": {
+        "actions": {}
+      }
+    },
+    {
+      "job": "R5-rocm-lemonade-vision-mtp",
+      "layer": 3,
+      "group": "R rocm",
+      "label": "ROCm Lemonade: vision + MTP 2",
+      "status": "afgerond",
+      "wall_s": 40.1,
+      "batch_used": [
+        "512",
+        "512"
+      ],
+      "memory": {
+        "samples": 26,
+        "min_available_gib": 91.898,
+        "start_available_gib": 115.067,
+        "max_gtt_gib": 23.235,
+        "max_gpu_busy": 97
+      },
+      "bench": null,
+      "client": {
+        "ready_s": 6.07,
+        "actions": {
+          "speed": {
+            "short": {
+              "tg": [
+                47.54,
+                52.92
+              ],
+              "pp": [
+                85.2,
+                161.8
+              ],
+              "draft_n": 134,
+              "draft_accepted": 68
+            },
+            "code": {
+              "tg": [
+                65.64,
+                67.71
+              ],
+              "pp": [
+                266.2,
+                269.3
+              ],
+              "draft_n": 182,
+              "draft_accepted": 150
+            },
+            "prose": {
+              "tg": [
+                45.24,
+                46.47
+              ],
+              "pp": [
+                199.3,
+                200.5
+              ],
+              "draft_n": 472,
+              "draft_accepted": 183
+            }
+          },
+          "tasks": {
+            "exit": 0,
+            "rows": 3,
+            "summary": {
+              "vision": {
+                "pass": 3,
+                "n": 3,
+                "times_correct": [
+                  1.76,
+                  1.7,
+                  1.69
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

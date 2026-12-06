@@ -24,5 +24,10 @@ python3 scripts/generate_charts.py
   Corsair prompt/generation throughput sweep across 2200-2600 MHz SCLK caps.
 - `community_corsair_sclk_thermal.svg`: the same campaign's 30-minute socket
   power and worst edge-temperature tradeoff, including bounded stock controls.
+- `qwen4_before_after_tuning.svg`: December 6 Qwen4-35B-A3B default vs. tuned summary (Ollama MTP, llama.cpp MTP, 32K batch TTFT, Q8_0 coding agent note, 128K f16 KV note, and 64K `q8_0` KV warning).
+- `qwen4_context_scaling.svg`: Qwen4-35B-A3B fresh document wait (TTFT), decode speed, and cached follow-up wait from 4K to 128K on 128 GB Strix Halo.
+- `qwen4_batch_16k.svg`: Qwen4-35B-A3B 16K prompt reading speed across `-b/-ub` batch sizes on Vulkan `b13023`.
+- `qwen4_mtp_ggml.svg`, `qwen4_mtp_unsloth.svg`, `qwen4_mtp_ollama.svg`: Qwen4-35B-A3B generation speed by MTP draft depth across ggml-org, Unsloth, and Ollama `0.40.21`.
+- `qwen4_rocm_prompt.svg`, `qwen4_rocm_gen.svg`: Qwen4-35B-A3B Vulkan `b13023` vs. ROCm Lemonade `b1399` prompt and generation comparison.
 
 The SVGs are publishable summaries. The CSVs and raw logs remain the source of truth.

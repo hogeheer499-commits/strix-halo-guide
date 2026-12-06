@@ -1,0 +1,119 @@
+{
+  "date": "2026-12-06",
+  "scope": "shared workstation, exploratory",
+  "power_profile_verified": "balanced",
+  "backend": "ollama",
+  "build": "0.40.21",
+  "context_requested": 2048,
+  "spec": "service-default",
+  "status": "PASS",
+  "artifact_sha256": {
+    "sha256-8115ca07fd44ac710963c7365d61228472817ef81fc0676258218c05ec44eab3": "8115ca07fd44ac710963c7365d61228472817ef81fc0676258218c05ec44eab3",
+    "sha256-906ee87bde6cff7bf3c3b1550f55cbbec261e027187fbb9f511f908ffc418334": "906ee87bde6cff7bf3c3b1550f55cbbec261e027187fbb9f511f908ffc418334",
+    "sha256-a77197ae634a2711833136677536249134808a6e35137a028ffc384bb5ea7998": "a77197ae634a2711833136677536249134808a6e35137a028ffc384bb5ea7998",
+    "sha256-daea797ee6a0390bb39e5326cc8655400d2adaff038a9ef663991723546af1f5": "daea797ee6a0390bb39e5326cc8655400d2adaff038a9ef663991723546af1f5",
+    "sha256-fa3362663e3f003bf4b5af85b263beab3f9ca2deb1375b4237445cba3e159b2e": "fa3362663e3f003bf4b5af85b263beab3f9ca2deb1375b4237445cba3e159b2e",
+    "35b-a3b": "2590105c1e3ff8b0af8a47323af2ad954b1d4d547ff93b56ec765f9967d397cd"
+  },
+  "ollama_ps_gpu": {
+    "scope": "Ollama-reported GPU allocation",
+    "digest": "2590105c1e3ff8b0af8a47323af2ad954b1d4d547ff93b56ec765f9967d397cd",
+    "size": 22199779982,
+    "size_vram": 22199779982,
+    "context": 2048
+  },
+  "runner_gpu": {
+    "scope": "Full GPU layer offload reported by llama-server for Radeon 8060S RADV",
+    "device": "Vulkan0",
+    "device_name": "AMD Radeon 8060S Graphics (RADV STRIX_HALO)",
+    "offloaded": 42,
+    "layers": 42,
+    "vulkan_model_buffers_mib": [
+      20695.5
+    ],
+    "pci_address": "0000:c6:00.0"
+  },
+  "gpu_busy_peak_percent": 94,
+  "checks": {
+    "known_answer": {
+      "ok": true,
+      "finish": "stop"
+    },
+    "extraction": {
+      "ok": true,
+      "finish": "stop"
+    }
+  },
+  "samples": [
+    {
+      "finish": "length",
+      "ttft_s": 22.131321355002,
+      "wall_s": 23.371562952001113,
+      "prompt_tokens": 533,
+      "cached_prompt_tokens": 0,
+      "output_tokens": 128,
+      "decode_s": 1.24134,
+      "load_s": 21.442925469,
+      "phase": "cold",
+      "decode_tps": 103.1143763996971
+    },
+    {
+      "finish": "length",
+      "ttft_s": 0.07163344300352037,
+      "wall_s": 1.4244203999987803,
+      "prompt_tokens": 533,
+      "cached_prompt_tokens": 529,
+      "output_tokens": 128,
+      "decode_s": 1.352977,
+      "load_s": 0.000857135,
+      "phase": "repeat",
+      "decode_tps": 94.60619064477814
+    },
+    {
+      "finish": "length",
+      "ttft_s": 0.044732290029060096,
+      "wall_s": 1.3769501450005919,
+      "prompt_tokens": 533,
+      "cached_prompt_tokens": 529,
+      "output_tokens": 128,
+      "decode_s": 1.332594,
+      "load_s": 0.001865886,
+      "phase": "repeat",
+      "decode_tps": 96.05326153352033
+    },
+    {
+      "finish": "length",
+      "ttft_s": 0.0439715440152213,
+      "wall_s": 1.375296721002087,
+      "prompt_tokens": 533,
+      "cached_prompt_tokens": 529,
+      "output_tokens": 128,
+      "decode_s": 1.331573,
+      "load_s": 0.000787769,
+      "phase": "repeat",
+      "decode_tps": 96.12691155498047
+    }
+  ],
+  "warm_tool_round_trip": {
+    "passed": 3,
+    "attempts": 3,
+    "median_time_to_correct_answer_s": 1.116,
+    "attempts_detail": [
+      {
+        "seed": 2417,
+        "status": "pass",
+        "time_to_correct_answer_s": 1.55
+      },
+      {
+        "seed": 2418,
+        "status": "pass",
+        "time_to_correct_answer_s": 1.085
+      },
+      {
+        "seed": 2419,
+        "status": "pass",
+        "time_to_correct_answer_s": 1.116
+      }
+    ]
+  }
+}

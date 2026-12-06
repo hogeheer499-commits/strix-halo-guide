@@ -1,0 +1,68 @@
+{
+  "16-mtp-off": {
+    "power_profile_verified": "balanced",
+    "tasks": {
+      "short": {
+        "successes": 0,
+        "attempts": 3,
+        "successful_times_s": []
+      },
+      "code": {
+        "successes": 1,
+        "attempts": 3,
+        "successful_times_s": [
+          4.824
+        ]
+      },
+      "prose": {
+        "successes": 2,
+        "attempts": 3,
+        "successful_times_s": [
+          16.915,
+          16.719
+        ]
+      }
+    }
+  },
+  "17-mtp-on": {
+    "power_profile_verified": "balanced",
+    "tasks": {
+      "short": {
+        "successes": 0,
+        "attempts": 3,
+        "successful_times_s": []
+      },
+      "code": {
+        "successes": 1,
+        "attempts": 3,
+        "successful_times_s": [
+          3.919
+        ]
+      },
+      "prose": {
+        "successes": 1,
+        "attempts": 3,
+        "successful_times_s": [
+          16.364
+        ]
+      }
+    },
+    "draft_tokens_accepted_of_drafted": {
+      "short": {
+        "accepted": 259,
+        "drafted": 332,
+        "rate": 0.7801
+      },
+      "code": {
+        "accepted": 380,
+        "drafted": 462,
+        "rate": 0.8225
+      },
+      "prose": {
+        "accepted": 1125,
+        "drafted": 2886,
+        "rate": 0.3898
+      }
+    }
+  }
+}
