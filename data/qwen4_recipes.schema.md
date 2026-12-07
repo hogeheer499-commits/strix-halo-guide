@@ -68,7 +68,9 @@ The `disk_space` object replaces the version 1 `free_disk_gb` estimate.
     instead adds only the largest extracted runtime to the downloads and
     headroom. Use the full-copy budget when file system support is unknown.
     A reflink budget assumes all staged copies can share blocks with their
-    originals and those blocks stay unchanged.
+    originals and those blocks stay unchanged. Before downloading, apply the
+    largest run budget to the bytes still missing. Use the reduced budget only
+    after the helper has tested clones into the chosen folder.
 - `opencode` is null until verified. A populated value maps recipe IDs
   to objects with `config` (an OpenCode JSON object) and `source` (the
   supporting evidence path relative to the guide repo). Serve a config for

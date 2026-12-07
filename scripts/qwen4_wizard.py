@@ -7,6 +7,7 @@ import argparse
 from contextlib import ExitStack, contextmanager, redirect_stderr, redirect_stdout, suppress
 import ctypes
 import errno
+from html import escape
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import io
 import json
@@ -188,26 +189,65 @@ def download_files(folder, profile, *, create=False):
         yield folder, *runtime_artifact(profile["daily_run"]["runtime"])
 
 
+def can_clone_files(folder, sources):
+    """Try a real clone into the work folder before using a lower budget."""
+    missing_dirs = set()
+    try:
+        for path in sources:
+            if not check.file_size(path):
+                missing_dirs.add(path.parent)
+                continue
+            fd = os.open(path, os.O_RDONLY | os.O_NONBLOCK | os.O_NOFOLLOW)
+            with os.fdopen(fd, "rb") as source, tempfile.TemporaryFile(dir=folder) as destination:
+                if not stat.S_ISREG(os.fstat(source.fileno()).st_mode):
+                    return False
+                fcntl.ioctl(destination.fileno(), FICLONE, source.fileno())
+        for directory in sorted(missing_dirs):
+            with tempfile.TemporaryFile(dir=directory) as source, tempfile.TemporaryFile(dir=folder) as destination:
+                source.write(bytes(4096))
+                source.flush()
+                fcntl.ioctl(destination.fileno(), FICLONE, source.fileno())
+    except OSError:
+        return False
+    return True
+
+
+def require_download_space(folder, profile, remaining, sources):
+    helper = profile["disk_space"]["helper"]
+    free = shutil.disk_usage(folder).free
+    required = remaining + helper["total_with_full_copy_bytes"] - helper["download_bytes"]
+    if free >= required:
+        return
+    with_clones = remaining + helper["total_with_reflink_bytes"] - helper["download_bytes"]
+    if free >= with_clones and can_clone_files(folder, sources):
+        return
+    raise problem("disk-space", size=f"{required / 1e9:.2f}")
+
+
 def download(folder, profile):
     files = list(download_files(folder, profile, create=True))
     with ExitStack() as locks:
         for directory in sorted({directory for directory, *_ in files} - {folder}):
             locks.enter_context(check.model_lock(directory, True, create=False))
         remaining = 0
+        sources = []
         for directory, artifact, _, _ in files:
             target = directory / artifact.name
             try:
                 check_partial(target, artifact)
-                if check.file_size(target) is None:
-                    part = target.with_name(target.name + ".part")
-                    remaining += max(0, artifact.size - (check.file_size(part) or 0))
+                size = check.file_size(target)
+                source = target if size is not None else target.with_name(target.name + ".part")
+                if size is None:
+                    size = check.file_size(source) or 0
+                    remaining += artifact.size - size
+                if size > artifact.size or (source == target and size != artifact.size):
+                    raise check.CheckError("part-size", COPY["errors"]["part-size"], filename=source.name)
+                sources.append(source)
             except check.CheckError as exc:
                 print(COPY["terminal"]["file"].format(file=exc.filename or artifact.name),
                       file=sys.stderr, flush=True)
                 raise
-        required = remaining + DATA["disk_headroom_bytes"]
-        if remaining and shutil.disk_usage(folder).free < required:
-            raise problem("disk-space", size=f"{required / 1e9:.2f}")
+        require_download_space(folder, profile, remaining, sources)
         for directory, artifact, url, kind in files:
             print(COPY["terminal"]["checking"].format(file=artifact.name), file=sys.stderr, flush=True)
             try:
@@ -566,6 +606,32 @@ class Wizard:
             return False
         return True
 
+    def ready_actions(self):
+        """Report which starts have their files. The worker still verifies them."""
+        ready = {}
+        text_names = {artifact.name for artifact in check.TEXT}
+        for name, profile in PROFILES.items():
+            if profile["backend"] != "llamacpp":
+                continue
+            available = set()
+            for folder, artifact, *_ in download_files(self.folder, profile):
+                try:
+                    safe_folder(folder)
+                    if check.file_size(folder / artifact.name) == artifact.size:
+                        available.add(artifact.name)
+                except (OSError, check.CheckError):
+                    # Missing or unsafe directories and files cannot enable a start.
+                    continue
+            actions = []
+            if profile.get("radeon_check") and (text_names | {DATA["self_test_runtime"]["name"]}) <= available:
+                actions.append("start")
+            if daily := profile.get("daily_run"):
+                needed = {*profile["artifacts"], DATA[daily["runtime"]]["name"]}
+                if needed <= available:
+                    actions.append("daily")
+            ready[name] = actions
+        return ready
+
     def action(self, action, body):
         with self.guard:
             current = self.state()
@@ -650,12 +716,16 @@ class Handler(BaseHTTPRequestHandler):
             return
         if route in STATIC:
             file, mime = STATIC[route]
-            self.send(200, (ASSETS / file).read_bytes(), mime)
+            content = (ASSETS / file).read_bytes()
+            if route == "":
+                content = re.sub(rb"\{copy:(\w+)\}", lambda match: escape(COPY[match[1].decode()]).encode(), content)
+            self.send(200, content, mime)
         elif route == "setup":
             self.json(200, {"data": DATA, "copy": COPY, "machine": self.server.wizard.machine})
         elif route == "state":
             with self.server.wizard.guard:
-                result = self.server.wizard.state()
+                wizard = self.server.wizard
+                result = {**wizard.state(), "ready_actions": wizard.ready_actions()}
             self.json(200, result)
         else:
             self.send(404)

@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Qwen4 on Strix Halo · local setup helper</title>
+  <title>{copy:title}</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="style.css">
   <script defer src="app.js"></script>
@@ -11,9 +11,9 @@
 <body>
   <main>
     <header class="intro">
-      <h1 data-copy="title">Qwen4 on Strix Halo · local setup helper</h1>
-      <p id="load-status" role="status"><span>Loading the local setup helper…</span><span id="load-error" hidden>The page could not load. Open the link printed in your terminal.</span></p>
-      <noscript>Enable JavaScript to use the local setup helper.</noscript>
+      <h1 data-copy="title">{copy:title}</h1>
+      <p id="load-status" role="status"><span>{copy:loading}</span><span id="load-error" hidden>{copy:load_error}</span></p>
+      <noscript>{copy:no_script}</noscript>
       <p class="lead" data-copy="lead" id="lead" hidden></p>
     </header>
     <div id="setup" hidden>
@@ -126,6 +126,7 @@
               <div id="preparation"></div>
               <h3 data-copy="manual_start"></h3>
               <div id="command"></div>
+              <p id="manual-ready" data-copy="manual_ready" hidden></p>
               <h3 data-copy="first_reply"></h3>
               <div id="first-request"></div>
             </details>

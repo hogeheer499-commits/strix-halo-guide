@@ -88,6 +88,7 @@ async function setup() {
     const advice = data.ram[ram.value];
     const windows = system.value === "windows";
     const measured = Number(ram.value) === data.measured_ram_gb;
+    const previousProfile = profile;
     profile = windows ? null : advice?.profile === "by-goal"
       ? data.recipes.find((item) => item.goal === goal.value)
       : advice?.profile ? data.starting_profile : null;
@@ -116,8 +117,9 @@ async function setup() {
     show("daily-start", dailyRun);
     show("q8-check", automatic && !radeonCheck);
     show("ollama-details", ollama);
+    show("manual-ready", Boolean(profile && !ollama));
     text("manual-summary", dailyRun ? copy.manual_summary : copy.manual_only_summary);
-    byId("manual").open = Boolean(profile) && !automatic;
+    if (profile !== previousProfile) byId("manual").open = false;
     byId("start").className = dailyRun ? "small" : "primary";
 
     if (advice && windows) {
@@ -191,8 +193,9 @@ async function setup() {
 
   function errorText() {
     const { code, file } = current;
-    return code === "part-hash" && file ? format(copy.part_hash_file, { file })
-      : copy.errors[code] || copy.errors.operation;
+    if (file && code === "part-hash") return format(copy.part_hash_file, { file });
+    if (file && code === "part-size") return format(copy.part_size_file, { file });
+    return copy.errors[code] || copy.errors.operation;
   }
 
   function renderStatus() {
@@ -208,6 +211,9 @@ async function setup() {
     if (mine && ["verified", "passed", "running"].includes(phase)) verified.add(profile.id);
     if (failed && DOWNLOAD_ERRORS.has(code)) verified.delete(profile.id);
     if (mine && phase === "running") startedDaily = true;
+    const ready = (action) => current.ready_actions
+      ? current.ready_actions[profile?.id]?.includes(action) === true
+      : verified.has(profile?.id);
 
     show("connection", code === "connection");
     text("connection", code === "connection" ? copy.errors.connection : "");
@@ -232,7 +238,8 @@ async function setup() {
     else if (profile) setStep(3, "todo", view.downloadIntro || "");
 
     // Step 4: Start Qwen4, with the smaller Radeon check before the first start.
-    const idle = dailyRun ? copy.status.start_todo : copy.status.start_check_only;
+    const idle = !ready(dailyRun ? "daily" : "start") ? copy.status.start_download
+      : dailyRun ? copy.status.start_todo : copy.status.start_check_only;
     if (profile && !automatic) setStep(4, "todo", copy.status.start_manual);
     else if (mine && notice) setStep(4, "attention", notice);
     else if (mine && WORKING.includes(phase)) {
@@ -250,8 +257,8 @@ async function setup() {
     goal.disabled = waiting || windows;
     system.disabled = waiting;
     enable("download-start", !waiting);
-    enable("start", !waiting);
-    enable("daily-start", !waiting);
+    enable("start", !waiting && ready("start"));
+    enable("daily-start", !waiting && ready("daily"));
     enable("ollama-alternative", !waiting);
     enable("pause", !changing && mine && ["downloading", "checking"].includes(phase));
     enable("stop", !changing && mine && [...WORKING, "running"].includes(phase));
@@ -262,6 +269,7 @@ async function setup() {
     if (manualConfig) {
       const running = mine && phase === "running" && current.api_key_file;
       show("connect-restart", Boolean(running));
+      text("copy-config", running ? copy.connect_copy : copy.connect_manual_copy);
       const config = JSON.parse(JSON.stringify(manualConfig));
       if (running) config.provider.qwen4.options.apiKey = `{file:${current.api_key_file}}`;
       const contents = JSON.stringify(config, null, 2);
@@ -272,7 +280,7 @@ async function setup() {
       }
       const intro = running ? copy.connect_running : copy.connect_not_running;
       if (copyFailed) setStep(5, "attention", `${intro} ${copy.copy_failed}`);
-      else if (running && copied === contents) setStep(5, "done", `${intro} ${copy.copied}`);
+      else if (copied === contents) setStep(5, "done", `${intro} ${copy.copied}`);
       else setStep(5, "todo", intro);
     }
   }

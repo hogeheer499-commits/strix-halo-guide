@@ -82,7 +82,9 @@ class RecipeDataTests(unittest.TestCase):
                 self.assertEqual(manual["expanded_runtime_bytes"], runtime.get("expanded_bytes", 0))
                 self.assertEqual(manual["total_bytes"], manual["download_bytes"] +
                                  manual["expanded_runtime_bytes"] + headroom)
-                self.assertIn(f'Free disk space: about {manual["total_bytes"] / 1e9:.2f} GB.', PAGE)
+                if recipe is not starting:
+                    suffix = " for manual setup" if recipe["backend"] == "llamacpp" else ""
+                    self.assertIn(f'Free disk space{suffix}: about {manual["total_bytes"] / 1e9:.2f} GB.', PAGE)
 
                 expected_runs = {}
                 if recipe.get("radeon_check"):
@@ -107,8 +109,21 @@ class RecipeDataTests(unittest.TestCase):
                                                       for weights, archive in expected_runs.values())
                 self.assertEqual(helper["total_with_reflink_bytes"], reflink)
                 self.assertEqual(helper["total_with_full_copy_bytes"], full_copy)
-                self.assertIn(f'The helper needs about {full_copy / 1e9:.2f} GB free', PAGE)
-                self.assertIn(f'About {reflink / 1e9:.2f} GB is enough on a file system', PAGE)
+                self.assertIn(f'the helper needs about {full_copy / 1e9:.2f} gb free', PAGE.lower())
+                self.assertIn(f'About {reflink / 1e9:.2f} GB is enough if the helper can clone the files', PAGE)
+
+        archive = DATA["self_test_runtime"]
+        standalone = (q4_bytes + archive["bytes"] + archive["expanded_bytes"] + headroom) / 1e9
+        quick_start = PAGE.split("### 1. Check the disk and the Radeon")[1].split("### 2.")[0]
+        self.assertIn(f"Free disk space: about {standalone:.2f} GB.", quick_start)
+        helper_line = next(line for line in quick_start.splitlines() if "**64 or 96 GB RAM**" in line)
+        for label, budget in (
+            ("**64 or 96 GB RAM**", starting["disk_space"]["helper"]),
+            ("**128 GB RAM**", RECIPES[1]["disk_space"]["helper"]),
+        ):
+            clause = helper_line.split(label, 1)[1].split("**128 GB RAM**")[0]
+            self.assertIn(f'{budget["total_with_full_copy_bytes"] / 1e9:.2f} GB', clause)
+            self.assertIn(f'{budget["total_with_reflink_bytes"] / 1e9:.2f} GB', clause)
 
     def test_ram_windows_and_starting_profile_match_guide(self):
         fit = PAGE.split("## Which quant fits my RAM?")[1].split("## Run the offline Radeon check")[0]
@@ -190,8 +205,10 @@ class RecipeDataTests(unittest.TestCase):
     def test_ram_copy_for_both_systems_lives_in_shared_data(self):
         self.assertEqual(set(DATA["ram"]), {"32", "64", "96", "128", "192"})
         self.assertEqual(DATA["windows"]["smaller_model_ram"], ["32"])
-        self.assertEqual(DATA["windows"]["steps"][0],
-                         "Check that it selects your Radeon: an 8060S, or an 8065S on the 192 GB Framework.")
+        first = DATA["windows"]["steps"][0]
+        self.assertIn("System → Runtime and select a Qwen4-capable Vulkan llama.cpp runtime.", first)
+        self.assertTrue(first.endswith(
+            "Check that it selects your Radeon: an 8060S, or an 8065S on the 192 GB Framework."))
         self.assertIn("smaller Windows chat model", DATA["windows"]["small_text"])
         self.assertEqual(DATA["linux_check_supported_ram"], ["64", "96", "128"])
         advice = DATA["ram"]["64"]

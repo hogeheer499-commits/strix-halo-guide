@@ -77,7 +77,7 @@ git clone --depth 1 https://github.com/hogeheer499-commits/strix-halo-guide &&
 
 From the guide directory, use Bash, Python 3.10 or later, Mesa RADV, `vulkaninfo` (Ubuntu's `vulkan-tools` package), `curl`, `sha256sum` (from `coreutils`) and `tar`. Use a filesystem that supports hard links, such as ext4 or Btrfs. Free disk space: about 35.19 GB. Close other large workloads for the first check.
 
-The helper needs about 68.12 GB free in the folder you choose. About 35.19 GB is enough on a file system that supports copy-on-write. Each check or run keeps a temporary, verified copy of its files until it stops.
+Using the local setup helper? For the Radeon check on **64 or 96 GB RAM**, the helper needs about 68.12 GB free. About 35.19 GB is enough if the helper can clone the files in this folder. On **128 GB RAM**, choose the [documents recipe](#recommended-strix-halo-recipes) for the Radeon check. That download needs about 72.17 GB free, or 37.23 GB if the helper can clone the files. Each check or run keeps a temporary, verified copy of its files until it stops.
 
 ```bash
 df -h .
@@ -166,7 +166,7 @@ On December 6, 2026, our isolated native Ollama `0.40.21` Vulkan run returned `P
 
 The Qwen4 catalog entry supports thinking, image input and tools. The **LM Studio route on a Windows Beelink with 64 GB reserved for graphics and a 64K task is unverified here**. A fixed 64 GB GPU allocation on a 128 GB machine and an installed 64 GB machine have different memory budgets. Gufo-Win's published performance applies to Gufo-Win. [LM Studio catalog][lm] · [Windows owner's setup question][winquestion] · [Gufo-Win 0.8.0][gufowin]
 
-1. In LM Studio, update the inference runtime in **System → Runtime** and select a Qwen4-capable **Vulkan llama.cpp** runtime. Enable the Radeon iGPU if needed and check that the runtime selects the Radeon 8060S. This guide has no verified minimum LM Studio runtime build.
+1. In LM Studio, update the inference runtime in **System → Runtime** and select a Qwen4-capable **Vulkan llama.cpp** runtime. Enable the Radeon iGPU if needed. Check that it selects your Radeon: an 8060S, or an 8065S on the 192 GB Framework. This guide has no verified minimum LM Studio runtime build.
 2. Load a Q4 from the Qwen4 catalog. Set context to 2,048, start with one chat, and set **Reasoning Effort → Off** for the first check. Ask the fictional code question above. Check the load panel or runtime log for actual AMD offload and the chat for `LIMOEN-47`.
 3. Before changing the BIOS, check the effective GPU budget, system RAM headroom and the vendor's memory instructions. Increase context in steps. To see whether this setup helps your existing Qwen3.8 workload, run the same document task on Qwen3.8 and Qwen4 at a 64K context, with the same input and output budget. Record the answer, time to first visible text, Task Manager GPU activity during generation and remaining system memory. Include the app, inference runtime, driver, quant, GPU allocation and whether MTP was active. This configuration still awaits an owner result. [LM Studio per-model settings][lmload] · [Framework memory instructions][framework] · [Windows setup reference](WINDOWS_START.md)
 
@@ -175,6 +175,8 @@ The Qwen4 catalog entry supports thinking, image input and tools. The **LM Studi
 ### Recommended Strix Halo recipes
 
 Use the [online recipe picker](https://strixhaloguide.com/qwen4-strix-halo/#config-builder) to compare these recipes by RAM and goal. For the Linux setup helper in this guide, run `python3 scripts/qwen4_wizard.py --folder ~/qwen4-setup`. Use a new folder in your home directory that only you can write to. Run the daily llama.cpp commands from that work folder after extracting b13023 alongside the model directories.
+
+For a manual llama.cpp start, wait for `model loaded` and `listening on` in the server terminal before sending the first request.
 
 These three copyable recipes come directly from our December 6 tuning and combined-setting checks on the 128 GB Beelink GTR9 Pro (`b13023` Vulkan/RADV and Ollama `0.40.21`, `balanced`). Keep `b12992` only for the pinned self-test above; use **`b13023`** (or newer, including the `#33701` named-tool fix, `#33702`/`#33778` MTP fixes and `#33800` RDNA3/4 Vulkan vision speedup) for daily work. [llama.cpp b13023 release][b13023] · [Full knob map](#which-settings-are-worth-changing)
 
@@ -195,7 +197,7 @@ ollama create qwen4-tuned -f Modelfile.qwen4-tuned
 
 **2. Documents around 32K tokens + fast code on `llama.cpp` (`b13023`, `-b 2048 -ub 2048`, `f16` KV, `MTP 2`):**
 
-Free disk space: about 37.19 GB. The helper needs about 72.17 GB free in the folder you choose. About 37.23 GB is enough on a file system that supports copy-on-write. Each check or run keeps a temporary, verified copy of its files until it stops.
+Free disk space for manual setup: about 37.19 GB. On 128 GB RAM, the helper needs about 72.17 GB free in the folder you choose. About 37.23 GB is enough if the helper can clone the files in this folder. Each check or run keeps a temporary, verified copy of its files until it stops.
 
 Requires the three pinned ggml-org `Q4_K_M` shards (`32.90 GB`) plus `mtp-Qwen4-35B-A3B-Q8_0.gguf` (`2.01 GB`) from revision `06c1bf24` (**34.90 GB** for both). Tested combined (`X1`, `balanced`): **74.0 tok/s** code (82.4% draft acceptance) and peak GTT **24.3 GiB**. A fresh 32K document started answering after 30.7 s, instead of 46.0 s with the default batch size. Exact 32K lookups remained `0/6` because replies continued past the code. Keep `--cache-type-k f16 --cache-type-v f16`: `q8_0` KV cache produced only `////` on 1 of 3 seeds at 64K. Drop `--spec-type draft-mtp` (use `--spec-type none`) if you want the fastest measured 32K first-token wait (**27.6 s**, second set), or drop back to `-b 256 -ub 128` if your workflow sends many tiny cached follow-ups (`0.29 s` vs `2.08–2.28 s`).
 
@@ -215,7 +217,7 @@ Requires the three pinned ggml-org `Q4_K_M` shards (`32.90 GB`) plus `mtp-Qwen4-
 
 **3. Best measured coding accuracy on 128 GB (`ggml-org Q8_0` + thinking + `MTP 2`):**
 
-Free disk space: about 53.30 GB. The helper needs about 104.35 GB free in the folder you choose. About 53.30 GB is enough on a file system that supports copy-on-write. Each check or run keeps a temporary, verified copy of its files until it stops.
+Free disk space for manual setup: about 53.30 GB. On 128 GB RAM, the helper needs about 104.35 GB free in the folder you choose. About 53.30 GB is enough if the helper can clone the files in this folder. Each check or run keeps a temporary, verified copy of its files until it stops.
 
 Requires the three pinned ggml-org `Q8_0` shards (`49.00 GB`) plus `mtp-Qwen4-35B-A3B-Q8_0.gguf` (`2.01 GB`) from revision `06c1bf24` (**51.01 GB** for both). On our Python repair task (3 seeds, client request with `"max_tokens": 6144` and `"chat_template_kwargs": {"enable_thinking": true, "reasoning_effort": "high"}`), Q4 passed 1/3 and `Q8_0` with thinking passed **3/3** (vs 0/3 on non-thinking `Q8_0`). Median time to a correct `Q8_0` reply was **69.28 s** (range 61.13–72.75 s, second set) with MTP off and **45.45 s** (range 45.34–48.31 s, **-34.4%** median latency, `X2`, `balanced`, peak GTT **37.2 GiB**) with `MTP 2`. In our multi-file local coding-agent loop (`B2`, `balanced`), the same profile passed **4/4** unit tests in **6 turns / 22.6 s** with `0` tool errors and handled literal empty `new_text: ""` replacements cleanly. For non-thinking `Q8_0` with `-b 2048 -ub 2048` and `MTP 2`, the temperature-0 code speed prompt reached **64.1 tok/s** (`X3`, `balanced`).
 
@@ -490,7 +492,7 @@ We ran the real OpenCode CLI (2.4.5) against Qwen4 on our 128 GB Beelink, with l
 
 llama.cpp reused the prompt cache in all 29 follow-up requests, and the thinking runs never stalled before an answer. Other GPU work was running during 3 of the 6 runs. This is one small JavaScript task on one machine. Larger repositories, long sessions and the desktop app are untested.
 
-Start the matching recipe, then copy its OpenCode settings from the [config builder](https://strixhaloguide.com/qwen4-strix-halo/#config-builder) or the local helper. [Run data](data/raw/2026-12-07/qwen4-opencode.json)
+If you started llama.cpp manually, choose the matching recipe in the [config builder](https://strixhaloguide.com/qwen4-strix-halo/#config-builder) and select **Copy OpenCode config for manual start**. If you used **Start Qwen4** in the local setup helper, copy the config from step 5 after the server starts. Copy it again after each restart to use the new session key file. [Run data](data/raw/2026-12-07/qwen4-opencode.json)
 
 #### Same-profile model comparison
 

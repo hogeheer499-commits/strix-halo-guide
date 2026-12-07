@@ -56,7 +56,7 @@
     "text": "We have not verified Qwen4 in LM Studio on Windows yet. Use these steps to try it in the app.",
     "source": "QWEN4_STRIX_HALO.md#windows-and-lm-studio",
     "steps": [
-      "Check that it selects your Radeon: an 8060S, or an 8065S on the 192 GB Framework.",
+      "In LM Studio, open System → Runtime and select a Qwen4-capable Vulkan llama.cpp runtime. Check that it selects your Radeon: an 8060S, or an 8065S on the 192 GB Framework.",
       "Load a Q4 from the Qwen4 catalog. Set context to 2,048, start with one chat, and set Reasoning Effort to Off. Ask the fictional code question in the guide. Check the load panel for AMD offload and the chat for LIMOEN-47.",
       "Check the effective GPU budget, available RAM and the vendor's memory instructions before changing the BIOS. Increase context in steps. Compare Qwen3.8 and Qwen4 on the same 64K document task with the same input and output budget. Record the answer, time to first text, GPU activity and remaining RAM, plus app, runtime, driver, quant, GPU allocation and whether MTP was active."
     ],

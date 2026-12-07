@@ -20,6 +20,7 @@ import sys
 import tempfile
 from threading import Thread
 import time
+from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 from urllib.error import HTTPError
@@ -90,6 +91,9 @@ class HttpTests(unittest.TestCase):
         status, headers, body = self.request("GET", self.prefix)
         self.assertEqual(status, 200)
         self.assertIn(b"Qwen4 on Strix Halo", body)
+        for key in ("title", "loading", "load_error", "no_script"):
+            self.assertIn(wizard.COPY[key].encode(), body)
+        self.assertNotIn(b"{copy:", body)
         self.assertEqual(headers["Referrer-Policy"], "no-referrer")
         self.assertEqual(headers["Cache-Control"], "no-store")
         self.assertIn("frame-ancestors 'none'", headers["Content-Security-Policy"])
@@ -152,6 +156,79 @@ class HttpTests(unittest.TestCase):
 
 
 class DownloadTests(unittest.TestCase):
+    def test_download_gate_covers_the_displayed_budget_for_every_choice(self):
+        with temporary_work_root() as root:
+            for ram in wizard.DATA["ram"]:
+                for goal in wizard.DATA["goals"]:
+                    name = wizard.plan(ram, goal)
+                    profile = wizard.PROFILES.get(name)
+                    supported = ram in wizard.DATA["linux_check_supported_ram"]
+                    if not supported or not profile or profile["backend"] != "llamacpp":
+                        with self.subTest(ram=ram, goal=goal):
+                            status, _ = wizard.Wizard(root, {"gpu": "fixture"}).action(
+                                "download", {"ram": ram, "goal": goal})
+                            self.assertEqual(status, 422)
+                        continue
+                    disk = profile["disk_space"]["helper"]
+                    for clones in (False, True):
+                        key = "total_with_reflink_bytes" if clones else "total_with_full_copy_bytes"
+                        required = disk[key]
+                        with (
+                            self.subTest(ram=ram, goal=goal, clones=clones),
+                            patch.object(wizard.shutil, "disk_usage") as usage,
+                            patch.object(wizard, "can_clone_files", return_value=clones),
+                            patch.object(wizard.check, "fetch_file") as fetch,
+                        ):
+                            usage.return_value = SimpleNamespace(free=required - 1)
+                            with self.assertRaises(wizard.WizardError) as caught:
+                                wizard.download(root, profile)
+                            self.assertEqual(caught.exception.code, "disk-space")
+                            fetch.assert_not_called()
+                            shown_bytes = round(float(f"{required / 1e9:.2f}") * 1e9)
+                            for free in (required, shown_bytes):
+                                usage.return_value = SimpleNamespace(free=free)
+                                wizard.download(root, profile)
+                                self.assertEqual(fetch.call_count, len(list(wizard.download_files(root, profile))))
+                                fetch.reset_mock()
+
+    def test_budget_accounts_for_existing_files_and_partial_bytes(self):
+        with temporary_work_root() as root:
+            profile = wizard.PROFILES["llama-long-docs"]
+            files = list(wizard.download_files(root, profile, create=True))
+            directory, complete, *_ = files[0]
+            with (directory / complete.name).open("wb") as existing:
+                existing.truncate(complete.size)
+            directory, partial, *_ = files[1]
+            (directory / (partial.name + ".part")).write_bytes(b"partial")
+            disk = profile["disk_space"]["helper"]
+            required = disk["total_with_full_copy_bytes"] - complete.size - len(b"partial")
+            with (
+                patch.object(wizard.shutil, "disk_usage") as usage,
+                patch.object(wizard, "can_clone_files", return_value=False) as clone,
+                patch.object(wizard.check, "fetch_file") as fetch,
+            ):
+                usage.return_value = SimpleNamespace(free=required - 1)
+                with self.assertRaises(wizard.WizardError):
+                    wizard.download(root, profile)
+                clone.assert_called_once()
+                fetch.assert_not_called()
+                usage.return_value = SimpleNamespace(free=required)
+                wizard.download(root, profile)
+                self.assertEqual(fetch.call_count, len(files))
+                clone.assert_called_once()
+
+    def test_clone_probe_checks_both_existing_and_future_files(self):
+        with temporary_work_root() as root:
+            present = root / "existing.gguf"
+            present.write_bytes(b"fixture")
+            future = root / "future.gguf"
+            with patch.object(wizard.fcntl, "ioctl") as clone:
+                self.assertTrue(wizard.can_clone_files(root, [present, future]))
+                self.assertEqual(clone.call_count, 2)
+            with patch.object(wizard.fcntl, "ioctl", side_effect=OSError):
+                self.assertFalse(wizard.can_clone_files(root, [present, future]))
+            self.assertEqual(list(root.iterdir()), [present])
+
     def test_pinned_small_file_download_resume_and_hash_rejection(self):
         good = b"small fixed download fixture\n"
         invalid = b"bad" + good[3:]
@@ -635,6 +712,12 @@ class LifecycleTests(unittest.TestCase):
                 part = archive.with_name(archive.name + ".part")
                 good_archive = archive.read_bytes()
                 archive.unlink()
+                self.assertEqual(invoke("state")["ready_actions"]["llama-long-docs"], ["start"])
+                part.write_bytes(bytes(len(good_archive) + 1))
+                invoke("download", True)
+                error = until_phase("error")
+                self.assertEqual((error["code"], error["file"]), ("part-size", part.name))
+                self.assertFalse(archive.exists())
                 part.write_bytes(bytes(len(good_archive)))
                 invoke("download", True)
                 self.assertEqual(until_phase("error")["file"], part.name)
@@ -642,6 +725,7 @@ class LifecycleTests(unittest.TestCase):
                 self.assertFalse(archive.exists())
                 part.unlink()
                 archive.write_bytes(good_archive)
+                self.assertEqual(invoke("state")["ready_actions"]["llama-long-docs"], ["start", "daily"])
 
                 invoke("download", True)
                 until_phase("verified")
@@ -713,6 +797,7 @@ class LifecycleTests(unittest.TestCase):
                     proc.terminate()
                 _, terminal = proc.communicate(timeout=8)
             self.assertIn(f"File: {part.name}\n", terminal.decode())
+            self.assertEqual(terminal.decode().count(f"File: {part.name}\n"), 2)
 
 
 MANUAL_FIXTURE = r"""#!/usr/bin/env python3

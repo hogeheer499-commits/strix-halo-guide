@@ -107,7 +107,7 @@ const press = async (page, id) => { await page[id].events.click(); };
   assert.equal(page["step4-item"].hidden, true);
   assert.equal(page["step5-item"].hidden, true);
 
-  // Ollama: a terminal-only recipe opens its commands and offers the llama.cpp recipe.
+  // Ollama: the terminal commands stay folded and a downloadable alternative is available.
   page.ram.value = "128";
   page.goal.value = "chat";
   page.ram.events.change();
@@ -119,7 +119,7 @@ const press = async (page, id) => { await page[id].events.click(); };
   assert.equal(page.server.hidden, true);
   assert.equal(line(page, 3), copy.status.download_manual);
   assert.equal(line(page, 4), copy.status.start_manual);
-  assert.equal(page.manual.open, true);
+  assert.equal(page.manual.open, false);
   assert.equal(page["manual-summary"].textContent, copy.manual_only_summary);
   assert.equal(page["step5-item"].hidden, true);
   const inspection = page.preparation.children[1].content;
@@ -145,12 +145,17 @@ const press = async (page, id) => { await page[id].events.click(); };
   assert.equal(page["radeon-run"].hidden, false);
   assert.equal(page.start.content, data.labels.check_radeon);
   assert.equal(page.start.className, "small");
-  assert.equal(line(page, 4), copy.status.start_todo);
+  assert.equal(line(page, 4), copy.status.start_download);
+  assert.equal(off(page, "daily-start"), true);
+  assert.equal(off(page, "start"), true);
   assert.equal(off(page, "stop"), true);
   assert.equal(off(page, "pause"), true);
   assert.match(page["recipe-note"].content, /30[.]7 s, instead of 46[.]0 s/);
   assert.equal(page["step5-item"].hidden, false);
   assert.equal(line(page, 5), copy.connect_not_running);
+  assert.equal(page["copy-config"].textContent, copy.connect_manual_copy);
+  assert.equal(JSON.parse(page.config.firstElementChild.textContent).provider.qwen4.options.apiKey, undefined);
+  assert.equal(page["manual-ready"].hidden, false);
 
   // Download: working, checking, paused, verified.
   const target = "llama-long-docs";
@@ -216,6 +221,7 @@ const press = async (page, id) => { await page[id].events.click(); };
   assert.equal(off(page, "daily-start"), true);
   assert.equal(page["radeon-run"].hidden, true, "the Radeon check is only offered before the first start");
   assert.equal(line(page, 5), copy.connect_running);
+  assert.equal(page["copy-config"].textContent, copy.connect_copy);
   assert.equal(page["connect-restart"].hidden, false);
   let config = JSON.parse(page.config.firstElementChild.textContent);
   assert.equal(config.provider.qwen4.options.apiKey, "{file:/test folder/api-key}");
@@ -238,6 +244,7 @@ const press = async (page, id) => { await page[id].events.click(); };
   assert.equal(state(page, 4), "todo");
   assert.equal(line(page, 4), copy.phases.stopped);
   assert.equal(line(page, 5), copy.connect_not_running);
+  assert.equal(page["copy-config"].textContent, copy.connect_manual_copy);
   config = JSON.parse(page.config.firstElementChild.textContent);
   assert.equal(config.provider.qwen4.options.apiKey, undefined);
   assert.equal(page["connect-restart"].hidden, true);
@@ -252,6 +259,12 @@ const press = async (page, id) => { await page[id].events.click(); };
   assert.equal(badge(page, 3), "Needs attention");
   assert.equal(line(page, 3), "Hash does not match for fixture.gguf.part. Move that file aside and download again.");
   assert.equal(state(page, 4), "todo");
+  result.state = { ...job, phase: "error", code: "part-size", file: "fixture.gguf.part", busy: false };
+  await page.poll();
+  assert.equal(line(page, 3), "Wrong size for fixture.gguf.part. Move that file aside and download again.");
+  result.state = { ...job, phase: "idle", ready_actions: { [target]: ["start", "daily"] } };
+  await page.poll();
+  assert.equal(off(page, "daily-start"), false, "pre-existing complete files can be used without redownloading");
   result.state = { ...job, phase: "verifying-start", busy: true };
   await press(page, "daily-start");
   result.state = { ...job, phase: "error", code: "daily-port", busy: false };
@@ -299,7 +312,7 @@ const press = async (page, id) => { await page[id].events.click(); };
   assert.equal(page["daily-start"].hidden, true);
   assert.equal(page["radeon-run"].hidden, false);
   assert.equal(page.start.className, "primary");
-  assert.equal(line(page, 4), copy.status.start_check_only);
+  assert.equal(line(page, 4), copy.status.start_download);
   assert.equal(page["manual-summary"].textContent, copy.manual_only_summary);
   assert.equal(page["step5-item"].hidden, true);
 
@@ -313,6 +326,7 @@ const press = async (page, id) => { await page[id].events.click(); };
   page.ram.value = "192";
   page.ram.events.change();
   assert.match(page["windows-steps"].children[0].content, /8065S on the 192 GB Framework/);
+  assert.match(page["windows-steps"].children[0].content, /System → Runtime.*Vulkan llama[.]cpp/);
   assert.match(page["windows-advice"].content, /not verified/);
   page.ram.value = "32";
   page.ram.events.change();
@@ -330,5 +344,29 @@ const press = async (page, id) => { await page[id].events.click(); };
   other.ram.events.change();
   assert.equal(other["discussion-note"].content, data.labels.unsupported_gpu);
   assert.equal(other.server.hidden, true);
-  assert.equal(other.manual.open, true);
+  assert.equal(other.manual.open, false);
+
+  const matrix = await setup(machine, { state: { ready_actions: {} } });
+  for (const [ram, advice] of Object.entries(data.ram)) {
+    matrix.ram.value = ram;
+    for (const goal of Object.keys(data.goals)) {
+      matrix.goal.value = goal;
+      matrix.goal.events.change();
+      const recipe = advice.profile === "by-goal"
+        ? data.recipes.find((item) => item.goal === goal)
+        : advice.profile ? data.starting_profile : null;
+      const automatic = Boolean(recipe?.disk_space.helper && data.linux_check_supported_ram.includes(ram));
+      assert.equal(matrix.download.hidden, !automatic);
+      assert.equal(off(matrix, "daily-start"), true);
+      assert.equal(off(matrix, "start"), true);
+      if (automatic) {
+        const budget = recipe.disk_space.helper;
+        const full = (budget.total_with_full_copy_bytes / 1e9).toFixed(2);
+        const reflink = (budget.total_with_reflink_bytes / 1e9).toFixed(2);
+        assert.equal(matrix["private-copy"].content, copy.helper_disk.replace("{size}", full));
+        assert.ok(matrix["reflink-note"].content.includes(copy.helper_reflink.replace("{size}", reflink)));
+        assert.equal(line(matrix, 4), copy.status.start_download);
+      }
+    }
+  }
 })().catch((error) => { console.error(error); process.exitCode = 1; });
