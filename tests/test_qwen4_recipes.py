@@ -17,10 +17,24 @@ RECIPES = DATA["recipes"]
 
 class RecipeDataTests(unittest.TestCase):
     def test_commands_match_guide(self):
-        section = PAGE.split("### Recommended Strix Halo recipes")[1].split("### Start a manual 2K trial")[0]
-        self.assertEqual([recipe[key] for recipe in RECIPES
-                          for key in ("command", "chat_command") if key in recipe],
-                         re.findall(r"```bash\n(.*?)\n```", section, re.S))
+        guide = (ROOT / "QWEN4_STRIX_HALO.md").read_bytes()
+        section = guide.split(b"### Recommended Strix Halo recipes")[1].split(b"### Start a manual 2K trial")[0]
+        introduction, *recipes_in_guide = re.split(rb"^\*\*[1-3]\. ", section, flags=re.M)
+        self.assertNotIn(b"```bash", introduction)
+        copy = json.loads((ROOT / "data/qwen4_wizard/copy.json").read_text())
+        for recipe, recipe_in_guide in zip(RECIPES, recipes_in_guide, strict=True):
+            with self.subTest(recipe=recipe["id"]):
+                commands = [recipe["command"]]
+                if "chat_command" in recipe:
+                    commands.append(recipe["chat_command"])
+                else:
+                    request = recipe["first_request"]
+                    commands.append(request["command"])
+                    instructions = (f'{copy["manual_ready"]}\n\n{request["text"]}\n\n'
+                                    f'```bash\n{request["command"]}\n```')
+                    self.assertIn(instructions.encode(), recipe_in_guide)
+                self.assertEqual([command.encode() for command in commands],
+                                 re.findall(rb"```bash\n(.*?)\n```", recipe_in_guide, re.S))
         self.assertEqual([recipe["goal"] for recipe in RECIPES], list(DATA["goals"]))
 
     def test_measured_values_match_their_evidence_rows(self):

@@ -244,6 +244,30 @@ Requires the three pinned ggml-org `Q4_K_M` shards (`32.90 GB`) plus `mtp-Qwen4-
   --presence-penalty 1.5 --repeat-penalty 1.0
 ```
 
+The server needs a moment to load the model. Wait until its terminal shows `model loaded` and `listening on`, then send your first request.
+
+Send this request from a second terminal and look for LIMOEN-47 in the reply.
+
+```bash
+curl --noproxy '*' -fsS --max-time 180 http://127.0.0.1:8080/v1/chat/completions \
+  -H 'Content-Type: application/json' --data-binary @- <<'JSON'
+{
+  "model": "qwen4-tuned",
+  "messages": [
+    {
+      "role": "user",
+      "content": "Test note: delivery on Tuesday, 18 boxes, code LIMOEN-47. Reply with the code only."
+    }
+  ],
+  "max_tokens": 128,
+  "stream": false,
+  "chat_template_kwargs": {
+    "enable_thinking": false
+  }
+}
+JSON
+```
+
 **3. Best measured coding accuracy on 128 GB (`ggml-org Q8_0` + thinking + `MTP 2`):**
 
 Local setup helper or manual command: about 51.23 GB free.
@@ -268,6 +292,29 @@ Requires the three pinned ggml-org `Q8_0` shards (`49.00 GB`) plus `mtp-Qwen4-35
 Send coding requests to `http://127.0.0.1:8080/v1/chat/completions` with `"max_tokens": 6144` (or higher) and `"chat_template_kwargs": {"enable_thinking": true, "reasoning_effort": "high"}` so thinking has room to finish before visible code starts.
 
 The server needs a moment to load the model. Wait until its terminal shows `model loaded` and `listening on`, then send your first request.
+
+Send this request from a second terminal and look for LIMOEN-47 in the reply.
+
+```bash
+curl --noproxy '*' -fsS --max-time 180 http://127.0.0.1:8080/v1/chat/completions \
+  -H 'Content-Type: application/json' --data-binary @- <<'JSON'
+{
+  "model": "qwen4-q8-code",
+  "messages": [
+    {
+      "role": "user",
+      "content": "Test note: delivery on Tuesday, 18 boxes, code LIMOEN-47. Reply with the code only."
+    }
+  ],
+  "max_tokens": 6144,
+  "stream": false,
+  "chat_template_kwargs": {
+    "enable_thinking": true,
+    "reasoning_effort": "high"
+  }
+}
+JSON
+```
 
 ### Start a manual 2K trial
 
