@@ -1,7 +1,14 @@
 {
   "title": "Qwen4 on Strix Halo · local setup helper",
+  "lead": "Five steps from an empty folder to Qwen4 answering on your Radeon.",
   "trust": "Runs on this computer only. Plain open-source Python, no installer, no telemetry. Files the helper downloads are checked against a pinned SHA-256 before use. Everything the helper saves lands in the one folder you choose.",
-  "machine_title": "1. Your machine",
+  "states": {
+    "todo": "Not started",
+    "working": "Working…",
+    "done": "Done",
+    "attention": "Needs attention"
+  },
+  "machine_title": "Your machine",
   "graphics": "Graphics",
   "ram_visible": "RAM Linux can see",
   "free_disk": "Free disk in this folder",
@@ -9,7 +16,7 @@
   "machine_ok": "Found: {gpu} on {os}. You chose {ram} GB of RAM.",
   "machine_gpu": "We could not find a Radeon 8060S with the Mesa RADV driver.",
   "troubleshooting": "Open troubleshooting",
-  "select_title": "2. Pick a recipe",
+  "select_title": "Pick a recipe",
   "ram_question": "How much RAM is installed?",
   "ram_hint": "Use the RAM installed in the PC, not the amount reserved for graphics.",
   "ram_placeholder": "Select installed RAM",
@@ -28,16 +35,16 @@
   "copy_failed": "Select the text and copy it manually.",
   "open_recipe": "Open the full recipe",
   "smaller_model": "See smaller models for 32 GB",
-  "download_title": "3. Download and verify",
+  "download_title": "Download and verify",
   "download_intro": "{size} to download. About {minutes} minutes at 100 Mbit/s.",
   "download_existing": "To reuse these pinned model files, put them at the paths shown above.",
   "download_start": "Start download",
   "pause": "Pause",
-  "server_title": "4. Start Qwen4",
+  "server_title": "Start Qwen4",
   "server_stop": "Stop Qwen4",
   "runtime_link": "Get the daily b13023 runtime",
   "setup_before": "Choose a RAM size and goal to see the files and steps.",
-  "connect_title": "5. Connect a coding tool",
+  "connect_title": "Connect a coding tool",
   "connect_running": "Your Qwen4 server is running on port 8080. Copy this config into your project's OpenCode configuration and start coding.",
   "connect_not_running": "Start your daily recipe first (step 4). OpenCode connects to that server on port 8080.",
   "connect_restart": "Copy this config again each time you restart Qwen4 with the helper.",
@@ -56,7 +63,7 @@
     "stopped": "Qwen4 has stopped.",
     "verifying-start": "Verifying the runtime and preparing private model files…",
     "passed": "The model answered from the Radeon. {tok_s} tok/s median across three warm samples. The test server has stopped.",
-    "running": "Qwen4 is running at http://127.0.0.1:8080. Stop it with the button below or Ctrl+C in the terminal."
+    "running": "Qwen4 is running at {url}. Stop it with the button below or Ctrl+C in the terminal."
   },
   "errors": {
     "part-hash": "Hash does not match. The file was not used. Move the file named in the terminal aside and download again.",
@@ -132,5 +139,22 @@
     "report": "Self-test report: {file}",
     "disk-space": "The current step needs {size} GB free in the working folder.",
     "cleanup": "A worker or server could not be reaped. Check the local driver before starting another run."
-  }
+  },
+  "manual_summary": "Prefer to run it yourself? Show the commands.",
+  "status": {
+    "machine_found": "Found: {gpu} on {os}.",
+    "machine_stop": "Stop here and open troubleshooting.",
+    "pick_done": "Your setup is below.",
+    "download_done": "Verified. The files match their pinned SHA-256.",
+    "download_manual": "The helper cannot download this recipe. Step 4 shows the commands to run it yourself.",
+    "start_todo": "Runs this recipe on your Radeon until you press Stop Qwen4 or Ctrl+C.",
+    "start_check_only": "The helper can check this setup on your Radeon. For daily use, run the commands below.",
+    "start_manual": "Run this recipe in your terminal with the commands below.",
+    "check_working": "Running the Radeon check. It takes a few minutes.",
+    "check_next": "Next: Start Qwen4."
+  },
+  "manual_only_summary": "Show the commands for this recipe.",
+  "recipe_details": "Model, files and disk space",
+  "download_details": "What the helper downloads",
+  "connect_show": "Show the config"
 }

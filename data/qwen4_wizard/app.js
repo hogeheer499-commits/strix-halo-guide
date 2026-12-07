@@ -1,11 +1,16 @@
 "use strict";
 
 const byId = (id) => document.getElementById(id);
-const text = (id, value) => { byId(id).textContent = value; };
+const text = (id, value) => {
+  if (byId(id).textContent !== value) byId(id).textContent = value;
+};
 const show = (id, visible) => { byId(id).hidden = !visible; };
 const format = (template, values) => template.replace(/\{(\w+)\}/g, (_, key) => values[key]);
 const number = new Intl.NumberFormat("en", { maximumFractionDigits: 2 });
 const fileSize = (value) => `${number.format(value)} GB`;
+const DOWNLOAD_ERRORS = new Set(["part-hash", "part-size", "missing-part", "download", "download-range",
+  "disk", "disk-space", "download-host", "artifact", "partial-link"]);
+const WORKING = ["verifying-start", "starting"];
 
 function fact(label, value) {
   const box = document.createElement("div");
@@ -16,6 +21,13 @@ function fact(label, value) {
   box.append(key, definition);
   return box;
 }
+
+// Buttons stay focusable while unavailable, so keyboard focus is not lost mid-task.
+function enable(id, on) {
+  const button = byId(id);
+  if (button.getAttribute("aria-disabled") !== String(!on)) button.setAttribute("aria-disabled", String(!on));
+}
+const usable = (id) => byId(id).getAttribute("aria-disabled") !== "true";
 
 async function setup() {
   const response = await fetch("setup", { cache: "no-store" });
@@ -57,6 +69,20 @@ async function setup() {
   let refreshing = false;
   let revision = 0;
   let profile;
+  let view = {};
+  // Remember which button started the current job, so a reload still labels a Radeon check correctly.
+  let lastAction = "";
+  try { lastAction = sessionStorage.getItem("qwen4-last-action") || ""; } catch { /* storage off */ }
+  let startedDaily = false;
+  let copied = "";
+  let copyFailed = false;
+  const verified = new Set();
+
+  function setStep(n, state, line) {
+    byId(`step${n}`).dataset.state = state;
+    text(`step${n}-badge`, copy.states[state]);
+    text(`step${n}-line`, line);
+  }
 
   function select() {
     const advice = data.ram[ram.value];
@@ -71,27 +97,28 @@ async function setup() {
     const dailyRun = automatic && Boolean(profile?.daily_run);
     const config = data.opencode?.[profile?.id]?.config;
     const ollama = profile?.backend === "ollama";
+    view = { advice, windows, automatic, radeonCheck, dailyRun, config, ollama };
 
-    text("machine-note", !machine.gpu ? copy.machine_gpu : !advice ? ""
-      : format(copy.machine_ok, { gpu: machine.gpu, os: copy.platforms[machine.os] || machine.os, ram: ram.value }));
     show("troubleshooting", !machine.gpu);
-    show("select-note", !advice);
     show("result", Boolean(advice) && !windows);
     show("windows-result", Boolean(advice) && windows);
     show("smaller-link", Boolean(advice && !profile));
     show("recipe-link", Boolean(profile));
-    show("model-files", Boolean(profile));
+    show("recipe-details", Boolean(profile));
     show("discussions", Boolean(profile && (!machine.gpu || !measured)));
     text("discussion-note", !machine.gpu || ram.value === "192"
       ? data.labels.unsupported_gpu : data.labels.discussion_prompt);
+    show("step3-item", Boolean(profile));
+    show("step4-item", Boolean(profile));
+    show("step5-item", Boolean(config));
     show("download", automatic);
     show("server", radeonCheck || dailyRun);
-    show("radeon-run", radeonCheck);
-    show("daily-run", dailyRun);
+    show("daily-start", dailyRun);
     show("q8-check", automatic && !radeonCheck);
-    show("daily", Boolean(profile));
-    show("connect", Boolean(config));
     show("ollama-details", ollama);
+    text("manual-summary", dailyRun ? copy.manual_summary : copy.manual_only_summary);
+    byId("manual").open = Boolean(profile) && !automatic;
+    byId("start").className = dailyRun ? "small" : "primary";
 
     if (advice && windows) {
       const smaller = data.windows.smaller_model_ram.includes(ram.value);
@@ -134,18 +161,17 @@ async function setup() {
             ...(dailyRun ? [data[profile.daily_run.runtime]] : []),
           ];
           const disk = profile.disk_space.helper;
-          const bytes = disk.download_bytes;
-          text("download-size", format(copy.download_intro, {
-            size: gb(bytes), minutes: Math.round(bytes * 8 / 100_000_000 / 60),
-          }));
+          view.downloadIntro = format(copy.download_intro, {
+            size: gb(disk.download_bytes), minutes: Math.round(disk.download_bytes * 8 / 100_000_000 / 60),
+          });
           text("download-models", format(copy.download_models, { size: gb(modelBytes) }));
           byId("download-runtimes").replaceChildren(...runtimes.map((runtime) => {
             const item = document.createElement("li");
             item.textContent = format(copy.runtime_download, { size: gb(runtime.bytes), file: runtime.name });
             return item;
           }));
-          text("private-copy", [
-            format(copy.helper_disk, { size: gbNumber(disk.total_with_full_copy_bytes) }),
+          text("private-copy", format(copy.helper_disk, { size: gbNumber(disk.total_with_full_copy_bytes) }));
+          text("reflink-note", [
             format(copy.helper_reflink, { size: gbNumber(disk.total_with_reflink_bytes) }),
             copy.private_copy,
           ].join(" "));
@@ -163,36 +189,91 @@ async function setup() {
     renderStatus();
   }
 
-  function renderStatus() {
-    const { phase, code, busy, tok_s, file, api_key_file } = current;
-    const same = current.profile === profile?.id || !current.profile;
-    const waiting = changing || busy === true;
-    ram.disabled = waiting;
-    goal.disabled = waiting || system.value === "windows";
-    system.disabled = waiting;
-    byId("download-start").disabled = waiting;
-    byId("start").disabled = waiting;
-    byId("daily-start").disabled = waiting;
-    byId("pause").disabled = changing || !same || !["downloading", "checking"].includes(phase);
-    byId("stop").disabled = changing || !same || !["starting", "verifying-start", "running"].includes(phase);
-    const error = code === "part-hash" && file ? format(copy.part_hash_file, { file })
+  function errorText() {
+    const { code, file } = current;
+    return code === "part-hash" && file ? format(copy.part_hash_file, { file })
       : copy.errors[code] || copy.errors.operation;
-    const message = notice || (phase === "error" ? error : format(copy.phases[phase] || "", { tok_s }));
-    if (byId("job-status").textContent !== (same ? message : "")) text("job-status", same ? message : "");
+  }
 
-    const manualConfig = data.opencode?.[profile?.id]?.config;
+  function renderStatus() {
+    const { phase, code, busy, tok_s } = current;
+    const same = current.profile === profile?.id || !current.profile;
+    const mine = same && Boolean(profile);
+    const waiting = changing || busy === true;
+    const { advice, windows, automatic, radeonCheck, dailyRun } = view;
+    const failed = mine && phase === "error" && code !== "connection";
+    const downloadFailed = failed && (lastAction ? lastAction === "download" : DOWNLOAD_ERRORS.has(code));
+    const isCheck = lastAction ? lastAction === "start" : !dailyRun;
+
+    if (mine && ["verified", "passed", "running"].includes(phase)) verified.add(profile.id);
+    if (failed && DOWNLOAD_ERRORS.has(code)) verified.delete(profile.id);
+    if (mine && phase === "running") startedDaily = true;
+
+    show("connection", code === "connection");
+    text("connection", code === "connection" ? copy.errors.connection : "");
+
+    // Step 1: what the helper found on this machine.
+    if (machine.gpu) {
+      const values = { gpu: machine.gpu, os: copy.platforms[machine.os] || machine.os, ram: ram.value };
+      setStep(1, "done", format(advice ? copy.machine_ok : copy.status.machine_found, values));
+    } else {
+      setStep(1, "attention", `${copy.machine_gpu} ${copy.status.machine_stop}`);
+    }
+
+    // Step 2: the recipe choice.
+    setStep(2, advice ? "done" : "todo", advice ? copy.status.pick_done : copy.setup_before);
+
+    // Step 3: download and verify.
+    if (profile && !automatic) setStep(3, "todo", copy.status.download_manual);
+    else if (mine && ["downloading", "checking"].includes(phase)) setStep(3, "working", copy.phases[phase]);
+    else if (mine && phase === "paused") setStep(3, "attention", copy.phases.paused);
+    else if (downloadFailed) setStep(3, "attention", errorText());
+    else if (profile && verified.has(profile.id)) setStep(3, "done", copy.status.download_done);
+    else if (profile) setStep(3, "todo", view.downloadIntro || "");
+
+    // Step 4: Start Qwen4, with the smaller Radeon check before the first start.
+    const idle = dailyRun ? copy.status.start_todo : copy.status.start_check_only;
+    if (profile && !automatic) setStep(4, "todo", copy.status.start_manual);
+    else if (mine && notice) setStep(4, "attention", notice);
+    else if (mine && WORKING.includes(phase)) {
+      setStep(4, "working", isCheck && phase === "starting" ? copy.status.check_working : copy.phases[phase]);
+    } else if (mine && phase === "running") {
+      setStep(4, "done", format(copy.phases.running, { url: current.url || "http://127.0.0.1:8080" }));
+    } else if (mine && phase === "passed") {
+      const passed = format(copy.phases.passed, { tok_s });
+      setStep(4, dailyRun ? "todo" : "done", dailyRun ? `${passed} ${copy.status.check_next}` : passed);
+    } else if (mine && phase === "stopped") setStep(4, "todo", copy.phases.stopped);
+    else if (failed && !downloadFailed) setStep(4, "attention", errorText());
+    else if (profile) setStep(4, "todo", idle);
+
+    ram.disabled = waiting;
+    goal.disabled = waiting || windows;
+    system.disabled = waiting;
+    enable("download-start", !waiting);
+    enable("start", !waiting);
+    enable("daily-start", !waiting);
+    enable("ollama-alternative", !waiting);
+    enable("pause", !changing && mine && ["downloading", "checking"].includes(phase));
+    enable("stop", !changing && mine && [...WORKING, "running"].includes(phase));
+    show("radeon-run", radeonCheck && !(dailyRun && startedDaily));
+
+    // Step 5: OpenCode, with the live key file only while this recipe is running.
+    const manualConfig = view.config;
     if (manualConfig) {
-      const running = same && phase === "running" && api_key_file;
-      text("connect-intro", running ? copy.connect_running : copy.connect_not_running);
+      const running = mine && phase === "running" && current.api_key_file;
       show("connect-restart", Boolean(running));
       const config = JSON.parse(JSON.stringify(manualConfig));
-      if (running) config.provider.qwen4.options.apiKey = `{file:${api_key_file}}`;
+      if (running) config.provider.qwen4.options.apiKey = `{file:${current.api_key_file}}`;
       const contents = JSON.stringify(config, null, 2);
       const block = byId("config").firstElementChild;
       if (block.textContent !== contents) {
         block.textContent = contents;
-        text("config-status", "");
+        copyFailed = false;
       }
+      const intro = running ? copy.connect_running : copy.connect_not_running;
+      if (copyFailed) setStep(5, "attention", `${intro} ${copy.copy_failed}`);
+      else if (running && copied === contents) setStep(5, "done", `${intro} ${copy.copied}`);
+      else setStep(5, "todo", intro);
     }
   }
 
@@ -236,6 +317,10 @@ async function setup() {
       });
       current = await result.json();
       notice = copy.errors[current.notice] || "";
+      if (!["pause", "stop"].includes(action) && result.status === 202) {
+        lastAction = action;
+        try { sessionStorage.setItem("qwen4-last-action", action); } catch { /* storage off */ }
+      }
     } catch {
       current = { phase: "error", code: "connection" };
     } finally {
@@ -244,23 +329,25 @@ async function setup() {
     }
   }
 
-  async function copyToClipboard(value, status) {
+  async function writeClipboard(value) {
     try {
       await navigator.clipboard.writeText(value);
-      status.textContent = copy.copied;
+      return true;
     } catch {
-      status.textContent = copy.copy_failed;
+      return false;
     }
   }
 
   function commandBlock(step, expected = []) {
     const block = document.createElement("div");
+    block.className = "command";
     if (step.text) {
       const instructions = document.createElement("p");
       instructions.textContent = step.text;
       block.append(instructions);
     }
     const pre = document.createElement("pre");
+    pre.tabIndex = 0;
     const code = document.createElement("code");
     code.textContent = step.command;
     pre.append(code);
@@ -269,7 +356,9 @@ async function setup() {
     button.textContent = copy.copy_command;
     const status = document.createElement("p");
     status.setAttribute("role", "status");
-    button.addEventListener("click", () => copyToClipboard(step.command, status));
+    button.addEventListener("click", async () => {
+      status.textContent = await writeClipboard(step.command) ? copy.copied : copy.copy_failed;
+    });
     block.append(pre, button, status);
     if (expected.length) {
       const ids = document.createElement("dl");
@@ -286,26 +375,36 @@ async function setup() {
     return block;
   }
 
+  const onPress = (id, callback) => byId(id).addEventListener("click",
+    () => (usable(id) ? callback() : undefined));
+
   text("start", data.labels.check_radeon);
   text("check-hint", data.labels.check_radeon_hint);
   text("builder-lead", data.labels.builder_lead);
-  byId("ollama-alternative").addEventListener("click", () => {
+  onPress("ollama-alternative", () => {
     goal.value = data.recipes.find((item) => item.daily_run).goal;
     select();
-    goal.focus();
+    byId("download-start").focus();
   });
   system.addEventListener("change", select);
   ram.addEventListener("change", select);
   goal.addEventListener("change", select);
-  byId("download-start").addEventListener("click", () => act("download"));
-  byId("pause").addEventListener("click", () => act("pause"));
-  byId("start").addEventListener("click", () => act("start"));
-  byId("daily-start").addEventListener("click", () => act("daily"));
-  byId("stop").addEventListener("click", () => act("stop"));
-  byId("copy-config").addEventListener("click", () => copyToClipboard(
-    byId("config").textContent, byId("config-status")));
+  onPress("download-start", () => act("download"));
+  onPress("pause", () => act("pause"));
+  onPress("start", () => act("start"));
+  onPress("daily-start", () => act("daily"));
+  onPress("stop", () => act("stop"));
+  onPress("copy-config", async () => {
+    const contents = byId("config").firstElementChild.textContent;
+    const done = await writeClipboard(contents);
+    copied = done ? contents : "";
+    copyFailed = !done;
+    if (!done) byId("config-details").open = true;
+    renderStatus();
+  });
   select();
   show("setup", true);
+  show("lead", true);
   show("load-status", false);
   await refresh();
   setInterval(refresh, 1000);

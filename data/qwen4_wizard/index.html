@@ -10,110 +10,140 @@
 </head>
 <body>
   <main>
-    <h1 data-copy="title">Qwen4 on Strix Halo · local setup helper</h1>
-    <p id="load-status" role="status"><span>Loading the local setup helper…</span><span id="load-error" hidden>The page could not load. Open the link printed in your terminal.</span></p>
-    <noscript>Enable JavaScript to use the local setup helper.</noscript>
+    <header class="intro">
+      <h1 data-copy="title">Qwen4 on Strix Halo · local setup helper</h1>
+      <p id="load-status" role="status"><span>Loading the local setup helper…</span><span id="load-error" hidden>The page could not load. Open the link printed in your terminal.</span></p>
+      <noscript>Enable JavaScript to use the local setup helper.</noscript>
+      <p class="lead" data-copy="lead" id="lead" hidden></p>
+    </header>
     <div id="setup" hidden>
       <p class="trust" data-copy="trust"></p>
-      <section>
-        <h2 data-copy="machine_title"></h2>
-        <dl class="facts">
-          <div><dt data-copy="graphics"></dt><dd id="gpu"></dd></div>
-          <div><dt data-copy="ram_visible"></dt><dd id="ram-visible"></dd></div>
-          <div><dt data-copy="free_disk"></dt><dd id="free-disk"></dd></div>
-        </dl>
-        <p id="machine-note"></p>
-        <a id="troubleshooting" data-copy="troubleshooting" hidden></a>
-      </section>
-      <section>
-        <h2 data-copy="select_title"></h2>
-        <p id="builder-lead"></p>
-        <div class="choices">
-          <div>
-            <label for="ram" data-copy="ram_question"></label>
-            <select id="ram" aria-describedby="ram-hint"></select>
-            <small id="ram-hint" data-copy="ram_hint"></small>
-          </div>
-          <div>
-            <label for="system" data-copy="system_question"></label>
-            <select id="system"></select>
-          </div>
-          <div>
-            <label for="goal" data-copy="goal_question"></label>
-            <select id="goal"></select>
-          </div>
-        </div>
-        <p id="select-note" data-copy="setup_before"></p>
-        <div id="result" hidden>
-          <h3 data-copy="result_title"></h3>
-          <p id="evidence"></p>
-          <p id="advice"></p>
-          <p id="recipe-note"></p>
-          <dl id="recipe-facts" class="facts"></dl>
-          <details id="model-files" hidden><summary data-copy="model_files"></summary><ul id="file-list"></ul></details>
-          <div class="actions">
-            <a id="recipe-link" data-copy="open_recipe" hidden></a>
-            <a id="smaller-link" data-copy="smaller_model" hidden></a>
-          </div>
-          <p id="discussions" hidden><span id="discussion-note"></span> <a id="discussion-link" data-copy="open_discussions"></a></p>
-        </div>
-        <div id="windows-result" hidden>
-          <h3 data-copy="result_title"></h3>
-          <p id="windows-advice"></p>
-          <ol id="windows-steps"></ol>
-          <a id="windows-smaller" data-copy="smaller_model" hidden></a>
-        </div>
-      </section>
-      <section id="download" hidden>
-        <h2 data-copy="download_title"></h2>
-        <p id="download-size"></p>
-        <p data-copy="download_existing"></p>
-        <p id="download-models"></p>
-        <ul id="download-runtimes"></ul>
-        <p id="private-copy"></p>
-        <p id="q8-check" data-copy="q8_check" hidden></p>
-        <div class="actions">
-          <button type="button" id="download-start" data-copy="download_start"></button>
-          <button type="button" id="pause" data-copy="pause"></button>
-        </div>
-      </section>
-      <section id="server" hidden>
-        <h2 data-copy="server_title"></h2>
-        <div id="radeon-run" hidden>
-          <p data-copy="test_runtime"></p>
-          <button type="button" id="start" aria-describedby="check-hint"></button>
-          <p id="check-hint"></p>
-        </div>
-        <div id="daily-run" hidden>
-          <button type="button" id="daily-start" data-copy="daily_button"></button>
-        </div>
-        <p id="job-status" class="status" role="status" aria-atomic="true"></p>
-        <button type="button" id="stop" data-copy="server_stop"></button>
-      </section>
-      <section id="daily" hidden>
-        <h2 data-copy="manual_title"></h2>
-        <p data-copy="manual_workdir"></p>
-        <p><code id="workdir"></code></p>
-        <p id="manual-note"></p>
-        <a id="runtime-link" data-copy="runtime_link" hidden></a>
-        <div id="ollama-details" hidden>
-          <p id="ollama-fallback"></p>
-          <button type="button" id="ollama-alternative" data-copy="ollama_alternative"></button>
-        </div>
-        <div id="preparation"></div>
-        <h3 data-copy="manual_start"></h3>
-        <div id="command"></div>
-        <h3 data-copy="first_reply"></h3>
-        <div id="first-request"></div>
-      </section>
-      <section id="connect" hidden>
-        <h2 data-copy="connect_title"></h2>
-        <p id="connect-intro"></p>
-        <p id="connect-restart" data-copy="connect_restart" hidden></p>
-        <pre id="config"><code></code></pre>
-        <button type="button" id="copy-config" data-copy="connect_copy"></button>
-        <p id="config-status" role="status"></p>
-      </section>
+      <p id="connection" class="alert" role="alert" hidden></p>
+      <ol class="steps">
+        <li>
+          <section class="step" id="step1" aria-labelledby="step1-title">
+            <div class="step-head"><span class="num" aria-hidden="true">1</span><h2 id="step1-title" data-copy="machine_title"></h2></div>
+            <p class="status" id="step1-status" role="status" aria-atomic="true"><span class="badge" id="step1-badge"></span> <span class="line" id="step1-line"></span></p>
+            <dl class="facts">
+              <div><dt data-copy="graphics"></dt><dd id="gpu"></dd></div>
+              <div><dt data-copy="ram_visible"></dt><dd id="ram-visible"></dd></div>
+              <div><dt data-copy="free_disk"></dt><dd id="free-disk"></dd></div>
+            </dl>
+            <div class="actions"><a id="troubleshooting" class="button primary" data-copy="troubleshooting" hidden></a></div>
+          </section>
+        </li>
+        <li>
+          <section class="step" id="step2" aria-labelledby="step2-title">
+            <div class="step-head"><span class="num" aria-hidden="true">2</span><h2 id="step2-title" data-copy="select_title"></h2></div>
+            <p class="status" id="step2-status" role="status" aria-atomic="true"><span class="badge" id="step2-badge"></span> <span class="line" id="step2-line"></span></p>
+            <p id="builder-lead" class="quiet"></p>
+            <div class="choices">
+              <div>
+                <label for="ram" data-copy="ram_question"></label>
+                <select id="ram" aria-describedby="ram-hint"></select>
+                <small id="ram-hint" data-copy="ram_hint"></small>
+              </div>
+              <div>
+                <label for="system" data-copy="system_question"></label>
+                <select id="system"></select>
+              </div>
+              <div>
+                <label for="goal" data-copy="goal_question"></label>
+                <select id="goal"></select>
+              </div>
+            </div>
+            <div id="result" class="result" hidden>
+              <h3 data-copy="result_title"></h3>
+              <p id="evidence" class="tag"></p>
+              <p id="advice"></p>
+              <p id="recipe-note"></p>
+              <details id="recipe-details" hidden>
+                <summary data-copy="recipe_details"></summary>
+                <dl id="recipe-facts" class="facts"></dl>
+                <h4 data-copy="model_files"></h4>
+                <ul id="file-list" class="files"></ul>
+              </details>
+              <div class="actions">
+                <a id="recipe-link" data-copy="open_recipe" hidden></a>
+                <a id="smaller-link" data-copy="smaller_model" hidden></a>
+              </div>
+              <p id="discussions" hidden><span id="discussion-note"></span> <a id="discussion-link" data-copy="open_discussions"></a></p>
+            </div>
+            <div id="windows-result" class="result" hidden>
+              <h3 data-copy="result_title"></h3>
+              <p id="windows-advice"></p>
+              <ol id="windows-steps"></ol>
+              <a id="windows-smaller" data-copy="smaller_model" hidden></a>
+            </div>
+          </section>
+        </li>
+        <li id="step3-item" hidden>
+          <section class="step" id="step3" aria-labelledby="step3-title">
+            <div class="step-head"><span class="num" aria-hidden="true">3</span><h2 id="step3-title" data-copy="download_title"></h2></div>
+            <p class="status" id="step3-status" role="status" aria-atomic="true"><span class="badge" id="step3-badge"></span> <span class="line" id="step3-line"></span></p>
+            <div id="download" hidden>
+              <div class="actions">
+                <button type="button" id="download-start" class="primary" data-copy="download_start"></button>
+                <button type="button" id="pause" data-copy="pause"></button>
+              </div>
+              <p id="private-copy" class="quiet"></p>
+              <details>
+                <summary data-copy="download_details"></summary>
+                <p id="download-models"></p>
+                <ul id="download-runtimes"></ul>
+                <p data-copy="download_existing"></p>
+                <p id="reflink-note"></p>
+              </details>
+            </div>
+          </section>
+        </li>
+        <li id="step4-item" hidden>
+          <section class="step" id="step4" aria-labelledby="step4-title">
+            <div class="step-head"><span class="num" aria-hidden="true">4</span><h2 id="step4-title" data-copy="server_title"></h2></div>
+            <p class="status" id="step4-status" role="status" aria-atomic="true"><span class="badge" id="step4-badge"></span> <span class="line" id="step4-line"></span></p>
+            <div id="server" hidden>
+              <div class="actions">
+                <button type="button" id="daily-start" class="primary" data-copy="daily_button" hidden></button>
+                <button type="button" id="stop" data-copy="server_stop"></button>
+              </div>
+              <div id="radeon-run" class="check" hidden>
+                <button type="button" id="start" class="small" aria-describedby="check-hint"></button>
+                <p id="check-hint" class="quiet"></p>
+                <p class="quiet" data-copy="test_runtime"></p>
+              </div>
+              <p id="q8-check" class="quiet" data-copy="q8_check" hidden></p>
+            </div>
+            <div id="ollama-details" hidden>
+              <p id="ollama-fallback"></p>
+              <div class="actions"><button type="button" id="ollama-alternative" class="primary" data-copy="ollama_alternative"></button></div>
+            </div>
+            <details id="manual" class="manual">
+              <summary id="manual-summary"></summary>
+              <p data-copy="manual_workdir"></p>
+              <p><code id="workdir"></code></p>
+              <p id="manual-note"></p>
+              <a id="runtime-link" data-copy="runtime_link" hidden></a>
+              <div id="preparation"></div>
+              <h3 data-copy="manual_start"></h3>
+              <div id="command"></div>
+              <h3 data-copy="first_reply"></h3>
+              <div id="first-request"></div>
+            </details>
+          </section>
+        </li>
+        <li id="step5-item" hidden>
+          <section class="step" id="step5" aria-labelledby="step5-title">
+            <div class="step-head"><span class="num" aria-hidden="true">5</span><h2 id="step5-title" data-copy="connect_title"></h2></div>
+            <p class="status" id="step5-status" role="status" aria-atomic="true"><span class="badge" id="step5-badge"></span> <span class="line" id="step5-line"></span></p>
+            <div class="actions"><button type="button" id="copy-config" class="primary" data-copy="connect_copy"></button></div>
+            <p id="connect-restart" class="quiet" data-copy="connect_restart" hidden></p>
+            <details id="config-details">
+              <summary data-copy="connect_show"></summary>
+              <pre id="config" tabindex="0"><code></code></pre>
+            </details>
+          </section>
+        </li>
+      </ol>
       <footer>
         <p class="actions"><a id="guide-link" data-copy="guide_link"></a> <a id="builder-link" data-copy="builder_link"></a></p>
         <p><span data-copy="help_prefix"></span> <a id="help-link" data-copy="help_link"></a> <span data-copy="help_suffix"></span></p>
