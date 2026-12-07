@@ -49,6 +49,7 @@
   "connect_title": "Connect a coding tool",
   "connect_running": "Your Qwen4 server is running on port 8080. Copy this config into your project's OpenCode configuration and start coding.",
   "connect_not_running": "Start Qwen4 in step 4 first. OpenCode connects to that server on port 8080.",
+  "connect_project_setup": "With OpenCode installed, save the copied text as opencode.json in your project folder. Keep Qwen4 running and start opencode from that folder.",
   "connect_restart": "Copy this config again each time you restart Qwen4 with the helper.",
   "connect_copy": "Copy OpenCode config",
   "connect_manual_copy": "Copy config for a manual start",

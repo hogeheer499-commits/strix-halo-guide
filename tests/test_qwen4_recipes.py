@@ -138,6 +138,15 @@ class RecipeDataTests(unittest.TestCase):
                          baseline.replace("--ctx-size 4096", "--ctx-size 2048")
                          .replace("--lazy-mode auto", "--lazy-mode on -ot per_layer_token_embd=CPU"))
 
+    def test_manual_2k_instructions_match_the_picker(self):
+        profile = DATA["starting_profile"]
+        section = PAGE.split("### Start a manual 2K trial\n", 1)[1].split("\n### ", 1)[0]
+        self.assertIn(f'```bash\n{profile["command"]}\n```', section)
+        self.assertIn(f'```bash\n{profile["first_request"]["command"]}\n```', section)
+        self.assertIn(DATA["daily_runtime"]["url"], section)
+        for directory in set(profile["artifact_dirs"].values()):
+            self.assertIn(f'`{directory}/`', section)
+
     def test_source_links_identify_guide_sections_or_pinned_files(self):
         for recipe in [*RECIPES, DATA["starting_profile"]]:
             fields = ("command_source", "runtime_source")
@@ -174,8 +183,13 @@ class RecipeDataTests(unittest.TestCase):
 
     def test_round_two_copy_and_evidence_links(self):
         command = "python3 scripts/qwen4_wizard.py --folder ~/qwen4-setup"
-        self.assertIn(command, PAGE)
-        self.assertIn(command, (ROOT / "README.md").read_text())
+        clone = re.search(r"```bash\n(git clone --depth 1 [^\n]+ &&\n  cd strix-halo-guide)\n```", PAGE)[1]
+        for content in (PAGE, (ROOT / "README.md").read_text()):
+            self.assertIn(
+                f"```bash\n{clone}\n```\n\nFrom the guide folder, run this command and open the address it prints."
+                f"\n\n```bash\n{command}\n```",
+                content,
+            )
         self.assertNotIn("--folder ./qwen4-setup", PAGE)
         self.assertIn("Found: {gpu} on {os}. You chose {ram} GB of RAM.",
                       json.loads((ROOT / "data/qwen4_wizard/copy.json").read_text())["machine_ok"])
@@ -202,6 +216,15 @@ class RecipeDataTests(unittest.TestCase):
         self.assertIn("Used **Start Qwen4** in the local helper? Copy the config from step 5 after the server starts, "
                       "and copy it again after every restart.", PAGE)
         self.assertIn(DATA["windows"]["steps"][0], PAGE.replace("**", ""))
+        self.assertIn(copy["connect_project_setup"], PAGE.replace("`", ""))
+        self.assertIn('data-copy="connect_project_setup"', (ROOT / "data/qwen4_wizard/index.html").read_text())
+        chat = RECIPES[0]
+        manual = PAGE.split("**1. Fastest daily chat", 1)[1].split("```bash", 1)[0]
+        self.assertIn(copy["ollama_fallback"].format(version=f'`{chat["minimum_version"]}`'), manual)
+        for recipe in [*RECIPES[1:], DATA["starting_profile"]]:
+            self.assertNotIn("server is listening", recipe["first_request"]["text"])
+            self.assertIn("second terminal", recipe["first_request"]["text"])
+            self.assertIn("LIMOEN-47", recipe["first_request"]["text"])
 
     def test_ram_copy_for_both_systems_lives_in_shared_data(self):
         self.assertEqual(set(DATA["ram"]), {"32", "64", "96", "128", "192"})

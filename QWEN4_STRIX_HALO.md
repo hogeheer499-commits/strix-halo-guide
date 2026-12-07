@@ -12,11 +12,26 @@
 
 All three were measured on one 128 GB machine. Other RAM size? Start at [Which quant fits my RAM?](#which-quant-fits-my-ram).
 
-**Want help picking and running a recipe?** From the guide folder on Linux, run [the local setup helper](scripts/qwen4_wizard.py) with `python3 scripts/qwen4_wizard.py --folder ~/qwen4-setup` and open the address it prints. Use a new folder in your home directory that only you can write to. Files the helper downloads are checked against a pinned SHA-256 before use. Everything the helper saves lands in the one folder you choose. Its offline Radeon check uses b12992 with the Q4 text weights at 2K and stops when the check finishes. Choose **Start Qwen4** to run the documents or Q8_0 recipe until you press **Stop Qwen4** or Ctrl+C. You can also [compare setups with the online recipe picker](https://strixhaloguide.com/qwen4-strix-halo/#config-builder).
+## Use the local Linux setup helper
+
+With Git installed, open a terminal on your SSD and get the guide. If you already have this version, open a terminal in its directory.
+
+```bash
+git clone --depth 1 https://github.com/hogeheer499-commits/strix-halo-guide &&
+  cd strix-halo-guide
+```
+
+From the guide folder, run this command and open the address it prints.
+
+```bash
+python3 scripts/qwen4_wizard.py --folder ~/qwen4-setup
+```
+
+Use a new folder in your home directory that only you can write to. Files the helper downloads are checked against a pinned SHA-256 before use. Everything the helper saves lands in the one folder you choose. Its offline Radeon check uses b12992 with the Q4 text weights at 2K and stops when the check finishes. Choose **Start Qwen4** to run the documents or Q8_0 recipe until you press **Stop Qwen4** or Ctrl+C. [View the launcher script](scripts/qwen4_wizard.py). You can also [compare setups with the online recipe picker](https://strixhaloguide.com/qwen4-strix-halo/#config-builder).
 
 **Need a hand?** The guide stays free. If you would rather have someone get it running with you, [Setup Rescue](SERVICES.md#setup-rescue) is one remote session at a fixed price. For a team setup, see the [custom proof of concept](SERVICES.md#custom-local-ai-proof-of-concept).
 
-**Three things we learned:**
+## Three things we learned
 
 - **Ollama's default was slower than off.** `qwen4:35b-a3b` ships with a draft-ahead setting of 4. For prose that ran at 50.0 tok/s, against 63.6 with drafting switched off. Setting it to 2 is the fix. <sub>(`draft_num_predict 2`; use `1` for long prose: 72.9 tok/s)</sub>
 - **A separate 128K setup found one code.** In B4, a fresh synthetic document (`131,072` tokens in a `132,096`-token slot, MTP off) reached its first words in **151.9 s** at 25.5 GiB peak graphics memory and found the planted code. The cached follow-up returned a heading instead of the second code. The compressed `q8_0` cache produced only `////` on 1 of 3 seeds at 64K, so keep the default. <sub>(`-b 2048 -ub 2048`, `f16` KV; 32K wait 27.6 s with MTP off)</sub>
@@ -174,9 +189,7 @@ The Qwen4 catalog entry supports thinking, image input and tools. The **LM Studi
 
 ### Recommended Strix Halo recipes
 
-Use the [online recipe picker](https://strixhaloguide.com/qwen4-strix-halo/#config-builder) to compare these recipes by RAM and goal. For the Linux setup helper in this guide, run `python3 scripts/qwen4_wizard.py --folder ~/qwen4-setup`. Use a new folder in your home directory that only you can write to. Run the daily llama.cpp commands from that work folder after extracting b13023 alongside the model directories. For a manual start, download the named GGUF files from [the pinned revision][ggfiles] and save them at the paths in the command. Keep every numbered shard next to the first one.
-
-The server needs a moment to load the model. Wait until its terminal shows `model loaded` and `listening on`, then send your first request.
+Use the [online recipe picker](https://strixhaloguide.com/qwen4-strix-halo/#config-builder) to compare these recipes by RAM and goal. For the [local Linux setup helper](#use-the-local-linux-setup-helper), use a new folder in your home directory that only you can write to. Run the daily llama.cpp commands from that work folder after extracting b13023 alongside the model directories. For a manual start, download the named GGUF files from [the pinned revision][ggfiles] and save them at the paths in the command. Keep every numbered shard next to the first one.
 
 Reusing files you already have? Copy them into this folder. The helper checks them before use. Before every start the helper checks the files again against their pinned SHA-256. A program already running as your user can still change a file between the check and its use.
 
@@ -184,7 +197,7 @@ These three copyable recipes come directly from our December 6 tuning and combin
 
 **1. Fastest daily chat and code on Ollama (verified `Modelfile` fixing slow default `draft_num_predict 4`):**
 
-Manual command: about 37.06 GB free. You need Ollama installed for this recipe. Run it in your terminal.
+Manual command: about 37.06 GB free. You need Ollama installed for this recipe. Run it in your terminal. This recipe needs Ollama `0.40.21` or newer. Install or update Ollama, or pick a llama.cpp recipe below, which the helper can download for you.
 
 In our 4,096-context native `/api/chat` speed sweep (`think: false`, temperature `0`, 256-token cap, second set without per-job power logging), the stock `qwen4:35b-a3b` default of `draft_num_predict 4` slowed prose down from `63.6` to `50.0 tok/s`, whereas `draft_num_predict 2` reached **91.4 tok/s** on code and **77.7 tok/s** on short answers, and `1` reached **72.9 tok/s** on prose and **87.7 tok/s** on code. We then verified the `ollama create` alias below directly on the Beelink (`B1`, `balanced`, `size_vram = size = 22.2 GB`, `context_length = 4096`) **without** passing `draft_num_predict` or `num_ctx` in the API request: it averaged **92.2 tok/s** on code (`89.4 / 95.0`), **80.9 tok/s** on short answers (`81.9 / 79.9`), and **64.8 tok/s** on prose (`61.6 / 68.0`). Use `draft_num_predict 1` if you write mostly long prose:
 
@@ -239,6 +252,50 @@ Requires the three pinned ggml-org `Q8_0` shards (`49.00 GB`) plus `mtp-Qwen4-35
 ```
 
 Send coding requests to `http://127.0.0.1:8080/v1/chat/completions` with `"max_tokens": 6144` (or higher) and `"chat_template_kwargs": {"enable_thinking": true, "reasoning_effort": "high"}` so thinking has room to finish before visible code starts.
+
+The server needs a moment to load the model. Wait until its terminal shows `model loaded` and `listening on`, then send your first request.
+
+### Start a manual 2K trial
+
+Manual command: about 33.12 GB free. For daily use, extract the official b13023 Ubuntu Vulkan archive here so llama-b13023 is next to the model folders. Start the server with the command below and stop it in its terminal when you finish.
+
+- [llama-b13023-bin-ubuntu-vulkan-x64.tar.gz](https://github.com/ggml-org/llama.cpp/releases/download/b13023/llama-b13023-bin-ubuntu-vulkan-x64.tar.gz)
+- Download the three pinned Q4_K_M parts from [the pinned revision][ggfiles]. Save these files together in `qwen4-35b-a3b-gguf/`.
+
+```bash
+./llama-b13023/llama-server \
+  -m qwen4-35b-a3b-gguf/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf \
+  --alias qwen4-check --offline --host 127.0.0.1 --port 8080 \
+  --device Vulkan0 --gpu-layers all --fit off --ctx-size 2048 --parallel 1 \
+  --batch-size 256 --ubatch-size 128 --jinja --load-mode mmap --lazy-mode on -ot per_layer_token_embd=CPU \
+  --cache-ram 0 --no-mmproj --no-webui --spec-type none \
+  --reasoning off --temp 0.7 --top-p 0.80 --top-k 20 --min-p 0 \
+  --presence-penalty 1.5 --repeat-penalty 1.0
+```
+
+The server needs a moment to load the model. Wait until its terminal shows `model loaded` and `listening on`, then send your first request.
+
+Send this request from a second terminal and look for LIMOEN-47 in the reply.
+
+```bash
+curl --noproxy '*' -fsS --max-time 180 http://127.0.0.1:8080/v1/chat/completions \
+  -H 'Content-Type: application/json' --data-binary @- <<'JSON'
+{
+  "model": "qwen4-check",
+  "messages": [
+    {
+      "role": "user",
+      "content": "Test note: delivery on Tuesday, 18 boxes, code LIMOEN-47. Reply with the code only."
+    }
+  ],
+  "max_tokens": 128,
+  "stream": false,
+  "chat_template_kwargs": {
+    "enable_thinking": false
+  }
+}
+JSON
+```
 
 ### Thinking and sampling
 
@@ -497,6 +554,8 @@ We ran the real OpenCode CLI (2.4.5) against Qwen4 on our 128 GB Beelink, with l
 llama.cpp reused the prompt cache in all 29 follow-up requests, and the thinking runs never stalled before an answer. Other GPU work was running during 3 of the 6 runs. This is one small JavaScript task on one machine. Larger repositories, long sessions and the desktop app are untested.
 
 Started llama.cpp yourself? Pick the matching recipe in the [config builder](https://strixhaloguide.com/qwen4-strix-halo/#config-builder) and copy its OpenCode config. Used **Start Qwen4** in the local helper? Copy the config from step 5 after the server starts, and copy it again after every restart. [Run data](data/raw/2026-12-07/qwen4-opencode.json)
+
+With OpenCode installed, save the copied text as `opencode.json` in your project folder. Keep Qwen4 running and start `opencode` from that folder.
 
 #### Same-profile model comparison
 

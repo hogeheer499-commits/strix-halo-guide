@@ -280,7 +280,7 @@
         "model_dir": "qwen4-35b-a3b-gguf"
       },
       "first_request": {
-        "text": "Wait until the server is listening, then send this request from a second terminal and look for LIMOEN-47 in the reply.",
+        "text": "Send this request from a second terminal and look for LIMOEN-47 in the reply.",
         "command": "curl --noproxy '*' -fsS --max-time 180 http://127.0.0.1:8080/v1/chat/completions \\\n  -H 'Content-Type: application/json' --data-binary @- <<'JSON'\n{\n  \"model\": \"qwen4-tuned\",\n  \"messages\": [\n    {\n      \"role\": \"user\",\n      \"content\": \"Test note: delivery on Tuesday, 18 boxes, code LIMOEN-47. Reply with the code only.\"\n    }\n  ],\n  \"max_tokens\": 128,\n  \"stream\": false,\n  \"chat_template_kwargs\": {\n    \"enable_thinking\": false\n  }\n}\nJSON",
         "source": "QWEN4_STRIX_HALO.md#recommended-strix-halo-recipes"
       },
@@ -356,7 +356,7 @@
         "mtp-Qwen4-35B-A3B-Q8_0.gguf": "qwen4-35b-a3b-gguf"
       },
       "first_request": {
-        "text": "Wait until the server is listening, then send this request from a second terminal and look for LIMOEN-47 in the reply.",
+        "text": "Send this request from a second terminal and look for LIMOEN-47 in the reply.",
         "command": "curl --noproxy '*' -fsS --max-time 180 http://127.0.0.1:8080/v1/chat/completions \\\n  -H 'Content-Type: application/json' --data-binary @- <<'JSON'\n{\n  \"model\": \"qwen4-q8-code\",\n  \"messages\": [\n    {\n      \"role\": \"user\",\n      \"content\": \"Test note: delivery on Tuesday, 18 boxes, code LIMOEN-47. Reply with the code only.\"\n    }\n  ],\n  \"max_tokens\": 6144,\n  \"stream\": false,\n  \"chat_template_kwargs\": {\n    \"enable_thinking\": true,\n    \"reasoning_effort\": \"high\"\n  }\n}\nJSON",
         "source": "QWEN4_STRIX_HALO.md#recommended-strix-halo-recipes"
       },
@@ -400,7 +400,7 @@
       }
     },
     "command": "./llama-b13023/llama-server \\\n  -m qwen4-35b-a3b-gguf/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf \\\n  --alias qwen4-check --offline --host 127.0.0.1 --port 8080 \\\n  --device Vulkan0 --gpu-layers all --fit off --ctx-size 2048 --parallel 1 \\\n  --batch-size 256 --ubatch-size 128 --jinja --load-mode mmap --lazy-mode on -ot per_layer_token_embd=CPU \\\n  --cache-ram 0 --no-mmproj --no-webui --spec-type none \\\n  --reasoning off --temp 0.7 --top-p 0.80 --top-k 20 --min-p 0 \\\n  --presence-penalty 1.5 --repeat-penalty 1.0",
-    "command_source": "QWEN4_STRIX_HALO.md#thinking-and-sampling",
+    "command_source": "QWEN4_STRIX_HALO.md#start-a-manual-2k-trial",
     "adjustments_source": "QWEN4_STRIX_HALO.md#which-quant-fits-my-ram",
     "artifact_dirs": {
       "Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf": "qwen4-35b-a3b-gguf",
@@ -411,9 +411,9 @@
       "model_dir": "qwen4-35b-a3b-gguf"
     },
     "first_request": {
-      "text": "Wait until the server is listening, then send this request from a second terminal and look for LIMOEN-47 in the reply.",
+      "text": "Send this request from a second terminal and look for LIMOEN-47 in the reply.",
       "command": "curl --noproxy '*' -fsS --max-time 180 http://127.0.0.1:8080/v1/chat/completions \\\n  -H 'Content-Type: application/json' --data-binary @- <<'JSON'\n{\n  \"model\": \"qwen4-check\",\n  \"messages\": [\n    {\n      \"role\": \"user\",\n      \"content\": \"Test note: delivery on Tuesday, 18 boxes, code LIMOEN-47. Reply with the code only.\"\n    }\n  ],\n  \"max_tokens\": 128,\n  \"stream\": false,\n  \"chat_template_kwargs\": {\n    \"enable_thinking\": false\n  }\n}\nJSON",
-      "source": "QWEN4_STRIX_HALO.md#thinking-and-sampling"
+      "source": "QWEN4_STRIX_HALO.md#start-a-manual-2k-trial"
     }
   },
   "opencode": {

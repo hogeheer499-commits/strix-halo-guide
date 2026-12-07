@@ -49,7 +49,6 @@ async function setup() {
   text("ram-visible", `${number.format(machine.ram_gib)} GiB`);
   text("free-disk", fileSize(machine.free_gb));
   byId("troubleshooting").href = data.links.guide + "#troubleshooting";
-  byId("recipe-link").href = data.links.guide + "#recommended-strix-halo-recipes";
   byId("smaller-link").href = data.links.smaller_model;
   byId("help-link").href = data.links.setup_rescue;
   byId("guide-link").href = data.links.guide;
@@ -135,6 +134,7 @@ async function setup() {
       text("recipe-note", profile?.result_text || "");
       const details = [];
       if (profile) {
+        byId("recipe-link").href = data.links.guide + "#" + profile.command_source.split("#")[1];
         const modelBytes = profile.artifacts.reduce((sum, name) => sum + data.artifacts[name].bytes, 0);
         details.push(fact(copy.model, profile.model), fact(copy.runtime, profile.runtime),
           fact(copy.download_size, gb(modelBytes)),
