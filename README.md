@@ -1,5 +1,13 @@
 # Strix Halo Guide: AMD Ryzen AI MAX+ 395 Local LLM Setup & Benchmarks
 
+**Measured on real hardware, raw logs included.** Maintained by a software engineer whose work has been [accepted into llama.cpp, Lemonade and 11 other open-source projects](UPSTREAM_CONTRIBUTIONS.md).
+
+[![llama.cpp: pull request merged](https://img.shields.io/badge/llama.cpp-8250df?style=flat-square)](UPSTREAM_CONTRIBUTIONS.md#strix-halo-and-local-runtime-work-most-relevant-to-this-guide)
+[![Lemonade, the AMD-sponsored local AI server: pull request merged](https://img.shields.io/badge/Lemonade-8250df?style=flat-square)](https://github.com/lemonade-sdk/lemonade/pull/3004)
+[![llmfit: Strix Halo detection fix merged](https://img.shields.io/badge/llmfit-8250df?style=flat-square)](https://github.com/AlexsJones/llmfit/pull/842)
+[![whichllm: Strix Halo detection fix merged](https://img.shields.io/badge/whichllm-8250df?style=flat-square)](https://github.com/Andyyyy64/whichllm/pull/154)
+[![Qwen Code: 5 pull requests merged](https://img.shields.io/badge/Qwen_Code-8250df?style=flat-square)](https://github.com/QwenLM/qwen-code/pull/7258)
+
 | Model (128GB Beelink, Vulkan/RADV) | Direct `llama-bench` | Tuned server / Ollama (`MTP 2`) | Measured with |
 |---|---|---|---|
 | **Qwen4-35B-A3B** (`ggml-org Q4_K_M`) | **49.8 t/s** | **74.0 t/s** (`llama.cpp` code) · **92.2 t/s** (Ollama's own Q4 alias) | llama.cpp b13023 / Ollama 0.40.21 · [Dec 6 evidence](data/raw/2026-12-06/qwen4-knoppenkaart/) · 2026-12-06 |
@@ -26,15 +34,6 @@
 This guide gives you one setup script and measurements from one 128GB Beelink GTR9 Pro. Community results are kept separate: [evidence from 13 systems and sources](SYSTEM_EVIDENCE_MATRIX.md).
 
 <a id="by-a-contributor-to-llamacpp-lemonade-openais-net-sdk-and-nvidia-aicr"></a>
-
-### Maintained by a software engineer with merged upstream fixes
-
-[![Merged upstream: 19 pull requests in 13 open-source projects](https://img.shields.io/badge/19_merged_in_13_projects-24292f?style=flat-square)](UPSTREAM_CONTRIBUTIONS.md)
-[![llama.cpp: pull request merged](https://img.shields.io/badge/llama.cpp-8250df?style=flat-square)](UPSTREAM_CONTRIBUTIONS.md#strix-halo-and-local-runtime-work-most-relevant-to-this-guide)
-[![Lemonade, the AMD-sponsored local AI server: pull request merged](https://img.shields.io/badge/Lemonade-8250df?style=flat-square)](https://github.com/lemonade-sdk/lemonade/pull/3004)
-[![llmfit: Strix Halo detection fix merged](https://img.shields.io/badge/llmfit-8250df?style=flat-square)](https://github.com/AlexsJones/llmfit/pull/842)
-[![whichllm: Strix Halo detection fix merged](https://img.shields.io/badge/whichllm-8250df?style=flat-square)](https://github.com/Andyyyy64/whichllm/pull/154)
-[![Qwen Code: 5 pull requests merged](https://img.shields.io/badge/Qwen_Code-8250df?style=flat-square)](https://github.com/QwenLM/qwen-code/pull/7258)
 
 [![AMD Ryzen AI MAX+ 395](https://img.shields.io/badge/AMD-Ryzen_AI_MAX+_395-ED1C24?style=flat-square&logo=amd&logoColor=white)](#strix-halo-specs)
 [![Primary test system: 128GB unified memory](https://img.shields.io/badge/128GB-unified_memory-blue?style=flat-square)](#strix-halo-specs)
