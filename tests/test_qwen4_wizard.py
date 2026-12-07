@@ -478,28 +478,38 @@ class DownloadTests(unittest.TestCase):
         self.assertIsNone(machine["gpu"])
         self.assertEqual(machine["error"], "vulkaninfo-missing")
 
-    def test_interrupted_publication_recovers_only_a_verified_same_inode_part(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            target = Path(tmp) / "fixture.gguf"
+    def test_interrupted_publication_checks_the_final_file_after_removing_the_internal_alias(self):
+        profile = wizard.PROFILES["q4-start"]
+        with temporary_work_root() as root:
+            target = root / "fixture.gguf"
             part = target.with_suffix(".gguf.part")
             write_private(target, b"fixed")
             os.link(target, part)
             artifact = wizard.check.Artifact(target.name, 5, hashlib.sha256(b"fixed").hexdigest())
-            wizard.check_partial(target, artifact)
-            self.assertFalse(part.exists())
-            self.assertEqual(target.read_bytes(), b"fixed")
-            target.write_bytes(b"wrong")
-            os.link(target, part)
-            with self.assertRaises(wizard.check.CheckError) as caught:
-                wizard.check_partial(target, artifact)
-            self.assertEqual(caught.exception.code, "part-hash")
-            self.assertTrue(part.exists())
-            external = Path(tmp) / "external"
-            os.link(target, external)
-            with self.assertRaises(wizard.WizardError) as caught:
-                wizard.check_partial(target, artifact)
-            self.assertEqual(caught.exception.code, "partial-link")
-            self.assertEqual(external.stat().st_nlink, 3)
+            entry = (root, artifact, "https://huggingface.co/fixture", "gguf")
+            with (patch.object(wizard, "download_files", return_value=[entry]),
+                  patch.object(wizard, "require_download_space")):
+                wizard.download(root, profile)
+                self.assertFalse(part.exists())
+                self.assertEqual(target.read_bytes(), b"fixed")
+                self.assertEqual(target.stat().st_nlink, 1)
+
+                target.chmod(0o600)
+                write_private(target, b"wrong")
+                os.link(target, part)
+                with self.assertRaises(wizard.check.CheckError) as caught:
+                    wizard.download(root, profile)
+                self.assertEqual(caught.exception.code, "part-hash")
+                self.assertFalse(part.exists())
+                self.assertEqual(target.stat().st_nlink, 1)
+
+                os.link(target, part)
+                external = root / "external"
+                os.link(target, external)
+                with self.assertRaises(wizard.WizardError) as caught:
+                    wizard.download(root, profile)
+                self.assertEqual(caught.exception.code, "partial-link")
+                self.assertEqual(external.stat().st_nlink, 3)
 
     def test_download_checks_partial_inode_before_writing_after_connection(self):
         with tempfile.TemporaryDirectory() as tmp:

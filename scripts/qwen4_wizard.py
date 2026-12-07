@@ -185,7 +185,7 @@ def require_owned_file(path, metadata, *, links=1):
         raise problem("model-file", file=path.name)
 
 
-def check_partial(target, artifact):
+def check_partial(target):
     part = target.with_name(target.name + ".part")
     try:
         metadata = part.lstat()
@@ -196,10 +196,10 @@ def check_partial(target, artifact):
         return
     with suppress(FileNotFoundError):
         final = target.lstat()
-        # fetch_file published the verified file but was interrupted before unlinking .part.
+        # A previous fetch can be interrupted between publishing and unlinking .part.
+        # With both names accounted for here, remove the alias before verifying the target.
         if metadata.st_nlink == 2 and os.path.samestat(metadata, final):
             require_owned_file(target, final, links=2)
-            check.verify_file(target, artifact)
             part.unlink()
             return
     raise problem("partial-link", file=part.name)
@@ -242,7 +242,7 @@ def download(folder, profile):
         for directory, artifact, _, _ in files:
             target = directory / artifact.name
             try:
-                check_partial(target, artifact)
+                check_partial(target)
                 with suppress(FileNotFoundError):
                     require_owned_file(target, target.lstat())
                 size = check.file_size(target)
