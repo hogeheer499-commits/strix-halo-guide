@@ -1,0 +1,314 @@
+{
+  "schema_version": 1,
+  "guide_revision": "e4ff2feec3044a2b348fa697e6282c60df92e6e9",
+  "measured_ram_gb": 128,
+  "goals": {
+    "chat": "Chat and code with the least effort",
+    "documents": "Long documents",
+    "code": "The best code results we measured"
+  },
+  "links": {
+    "guide": "https://github.com/hogeheer499-commits/strix-halo-guide/blob/main/QWEN4_STRIX_HALO.md",
+    "smaller_model": "https://github.com/hogeheer499-commits/strix-halo-guide/blob/main/docs/models.md#ram-32gb",
+    "discussions": "https://github.com/hogeheer499-commits/strix-halo-guide/discussions",
+    "setup_rescue": "https://strixhaloguide.com/services/#setup-rescue"
+  },
+  "labels": {
+    "measured": "Measured on our 128 GB Beelink",
+    "starting_point": "Starting point · not measured on this RAM size",
+    "windows": "Not verified on Windows yet",
+    "discussion_prompt": "Ran it on your machine? Post your one-line PASS in GitHub Discussions. We add verified hardware to the system matrix."
+  },
+  "ram": {
+    "32": {
+      "profile": null,
+      "text": "Qwen4 is too large for 32 GB. The model files alone take 30.64 GiB. Start with a smaller chat model.",
+      "source": "QWEN4_STRIX_HALO.md#which-quant-fits-my-ram"
+    },
+    "64": {
+      "profile": "q4-start",
+      "text": "Start with ggml-org Q4_K_M, lazy loading, a 2K context and one slot. We have not measured this on 64 GB. One EVO-X2 owner reported the larger Q8_0 file swapping on 64 GB, so stay on Q4_K_M.",
+      "code_note": "Start with Q4_K_M for code too because Q8_0 was reported swapping on 64 GB.",
+      "source": "QWEN4_STRIX_HALO.md#which-quant-fits-my-ram"
+    },
+    "96": {
+      "profile": "q4-start",
+      "text": "Try ggml-org Q4_K_M first. These are candidate settings. Check the RAM Linux can see and watch swap.",
+      "source": "QWEN4_STRIX_HALO.md#which-quant-fits-my-ram"
+    },
+    "128": {
+      "profile": "by-goal",
+      "text": "These three recipes were measured on one 128 GB Beelink with the Radeon 8060S.",
+      "source": "QWEN4_STRIX_HALO.md#recommended-strix-halo-recipes"
+    },
+    "192": {
+      "profile": "q4-start",
+      "text": "Try Q4_K_M as a first text trial. The 192 GB Framework uses a Radeon 8065S, which we have not measured. The Linux check asks for an 8060S.",
+      "source": "QWEN4_STRIX_HALO.md#which-quant-fits-my-ram"
+    }
+  },
+  "windows": {
+    "text": "We have not verified Qwen4 in LM Studio on Windows yet. These are the steps to try.",
+    "source": "QWEN4_STRIX_HALO.md#windows-and-lm-studio",
+    "steps": [
+      "In LM Studio, update the inference runtime in System → Runtime and select a Qwen4-capable Vulkan llama.cpp runtime. Check that it selects the Radeon 8060S. We have no verified minimum LM Studio runtime build.",
+      "Load a Q4 from the Qwen4 catalog. Set context to 2,048, start with one chat, and set Reasoning Effort to Off. Ask the fictional code question in the guide. Check the load panel for AMD offload and the chat for LIMOEN-47.",
+      "Check the effective GPU budget, available RAM and the vendor's memory instructions before changing the BIOS. Increase context in steps. Compare Qwen3.8 and Qwen4 on the same 64K document task with the same input and output budget. Record the answer, time to first text, GPU activity and remaining RAM, plus app, runtime, driver, quant, GPU allocation and whether MTP was active."
+    ]
+  },
+  "artifacts": {
+    "Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf": {
+      "name": "Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf",
+      "bytes": 10948032,
+      "sha256": "3541f3a49fa532033534566924d059f408365636fb0bb7e43743e3a1868e972c",
+      "url": "https://huggingface.co/ggml-org/Qwen4-35B-A3B-GGUF/resolve/06c1bf24df22f0045948928730f4ac8169a81f30/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf",
+      "source": "https://huggingface.co/ggml-org/Qwen4-35B-A3B-GGUF/blob/06c1bf24df22f0045948928730f4ac8169a81f30/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf"
+    },
+    "Qwen4-35B-A3B-Q4_K_M-00002-of-00003.gguf": {
+      "name": "Qwen4-35B-A3B-Q4_K_M-00002-of-00003.gguf",
+      "bytes": 27989660224,
+      "sha256": "5adee87dac6970b651dae0221d822f8ffbe99f3dbd49b9f654c750ae091a0634",
+      "url": "https://huggingface.co/ggml-org/Qwen4-35B-A3B-GGUF/resolve/06c1bf24df22f0045948928730f4ac8169a81f30/Qwen4-35B-A3B-Q4_K_M-00002-of-00003.gguf",
+      "source": "https://huggingface.co/ggml-org/Qwen4-35B-A3B-GGUF/blob/06c1bf24df22f0045948928730f4ac8169a81f30/Qwen4-35B-A3B-Q4_K_M-00002-of-00003.gguf"
+    },
+    "Qwen4-35B-A3B-Q4_K_M-00003-of-00003.gguf": {
+      "name": "Qwen4-35B-A3B-Q4_K_M-00003-of-00003.gguf",
+      "bytes": 4897230240,
+      "sha256": "70d8ede707bb6c36bdd91c3d728b76378e61a991177cdcc7b65bee70dde5f5e7",
+      "url": "https://huggingface.co/ggml-org/Qwen4-35B-A3B-GGUF/resolve/06c1bf24df22f0045948928730f4ac8169a81f30/Qwen4-35B-A3B-Q4_K_M-00003-of-00003.gguf",
+      "source": "https://huggingface.co/ggml-org/Qwen4-35B-A3B-GGUF/blob/06c1bf24df22f0045948928730f4ac8169a81f30/Qwen4-35B-A3B-Q4_K_M-00003-of-00003.gguf"
+    },
+    "Qwen4-35B-A3B-Q8_0-00001-of-00003.gguf": {
+      "name": "Qwen4-35B-A3B-Q8_0-00001-of-00003.gguf",
+      "bytes": 10948032,
+      "sha256": "b03df4acf9c15005f646f0fe5800e08f6612d8e91542037c5efec740752afe97",
+      "url": "https://huggingface.co/ggml-org/Qwen4-35B-A3B-GGUF/resolve/06c1bf24df22f0045948928730f4ac8169a81f30/Qwen4-35B-A3B-Q8_0-00001-of-00003.gguf",
+      "source": "https://huggingface.co/ggml-org/Qwen4-35B-A3B-GGUF/blob/06c1bf24df22f0045948928730f4ac8169a81f30/Qwen4-35B-A3B-Q8_0-00001-of-00003.gguf"
+    },
+    "Qwen4-35B-A3B-Q8_0-00002-of-00003.gguf": {
+      "name": "Qwen4-35B-A3B-Q8_0-00002-of-00003.gguf",
+      "bytes": 42619392576,
+      "sha256": "3c4409015f3c39342f41797094ba5d0789c4001c8cf5ad0162292f9737146ff7",
+      "url": "https://huggingface.co/ggml-org/Qwen4-35B-A3B-GGUF/resolve/06c1bf24df22f0045948928730f4ac8169a81f30/Qwen4-35B-A3B-Q8_0-00002-of-00003.gguf",
+      "source": "https://huggingface.co/ggml-org/Qwen4-35B-A3B-GGUF/blob/06c1bf24df22f0045948928730f4ac8169a81f30/Qwen4-35B-A3B-Q8_0-00002-of-00003.gguf"
+    },
+    "Qwen4-35B-A3B-Q8_0-00003-of-00003.gguf": {
+      "name": "Qwen4-35B-A3B-Q8_0-00003-of-00003.gguf",
+      "bytes": 6373625248,
+      "sha256": "1711040e2f336c3772a028c25efd184327278ee07461ae4f2e913da883f15a8d",
+      "url": "https://huggingface.co/ggml-org/Qwen4-35B-A3B-GGUF/resolve/06c1bf24df22f0045948928730f4ac8169a81f30/Qwen4-35B-A3B-Q8_0-00003-of-00003.gguf",
+      "source": "https://huggingface.co/ggml-org/Qwen4-35B-A3B-GGUF/blob/06c1bf24df22f0045948928730f4ac8169a81f30/Qwen4-35B-A3B-Q8_0-00003-of-00003.gguf"
+    },
+    "mtp-Qwen4-35B-A3B-Q8_0.gguf": {
+      "name": "mtp-Qwen4-35B-A3B-Q8_0.gguf",
+      "bytes": 2006806176,
+      "sha256": "665a2bdff3350c3fece326cb27c93d181ef1a24eeaf7490cc07b9127714ab0e4",
+      "url": "https://huggingface.co/ggml-org/Qwen4-35B-A3B-GGUF/resolve/06c1bf24df22f0045948928730f4ac8169a81f30/mtp-Qwen4-35B-A3B-Q8_0.gguf",
+      "source": "https://huggingface.co/ggml-org/Qwen4-35B-A3B-GGUF/blob/06c1bf24df22f0045948928730f4ac8169a81f30/mtp-Qwen4-35B-A3B-Q8_0.gguf"
+    },
+    "mmproj-qwen4-35b-a3b-bf16.gguf": {
+      "name": "mmproj-qwen4-35b-a3b-bf16.gguf",
+      "bytes": 902822112,
+      "sha256": "fa3362663e3f003bf4b5af85b263beab3f9ca2deb1375b4237445cba3e159b2e",
+      "url": "https://registry.ollama.ai/v2/library/qwen4/blobs/sha256:fa3362663e3f003bf4b5af85b263beab3f9ca2deb1375b4237445cba3e159b2e",
+      "source": "https://registry.ollama.ai/v2/library/qwen4/manifests/sha256:2590105c1e3ff8b0af8a47323af2ad954b1d4d547ff93b56ec765f9967d397cd"
+    },
+    "qwen4-35b-a3b-q4_K_M.gguf": {
+      "name": "qwen4-35b-a3b-q4_K_M.gguf",
+      "bytes": 36078191648,
+      "sha256": "daea797ee6a0390bb39e5326cc8655400d2adaff038a9ef663991723546af1f5",
+      "url": "https://registry.ollama.ai/v2/library/qwen4/blobs/sha256:daea797ee6a0390bb39e5326cc8655400d2adaff038a9ef663991723546af1f5",
+      "source": "https://registry.ollama.ai/v2/library/qwen4/manifests/sha256:2590105c1e3ff8b0af8a47323af2ad954b1d4d547ff93b56ec765f9967d397cd"
+    },
+    "sha256-a77197ae634a2711833136677536249134808a6e35137a028ffc384bb5ea7998": {
+      "name": "sha256-a77197ae634a2711833136677536249134808a6e35137a028ffc384bb5ea7998",
+      "bytes": 11311,
+      "sha256": "a77197ae634a2711833136677536249134808a6e35137a028ffc384bb5ea7998",
+      "url": "https://registry.ollama.ai/v2/library/qwen4/blobs/sha256:a77197ae634a2711833136677536249134808a6e35137a028ffc384bb5ea7998",
+      "source": "https://registry.ollama.ai/v2/library/qwen4/manifests/sha256:2590105c1e3ff8b0af8a47323af2ad954b1d4d547ff93b56ec765f9967d397cd"
+    },
+    "sha256-906ee87bde6cff7bf3c3b1550f55cbbec261e027187fbb9f511f908ffc418334": {
+      "name": "sha256-906ee87bde6cff7bf3c3b1550f55cbbec261e027187fbb9f511f908ffc418334",
+      "bytes": 114,
+      "sha256": "906ee87bde6cff7bf3c3b1550f55cbbec261e027187fbb9f511f908ffc418334",
+      "url": "https://registry.ollama.ai/v2/library/qwen4/blobs/sha256:906ee87bde6cff7bf3c3b1550f55cbbec261e027187fbb9f511f908ffc418334",
+      "source": "https://registry.ollama.ai/v2/library/qwen4/manifests/sha256:2590105c1e3ff8b0af8a47323af2ad954b1d4d547ff93b56ec765f9967d397cd"
+    }
+  },
+  "recipes": [
+    {
+      "id": "ollama-chat",
+      "goal": "chat",
+      "model": "qwen4:35b-a3b",
+      "backend": "ollama",
+      "runtime": "Ollama 0.40.21",
+      "runtime_source": "QWEN4_STRIX_HALO.md#ollama-on-linux",
+      "artifacts": [
+        "mmproj-qwen4-35b-a3b-bf16.gguf",
+        "qwen4-35b-a3b-q4_K_M.gguf",
+        "sha256-a77197ae634a2711833136677536249134808a6e35137a028ffc384bb5ea7998",
+        "sha256-906ee87bde6cff7bf3c3b1550f55cbbec261e027187fbb9f511f908ffc418334"
+      ],
+      "manifest_sha256": "2590105c1e3ff8b0af8a47323af2ad954b1d4d547ff93b56ec765f9967d397cd",
+      "download_gb": {
+        "value": 36.98,
+        "source": "QWEN4_STRIX_HALO.md#which-quant-fits-my-ram",
+        "citation": "About 36.98 GB together"
+      },
+      "free_disk_gb": {
+        "value": null,
+        "source": "QWEN4_STRIX_HALO.md#which-quant-fits-my-ram",
+        "citation": "About 36.98 GB together"
+      },
+      "peak_gtt_gib": {
+        "value": 22.6,
+        "source": "QWEN4_STRIX_HALO.md#combined-recipe-verification-b13023-balanced",
+        "citation": "B1"
+      },
+      "metrics": {
+        "code_tps": {
+          "value": 92.2,
+          "source": "QWEN4_STRIX_HALO.md#combined-recipe-verification-b13023-balanced",
+          "citation": "tok/s"
+        },
+        "short_tps": {
+          "value": 80.9,
+          "source": "QWEN4_STRIX_HALO.md#combined-recipe-verification-b13023-balanced",
+          "citation": "tok/s short"
+        },
+        "prose_tps": {
+          "value": 64.8,
+          "source": "QWEN4_STRIX_HALO.md#combined-recipe-verification-b13023-balanced",
+          "citation": "tok/s prose"
+        }
+      },
+      "command": "cat <<'EOF' > Modelfile.qwen4-tuned\nFROM qwen4:35b-a3b\nPARAMETER num_ctx 4096\nPARAMETER draft_num_predict 2\nEOF\nollama create qwen4-tuned -f Modelfile.qwen4-tuned",
+      "command_source": "QWEN4_STRIX_HALO.md#recommended-strix-halo-recipes",
+      "result_text": "Use the tuned Ollama model for everyday chat and code. Use one draft token if you write mostly long prose."
+    },
+    {
+      "id": "llama-long-docs",
+      "goal": "documents",
+      "model": "ggml-org Q4_K_M",
+      "backend": "llamacpp",
+      "runtime": "llama.cpp b13023 Vulkan",
+      "runtime_source": "https://github.com/ggml-org/llama.cpp/releases/tag/b13023",
+      "artifacts": [
+        "Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf",
+        "Qwen4-35B-A3B-Q4_K_M-00002-of-00003.gguf",
+        "Qwen4-35B-A3B-Q4_K_M-00003-of-00003.gguf",
+        "mtp-Qwen4-35B-A3B-Q8_0.gguf"
+      ],
+      "download_gb": {
+        "value": 34.91,
+        "source": "QWEN4_STRIX_HALO.md#recommended-strix-halo-recipes",
+        "citation": "32.90 GB + 2.01 GB"
+      },
+      "free_disk_gb": {
+        "value": 40,
+        "source": "QWEN4_STRIX_HALO.md#run-the-offline-radeon-check",
+        "citation": "at least 40 GB free"
+      },
+      "peak_gtt_gib": {
+        "value": 24.3,
+        "source": "QWEN4_STRIX_HALO.md#combined-recipe-verification-b13023-balanced",
+        "citation": "X1"
+      },
+      "metrics": {
+        "code_tps": {
+          "value": 74.0,
+          "source": "QWEN4_STRIX_HALO.md#combined-recipe-verification-b13023-balanced",
+          "citation": "tok/s"
+        },
+        "fresh_32k_ttft_s": {
+          "value": 30.7,
+          "source": "QWEN4_STRIX_HALO.md#combined-recipe-verification-b13023-balanced",
+          "citation": "s"
+        }
+      },
+      "command": "./llama-b13023/llama-server \\\n  -m qwen4-35b-a3b-gguf/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf \\\n  --alias qwen4-tuned --offline --host 127.0.0.1 --port 8080 \\\n  --device Vulkan0 --gpu-layers all --fit off --ctx-size 33792 --parallel 1 \\\n  --batch-size 2048 --ubatch-size 2048 --flash-attn on \\\n  --cache-type-k f16 --cache-type-v f16 --load-mode mmap --lazy-mode auto \\\n  --cache-ram 0 --no-mmproj --no-webui --jinja \\\n  --spec-type draft-mtp --spec-draft-model qwen4-35b-a3b-gguf/mtp-Qwen4-35B-A3B-Q8_0.gguf \\\n  --spec-draft-device Vulkan0 --spec-draft-ngl all --spec-draft-n-max 2 \\\n  --reasoning off --temp 0.7 --top-p 0.80 --top-k 20 --min-p 0 \\\n  --presence-penalty 1.5 --repeat-penalty 1.0",
+      "command_source": "QWEN4_STRIX_HALO.md#recommended-strix-halo-recipes",
+      "result_text": "Use larger read batches and keep the default f16 cache. The test read a fresh document faster, but its exact 32K lookups did not pass."
+    },
+    {
+      "id": "llama-best-code",
+      "goal": "code",
+      "model": "ggml-org Q8_0",
+      "backend": "llamacpp",
+      "runtime": "llama.cpp b13023 Vulkan",
+      "runtime_source": "https://github.com/ggml-org/llama.cpp/releases/tag/b13023",
+      "artifacts": [
+        "Qwen4-35B-A3B-Q8_0-00001-of-00003.gguf",
+        "Qwen4-35B-A3B-Q8_0-00002-of-00003.gguf",
+        "Qwen4-35B-A3B-Q8_0-00003-of-00003.gguf",
+        "mtp-Qwen4-35B-A3B-Q8_0.gguf"
+      ],
+      "download_gb": {
+        "value": 51.01,
+        "source": "QWEN4_STRIX_HALO.md#recommended-strix-halo-recipes",
+        "citation": "49.00 GB + 2.01 GB"
+      },
+      "free_disk_gb": {
+        "value": null,
+        "source": "QWEN4_STRIX_HALO.md#recommended-strix-halo-recipes",
+        "citation": "49.00 GB + 2.01 GB"
+      },
+      "peak_gtt_gib": {
+        "value": 37.2,
+        "source": "QWEN4_STRIX_HALO.md#combined-recipe-verification-b13023-balanced",
+        "citation": "X2"
+      },
+      "metrics": {
+        "repair_passes": {
+          "value": "3/3",
+          "source": "QWEN4_STRIX_HALO.md#combined-recipe-verification-b13023-balanced",
+          "citation": "correct"
+        },
+        "repair_median_s": {
+          "value": 45.45,
+          "source": "QWEN4_STRIX_HALO.md#combined-recipe-verification-b13023-balanced",
+          "citation": "s"
+        },
+        "agent_tests": {
+          "value": "4/4",
+          "source": "QWEN4_STRIX_HALO.md#end-to-end-local-coding-agent-b13023-balanced",
+          "citation": "PASS"
+        },
+        "agent_wall_s": {
+          "value": 22.6,
+          "source": "QWEN4_STRIX_HALO.md#end-to-end-local-coding-agent-b13023-balanced",
+          "citation": "s"
+        }
+      },
+      "command": "./llama-b13023/llama-server \\\n  -m qwen4-35b-a3b-ggml-q8/Qwen4-35B-A3B-Q8_0-00001-of-00003.gguf \\\n  --alias qwen4-q8-code --offline --host 127.0.0.1 --port 8080 \\\n  --device Vulkan0 --gpu-layers all --fit off --ctx-size 16384 --parallel 1 \\\n  --batch-size 256 --ubatch-size 128 --flash-attn on \\\n  --cache-type-k f16 --cache-type-v f16 --load-mode mmap --lazy-mode auto \\\n  --cache-ram 0 --no-mmproj --no-webui --jinja \\\n  --spec-type draft-mtp --spec-draft-model qwen4-35b-a3b-gguf/mtp-Qwen4-35B-A3B-Q8_0.gguf \\\n  --spec-draft-device Vulkan0 --spec-draft-ngl all --spec-draft-n-max 2 \\\n  --reasoning on --reasoning-format deepseek \\\n  --temp 1.0 --top-p 0.95 --top-k 20 --min-p 0 \\\n  --presence-penalty 0 --repeat-penalty 1.0",
+      "command_source": "QWEN4_STRIX_HALO.md#recommended-strix-halo-recipes",
+      "result_text": "Use the larger Q8_0 file with thinking and leave room for the visible reply. The result comes from one Python repair task and one small coding-agent run."
+    }
+  ],
+  "starting_profile": {
+    "id": "q4-start",
+    "model": "ggml-org Q4_K_M",
+    "backend": "llamacpp",
+    "runtime": "llama.cpp b13023 Vulkan",
+    "runtime_source": "https://github.com/ggml-org/llama.cpp/releases/tag/b13023",
+    "artifacts": [
+      "Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf",
+      "Qwen4-35B-A3B-Q4_K_M-00002-of-00003.gguf",
+      "Qwen4-35B-A3B-Q4_K_M-00003-of-00003.gguf"
+    ],
+    "download_gb": {
+      "value": 32.9,
+      "source": "QWEN4_STRIX_HALO.md#which-quant-fits-my-ram",
+      "citation": "32.90 GB"
+    },
+    "free_disk_gb": {
+      "value": 40,
+      "source": "QWEN4_STRIX_HALO.md#run-the-offline-radeon-check",
+      "citation": "at least 40 GB free"
+    },
+    "command": "./llama-b13023/llama-server \\\n  -m qwen4-35b-a3b-gguf/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf \\\n  --alias qwen4-check --offline --host 127.0.0.1 --port 8080 \\\n  --device Vulkan0 --gpu-layers all --fit off --ctx-size 2048 --parallel 1 \\\n  --batch-size 256 --ubatch-size 128 --jinja --load-mode mmap --lazy-mode on -ot per_layer_token_embd=CPU \\\n  --cache-ram 0 --no-mmproj --no-webui --spec-type none \\\n  --reasoning off --temp 0.7 --top-p 0.80 --top-k 20 --min-p 0 \\\n  --presence-penalty 1.5 --repeat-penalty 1.0",
+    "command_source": "QWEN4_STRIX_HALO.md#thinking-and-sampling",
+    "adjustments_source": "QWEN4_STRIX_HALO.md#which-quant-fits-my-ram"
+  },
+  "opencode": null
+}
