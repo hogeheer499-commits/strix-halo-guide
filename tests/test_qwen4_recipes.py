@@ -67,63 +67,53 @@ class RecipeDataTests(unittest.TestCase):
             else:
                 self.assertIn(metric["citation"], PAGE)
                 self.assertEqual(f"{metric['value']:.2f}", f"{sum(item['bytes'] for item in records) / 1e9:.2f}")
-    def test_disk_budgets_include_the_runtime_and_largest_temporary_run(self):
+    def test_disk_budgets_cover_measured_peaks_and_match_the_guide(self):
         headroom = DATA["disk_headroom_bytes"]
-        self.assertEqual(headroom, 2 * check.GIB)
+        unit = 10 ** (9 - DATA["file_size_gb"]["decimal_places"])
+        self.assertGreater(headroom, 0)
         starting = DATA["starting_profile"]
-        q4_bytes = sum(item.size for item in check.TEXT)
+        archive = DATA["self_test_runtime"]
+        daily_archive = DATA["daily_runtime"]
         for recipe in [*RECIPES, starting]:
             with self.subTest(recipe=recipe["id"]):
                 disk = recipe["disk_space"]
-                manual = disk["manual"]
                 model_bytes = sum(DATA["artifacts"][name]["bytes"] for name in recipe["artifacts"])
-                runtime = DATA["daily_runtime"] if recipe["backend"] == "llamacpp" else {}
-                self.assertEqual(manual["download_bytes"], model_bytes + runtime.get("bytes", 0))
-                self.assertEqual(manual["expanded_runtime_bytes"], runtime.get("expanded_bytes", 0))
-                self.assertEqual(manual["total_bytes"], manual["download_bytes"] +
-                                 manual["expanded_runtime_bytes"] + headroom)
-                if recipe is not starting:
-                    suffix = " for manual setup" if recipe["backend"] == "llamacpp" else ""
-                    self.assertIn(f'Free disk space{suffix}: about {manual["total_bytes"] / 1e9:.2f} GB.', PAGE)
+                manual_extra = (daily_archive["bytes"] + daily_archive["expanded_bytes"]
+                                if recipe["backend"] == "llamacpp" else 0)
+                manual = disk["manual"]
+                self.assertGreaterEqual(manual["peak_bytes"], model_bytes + manual_extra)
+                self.assertEqual(manual["total_bytes"], -(-(manual["peak_bytes"] + headroom) // unit) * unit)
+                manual_line = f'Manual command: about {manual["total_bytes"] / 1e9:.2f} GB free.'
+                if recipe.get("daily_run") and manual["total_bytes"] == disk["helper"]["total_bytes"]:
+                    both = f'Local setup helper or manual command: about {manual["total_bytes"] / 1e9:.2f} GB free.'
+                    self.assertIn(both, PAGE)
+                else:
+                    self.assertIn(manual_line, PAGE)
 
-                expected_runs = {}
+                runtimes = []
                 if recipe.get("radeon_check"):
-                    expected_runs["radeon_check"] = (q4_bytes, DATA["self_test_runtime"])
+                    runtimes.append(archive)
                 if recipe.get("daily_run"):
-                    expected_runs["daily_run"] = (model_bytes, DATA[recipe["daily_run"]["runtime"]])
+                    runtimes.append(DATA[recipe["daily_run"]["runtime"]])
                 helper = disk["helper"]
-                if not expected_runs:
+                if not runtimes:
                     self.assertIsNone(helper)
                     continue
-                self.assertEqual(set(helper["runs"]), set(expected_runs))
-                for key, (weights, archive) in expected_runs.items():
-                    self.assertEqual(helper["runs"][key], {
-                        "model_copy_bytes": weights, "archive_copy_bytes": archive["bytes"],
-                        "expanded_runtime_bytes": archive["expanded_bytes"],
-                    })
-                download = model_bytes + sum(archive["bytes"] for _, archive in expected_runs.values())
+                download = model_bytes + sum(runtime["bytes"] for runtime in runtimes)
                 self.assertEqual(helper["download_bytes"], download)
-                reflink = download + headroom + max(archive["expanded_bytes"]
-                                                    for _, archive in expected_runs.values())
-                full_copy = download + headroom + max(weights + archive["bytes"] + archive["expanded_bytes"]
-                                                      for weights, archive in expected_runs.values())
-                self.assertEqual(helper["total_with_reflink_bytes"], reflink)
-                self.assertEqual(helper["total_with_full_copy_bytes"], full_copy)
-                self.assertIn(f'the helper needs about {full_copy / 1e9:.2f} gb free', PAGE.lower())
-                self.assertIn(f'About {reflink / 1e9:.2f} GB is enough if the helper can clone the files', PAGE)
+                self.assertGreaterEqual(helper["peak_bytes"], download + max(r["expanded_bytes"] for r in runtimes))
+                self.assertEqual(helper["total_bytes"], -(-(helper["peak_bytes"] + headroom) // unit) * unit)
+                if recipe is starting or manual["total_bytes"] != helper["total_bytes"]:
+                    self.assertIn(f'Local setup helper: about {helper["total_bytes"] / 1e9:.2f} GB free.', PAGE)
 
-        archive = DATA["self_test_runtime"]
-        standalone = (q4_bytes + archive["bytes"] + archive["expanded_bytes"] + headroom) / 1e9
+        standalone = archive["disk_space"]
+        q4_bytes = sum(item.size for item in check.TEXT)
+        self.assertGreaterEqual(standalone["peak_bytes"], q4_bytes + archive["bytes"] + archive["expanded_bytes"])
+        self.assertGreaterEqual(standalone["total_bytes"], standalone["peak_bytes"] + 2 * check.GIB)
+        self.assertEqual(standalone["total_bytes"] % unit, 0)
         quick_start = PAGE.split("### 1. Check the disk and the Radeon")[1].split("### 2.")[0]
-        self.assertIn(f"Free disk space: about {standalone:.2f} GB.", quick_start)
-        helper_line = next(line for line in quick_start.splitlines() if "**64 or 96 GB RAM**" in line)
-        for label, budget in (
-            ("**64 or 96 GB RAM**", starting["disk_space"]["helper"]),
-            ("**128 GB RAM**", RECIPES[1]["disk_space"]["helper"]),
-        ):
-            clause = helper_line.split(label, 1)[1].split("**128 GB RAM**")[0]
-            self.assertIn(f'{budget["total_with_full_copy_bytes"] / 1e9:.2f} GB', clause)
-            self.assertIn(f'{budget["total_with_reflink_bytes"] / 1e9:.2f} GB', clause)
+        self.assertIn(f'Terminal check: about {standalone["total_bytes"] / 1e9:.2f} GB free.', quick_start)
+        self.assertNotRegex(PAGE, r"temporary, verified copy|can clone the files|copy-on-write")
 
     def test_ram_windows_and_starting_profile_match_guide(self):
         fit = PAGE.split("## Which quant fits my RAM?")[1].split("## Run the offline Radeon check")[0]
@@ -199,8 +189,19 @@ class RecipeDataTests(unittest.TestCase):
 
     def test_repair_instructions_use_a_fresh_report_name(self):
         row = next(line for line in PAGE.splitlines() if line.startswith("| **`FAIL reason=gpu-device`"))
+        self.assertIn("An earlier copy of this guide had a bug in the check, fixed on December 7. "
+                      "It was our bug, not your machine.", row)
         self.assertIn("Update the guide (`git pull`) and run the check again with a new report name, "
                       "for example `--json qwen4-self-test-2.json`. The check never overwrites an earlier report.", row)
+
+    def test_final_copy_connects_manual_and_helper_steps(self):
+        copy = json.loads((ROOT / "data/qwen4_wizard/copy.json").read_text())
+        for key in ("manual_ready", "download_existing", "before_start", "manual_ollama"):
+            self.assertIn(copy[key], PAGE)
+        self.assertIn("A program already running as your user can still change a file between the check and its use.", PAGE)
+        self.assertIn("Used **Start Qwen4** in the local helper? Copy the config from step 5 after the server starts, "
+                      "and copy it again after every restart.", PAGE)
+        self.assertIn(DATA["windows"]["steps"][0], PAGE.replace("**", ""))
 
     def test_ram_copy_for_both_systems_lives_in_shared_data(self):
         self.assertEqual(set(DATA["ram"]), {"32", "64", "96", "128", "192"})

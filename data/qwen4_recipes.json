@@ -1,5 +1,5 @@
 {
-  "schema_version": 2,
+  "schema_version": 3,
   "guide_revision": "e4ff2feec3044a2b348fa697e6282c60df92e6e9",
   "measured_ram_gb": 128,
   "goals": {
@@ -166,9 +166,8 @@
       },
       "disk_space": {
         "manual": {
-          "download_bytes": 36981025185,
-          "expanded_runtime_bytes": 0,
-          "total_bytes": 39128508833
+          "peak_bytes": 36987326464,
+          "total_bytes": 37060000000
         },
         "helper": null
       },
@@ -237,26 +236,13 @@
       },
       "disk_space": {
         "manual": {
-          "download_bytes": 34941227358,
-          "expanded_runtime_bytes": 103452462,
-          "total_bytes": 37192163468
+          "peak_bytes": 35050909696,
+          "total_bytes": 35120000000
         },
         "helper": {
           "download_bytes": 34977734142,
-          "runs": {
-            "radeon_check": {
-              "model_copy_bytes": 32897838496,
-              "archive_copy_bytes": 36506784,
-              "expanded_runtime_bytes": 103242374
-            },
-            "daily_run": {
-              "model_copy_bytes": 34904644672,
-              "archive_copy_bytes": 36582686,
-              "expanded_runtime_bytes": 103452462
-            }
-          },
-          "total_with_reflink_bytes": 37228670252,
-          "total_with_full_copy_bytes": 72169897610
+          "peak_bytes": 35087605760,
+          "total_bytes": 35160000000
         }
       },
       "peak_gtt_gib": {
@@ -324,21 +310,13 @@
       },
       "disk_space": {
         "manual": {
-          "download_bytes": 51047354718,
-          "expanded_runtime_bytes": 103452462,
-          "total_bytes": 53298290828
+          "peak_bytes": 51156992000,
+          "total_bytes": 51230000000
         },
         "helper": {
           "download_bytes": 51047354718,
-          "runs": {
-            "daily_run": {
-              "model_copy_bytes": 51010772032,
-              "archive_copy_bytes": 36582686,
-              "expanded_runtime_bytes": 103452462
-            }
-          },
-          "total_with_reflink_bytes": 53298290828,
-          "total_with_full_copy_bytes": 104345645546
+          "peak_bytes": 51157254144,
+          "total_bytes": 51230000000
         }
       },
       "peak_gtt_gib": {
@@ -412,21 +390,13 @@
     },
     "disk_space": {
       "manual": {
-        "download_bytes": 32934421182,
-        "expanded_runtime_bytes": 103452462,
-        "total_bytes": 35185357292
+        "peak_bytes": 33043927040,
+        "total_bytes": 33120000000
       },
       "helper": {
         "download_bytes": 32934345280,
-        "runs": {
-          "radeon_check": {
-            "model_copy_bytes": 32897838496,
-            "archive_copy_bytes": 36506784,
-            "expanded_runtime_bytes": 103242374
-          }
-        },
-        "total_with_reflink_bytes": 35185071302,
-        "total_with_full_copy_bytes": 68119416582
+        "peak_bytes": 33043947520,
+        "total_bytes": 33120000000
       }
     },
     "command": "./llama-b13023/llama-server \\\n  -m qwen4-35b-a3b-gguf/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf \\\n  --alias qwen4-check --offline --host 127.0.0.1 --port 8080 \\\n  --device Vulkan0 --gpu-layers all --fit off --ctx-size 2048 --parallel 1 \\\n  --batch-size 256 --ubatch-size 128 --jinja --load-mode mmap --lazy-mode on -ot per_layer_token_embd=CPU \\\n  --cache-ram 0 --no-mmproj --no-webui --spec-type none \\\n  --reasoning off --temp 0.7 --top-p 0.80 --top-k 20 --min-p 0 \\\n  --presence-penalty 1.5 --repeat-penalty 1.0",
@@ -529,7 +499,11 @@
     "sha256": "9ba95dc6ab2ee30011d1c7c640587c7be82bf4b94cd531cb363651a0f7e0d893",
     "source": "https://github.com/ggml-org/llama.cpp/releases/tag/b12992",
     "download_gb": 0.04,
-    "expanded_bytes": 103242374
+    "expanded_bytes": 103242374,
+    "disk_space": {
+      "peak_bytes": 33043914752,
+      "total_bytes": 35200000000
+    }
   },
   "download_hosts": {
     "gguf": [
@@ -564,5 +538,5 @@
     "bytes_per_gb": 1000000000,
     "decimal_places": 2
   },
-  "disk_headroom_bytes": 2147483648
+  "disk_headroom_bytes": 67108864
 }

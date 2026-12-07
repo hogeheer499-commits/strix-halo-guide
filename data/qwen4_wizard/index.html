@@ -86,13 +86,12 @@
                 <button type="button" id="download-start" class="primary" data-copy="download_start"></button>
                 <button type="button" id="pause" data-copy="pause"></button>
               </div>
-              <p id="private-copy" class="quiet"></p>
+              <p id="helper-disk" class="quiet"></p>
               <details>
                 <summary data-copy="download_details"></summary>
                 <p id="download-models"></p>
                 <ul id="download-runtimes"></ul>
                 <p data-copy="download_existing"></p>
-                <p id="reflink-note"></p>
               </details>
             </div>
           </section>
@@ -111,6 +110,7 @@
                 <p id="check-hint" class="quiet"></p>
                 <p class="quiet" data-copy="test_runtime"></p>
               </div>
+              <p class="quiet" data-copy="before_start"></p>
               <p id="q8-check" class="quiet" data-copy="q8_check" hidden></p>
             </div>
             <div id="ollama-details" hidden>
@@ -123,6 +123,7 @@
               <p><code id="workdir"></code></p>
               <p id="manual-note"></p>
               <a id="runtime-link" data-copy="runtime_link" hidden></a>
+              <p id="manual-runtime-size" class="quiet" hidden></p>
               <div id="preparation"></div>
               <h3 data-copy="manual_start"></h3>
               <div id="command"></div>
@@ -138,9 +139,14 @@
             <p class="status" id="step5-status" role="status" aria-atomic="true"><span class="badge" id="step5-badge"></span> <span class="line" id="step5-line"></span></p>
             <div class="actions"><button type="button" id="copy-config" class="primary" data-copy="connect_copy"></button></div>
             <p id="connect-restart" class="quiet" data-copy="connect_restart" hidden></p>
-            <details id="config-details">
+            <details id="config-details" hidden>
               <summary data-copy="connect_show"></summary>
               <pre id="config" tabindex="0"><code></code></pre>
+            </details>
+            <details id="manual-config-details">
+              <summary data-copy="connect_manual"></summary>
+              <div class="actions"><button type="button" id="copy-manual-config" data-copy="connect_manual_copy"></button></div>
+              <pre id="manual-config" tabindex="0"><code></code></pre>
             </details>
           </section>
         </li>

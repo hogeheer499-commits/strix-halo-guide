@@ -170,26 +170,24 @@ class DownloadTests(unittest.TestCase):
                             self.assertEqual(status, 422)
                         continue
                     disk = profile["disk_space"]["helper"]
-                    for clones in (False, True):
-                        key = "total_with_reflink_bytes" if clones else "total_with_full_copy_bytes"
-                        required = disk[key]
-                        with (
-                            self.subTest(ram=ram, goal=goal, clones=clones),
-                            patch.object(wizard.shutil, "disk_usage") as usage,
-                            patch.object(wizard, "can_clone_files", return_value=clones),
-                            patch.object(wizard.check, "fetch_file") as fetch,
-                        ):
-                            usage.return_value = SimpleNamespace(free=required - 1)
-                            with self.assertRaises(wizard.WizardError) as caught:
-                                wizard.download(root, profile)
-                            self.assertEqual(caught.exception.code, "disk-space")
-                            fetch.assert_not_called()
-                            shown_bytes = round(float(f"{required / 1e9:.2f}") * 1e9)
-                            for free in (required, shown_bytes):
-                                usage.return_value = SimpleNamespace(free=free)
-                                wizard.download(root, profile)
-                                self.assertEqual(fetch.call_count, len(list(wizard.download_files(root, profile))))
-                                fetch.reset_mock()
+                    required = disk["total_bytes"]
+                    with (
+                        self.subTest(ram=ram, goal=goal),
+                        patch.object(wizard.shutil, "disk_usage") as usage,
+                        patch.object(wizard, "make_read_only"),
+                        patch.object(wizard.check, "fetch_file") as fetch,
+                    ):
+                        usage.return_value = SimpleNamespace(free=required - 1)
+                        with self.assertRaises(wizard.WizardError) as caught:
+                            wizard.download(root, profile)
+                        self.assertEqual(caught.exception.code, "disk-space")
+                        fetch.assert_not_called()
+                        shown_bytes = round(float(f"{required / 1e9:.2f}") * 1e9)
+                        for free in (required, shown_bytes):
+                            usage.return_value = SimpleNamespace(free=free)
+                            wizard.download(root, profile)
+                            self.assertEqual(fetch.call_count, len(list(wizard.download_files(root, profile))))
+                            fetch.reset_mock()
 
     def test_budget_accounts_for_existing_files_and_partial_bytes(self):
         with temporary_work_root() as root:
@@ -201,33 +199,19 @@ class DownloadTests(unittest.TestCase):
             directory, partial, *_ = files[1]
             (directory / (partial.name + ".part")).write_bytes(b"partial")
             disk = profile["disk_space"]["helper"]
-            required = disk["total_with_full_copy_bytes"] - complete.size - len(b"partial")
+            required = disk["total_bytes"] - complete.size - len(b"partial")
             with (
                 patch.object(wizard.shutil, "disk_usage") as usage,
-                patch.object(wizard, "can_clone_files", return_value=False) as clone,
+                patch.object(wizard, "make_read_only"),
                 patch.object(wizard.check, "fetch_file") as fetch,
             ):
                 usage.return_value = SimpleNamespace(free=required - 1)
                 with self.assertRaises(wizard.WizardError):
                     wizard.download(root, profile)
-                clone.assert_called_once()
                 fetch.assert_not_called()
                 usage.return_value = SimpleNamespace(free=required)
                 wizard.download(root, profile)
                 self.assertEqual(fetch.call_count, len(files))
-                clone.assert_called_once()
-
-    def test_clone_probe_checks_both_existing_and_future_files(self):
-        with temporary_work_root() as root:
-            present = root / "existing.gguf"
-            present.write_bytes(b"fixture")
-            future = root / "future.gguf"
-            with patch.object(wizard.fcntl, "ioctl") as clone:
-                self.assertTrue(wizard.can_clone_files(root, [present, future]))
-                self.assertEqual(clone.call_count, 2)
-            with patch.object(wizard.fcntl, "ioctl", side_effect=OSError):
-                self.assertFalse(wizard.can_clone_files(root, [present, future]))
-            self.assertEqual(list(root.iterdir()), [present])
 
     def test_pinned_small_file_download_resume_and_hash_rejection(self):
         good = b"small fixed download fixture\n"
@@ -262,7 +246,8 @@ class DownloadTests(unittest.TestCase):
                         raise AssertionError(request.full_url)
                     return transport.open(Request(url, headers=dict(request.header_items())), timeout=timeout)
 
-            with patch.object(wizard.check, "build_opener", return_value=LocalTransport()):
+            with (patch.object(wizard.check, "build_opener", return_value=LocalTransport()),
+                  patch.object(wizard.shutil, "disk_usage", return_value=SimpleNamespace(free=4 * wizard.check.GIB))):
                 with tempfile.TemporaryDirectory() as folder:
                     folder = Path(folder)
                     server.body = good
@@ -332,6 +317,7 @@ class DownloadTests(unittest.TestCase):
             self.assertFalse((target / "below").exists())
             open_dir = root / "shared"
             open_dir.mkdir(mode=0o755)
+            open_dir.chmod(0o755)
             with self.assertRaisesRegex(wizard.check.CheckError, "0700"):
                 wizard.safe_folder(open_dir)
             profile = wizard.PROFILES["q4-start"]
@@ -398,31 +384,32 @@ class DownloadTests(unittest.TestCase):
                         wizard.self_test(folder, profile, staging)
                     probe.assert_not_called()
 
-    def test_verified_private_weights_survive_in_place_write_and_replacement(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            folder = Path(tmp)
-            source, staged, replacement = [folder / x for x in ("model", "staged", "replacement")]
-            data = b"good"
-            source.write_bytes(data)
-            wizard.stage_model(source, staged)
-            artifact = wizard.check.Artifact(source.name, len(data), hashlib.sha256(data).hexdigest())
-            wizard.check.verify_file(staged, artifact)
-            with source.open("r+b") as output:
-                output.write(b"edit")
-            self.assertEqual(staged.read_bytes(), data)
-            self.assertFalse(os.path.samefile(source, staged))
-            replacement.write_bytes(b"fake")
-            replacement.replace(source)
-            self.assertEqual(staged.read_bytes(), data)
-            self.assertEqual(source.read_bytes(), b"fake")
-            self.assertFalse(os.path.samefile(source, staged))
-            with self.assertRaises(wizard.check.CheckError):
-                wizard.check.verify_file(source, artifact)
-            link = folder / "link"
-            link.symlink_to(source)
-            with self.assertRaises(wizard.check.CheckError):
-                wizard.stage_model(link, replacement)
+    def test_verified_download_stays_in_place_and_does_not_chmod_external_hardlinks(self):
+        data = b"good"
+        artifact = wizard.check.Artifact("fixture.gguf", len(data), hashlib.sha256(data).hexdigest())
+        profile = wizard.PROFILES["q4-start"]
+        with temporary_work_root() as root:
+            folder = wizard.safe_folder(root / "setup", create=True)
+            target = folder / artifact.name
+            partial = target.with_name(target.name + ".part")
+            partial.write_bytes(data)
+            inode = partial.stat().st_ino
+            entry = (folder, artifact, "https://huggingface.co/fixture", "gguf")
+            with (patch.object(wizard, "download_files", return_value=[entry]),
+                  patch.object(wizard, "require_download_space")):
+                wizard.download(folder, profile)
+                self.assertEqual(list(folder.iterdir()), [target])
+                self.assertEqual(target.stat().st_ino, inode)
+                self.assertEqual(stat.S_IMODE(target.stat().st_mode), 0o400)
 
+                external = root / "external.gguf"
+                external.write_bytes(data)
+                external.chmod(0o640)
+                target.unlink()
+                os.link(external, target)
+                wizard.download(folder, profile)
+                self.assertTrue(os.path.samefile(external, target))
+                self.assertEqual(stat.S_IMODE(external.stat().st_mode), 0o640)
 
     def test_interrupted_publication_recovers_only_a_verified_same_inode_part(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -553,7 +540,9 @@ with HTTPServer(("127.0.0.1", port), Handler) as server:
     temporary_marker = marker.with_suffix(".tmp")
     temporary_marker.write_text(json.dumps(workspace))
     temporary_marker.replace(marker)
-    assert Path(arg("-m")).is_file()
+    target = Path(arg("-m"))
+    assert target.is_file() and target.parent.parent == work
+    assert not list(Path.cwd().glob("*.gguf"))
     print(f"loading model '{arg('-m')}'")
     gpu_log()
     if "b13023" in sys.argv[0]:
@@ -561,7 +550,9 @@ with HTTPServer(("127.0.0.1", port), Handler) as server:
         assert arg("--reasoning") == {"qwen4-tuned": "off", "qwen4-q8-code": "on"}[alias]
         assert arg("--spec-draft-n-max") == "2"
         print(f"loading draft model '{arg('--spec-draft-model')}'")
-        assert Path(arg("--spec-draft-model")).is_file()
+        draft = Path(arg("--spec-draft-model"))
+        assert draft.is_file() and draft.parent.parent == work
+        assert (draft.parent != target.parent) == (alias == "qwen4-q8-code")
         gpu_log()
         print("adding speculative implementation 'draft-mtp'")
     print(f"listening on http://127.0.0.1:{port}", flush=True)
@@ -633,6 +624,7 @@ class LifecycleTests(unittest.TestCase):
             source = (ROOT / "scripts/check_qwen4.py").read_text()
             (root / "scripts/check_qwen4.py").write_text(source + (
                 "\nmeminfo = lambda: {'MemTotal': 120 * GIB, 'MemAvailable': 110 * GIB}\n"
+                "shutil.disk_usage = lambda _path: shutil._ntuple_diskusage(200 * GIB, 70 * GIB, 130 * GIB)\n"
                 f"pins = {fixture!r}\n"
                 "TEXT = tuple(Artifact(a.name, pins[a.name]['bytes'], pins[a.name]['sha256']) for a in TEXT)\n"
                 "MTP = Artifact(MTP.name, pins[MTP.name]['bytes'], pins[MTP.name]['sha256'])\n"
@@ -713,6 +705,12 @@ class LifecycleTests(unittest.TestCase):
                 good_archive = archive.read_bytes()
                 archive.unlink()
                 self.assertEqual(invoke("state")["ready_actions"]["llama-long-docs"], ["start"])
+                self.assertEqual(invoke("start", True)["action"], "start")
+                checked = until_phase("passed")
+                self.assertEqual(checked["ready_actions"]["llama-long-docs"], ["start"])
+                self.assertNotIn("llama-long-docs", checked["verified_profiles"])
+                assert_runtime_closed()
+                runtime_mark.unlink()
                 part.write_bytes(bytes(len(good_archive) + 1))
                 invoke("download", True)
                 error = until_phase("error")
@@ -727,14 +725,32 @@ class LifecycleTests(unittest.TestCase):
                 archive.write_bytes(good_archive)
                 self.assertEqual(invoke("state")["ready_actions"]["llama-long-docs"], ["start", "daily"])
 
+                self.assertEqual(invoke("download", True)["action"], "download")
+                until_phase("verified")
+                self.assertIn("llama-long-docs", invoke("state")["verified_profiles"])
+                model = elected / "qwen4-35b-a3b-gguf" / wizard.check.TEXT[0].name
+                self.assertEqual(stat.S_IMODE(model.stat().st_mode), 0o400)
+                original = model.read_bytes()
+                model.chmod(0o600)
+                model.write_bytes(bytes(len(original)))
+                self.assertNotIn("llama-long-docs", invoke("state")["verified_profiles"])
+                for action in ("start", "daily"):
+                    with self.subTest(corrupt=action):
+                        invoke(action, True)
+                        rejected = until_phase("error")
+                        self.assertEqual((rejected["code"], rejected["file"]), ("part-hash", model.name))
+                        self.assertFalse(runtime_mark.exists())
+                model.write_bytes(original)
                 invoke("download", True)
                 until_phase("verified")
                 invoke("start", True)
                 state = until_phase("passed")
+                self.assertIn("llama-long-docs", state["verified_profiles"])
                 self.assertEqual(state["tok_s"], 50)
                 self.assertEqual(state["gpu"]["offloaded"], 41)
-                report, = elected.glob("qwen4-self-test-*.json")
-                proof = json.loads(report.read_text())
+                reports = [json.loads(path.read_text()) for path in elected.glob("qwen4-self-test-*.json")]
+                self.assertEqual(sum(report["status"] == "PASS" for report in reports), 2)
+                proof = next(report for report in reports if report["status"] == "PASS")
                 self.assertTrue(proof["checks"]["known_answer"]["ok"])
                 self.assertTrue(proof["checks"]["extraction"]["ok"])
                 self.assertEqual(proof["warm"]["samples"], 3)
@@ -753,6 +769,7 @@ class LifecycleTests(unittest.TestCase):
                     with self.subTest(goal=goal):
                         invoke("daily", True, goal=goal)
                         daily = until_phase("running")
+                        self.assertEqual(daily["action"], "daily")
                         self.assertEqual(daily["answer"], "LIMOEN-47")
                         self.assertEqual(daily["gpu"]["mtp_draft"]["offloaded"], 41)
                         self.assertEqual(daily["port"], daily_port)
@@ -768,6 +785,7 @@ class LifecycleTests(unittest.TestCase):
                         duplicate = invoke("daily", True, goal=goal, conflict=True)
                         self.assertEqual((duplicate["phase"], duplicate["notice"]), ("running", "daily-busy"))
                         self.assertEqual(invoke("stop", True)["phase"], "stopped")
+                        self.assertIn(daily["profile"], invoke("state")["verified_profiles"])
                         assert_runtime_closed()
                         self.assertFalse(key_file.exists())
                         runtime_mark.unlink()

@@ -187,7 +187,8 @@ def verify_file(path: Path, artifact: Artifact) -> None:
     if size is None:
         raise CheckError("missing-part", f"Missing {artifact.name}. Run --prepare and keep all GGUF parts in the same folder.")
     if size != artifact.size:
-        raise CheckError("part-size", f"Wrong size for {path.name}. Move that file aside and run --prepare again.")
+        raise CheckError("part-size", f"Wrong size for {path.name}. Move that file aside and run --prepare again.",
+                         filename=path.name)
     digest = hashlib.sha256()
     with path.open("rb") as handle:
         for block in iter(lambda: handle.read(4 * CHUNK), b""):
@@ -422,14 +423,15 @@ def llama_model_gpu(log: str, role: str) -> dict:
     return result
 
 
-def llama_gpu(log: str, mtp_folder: Path | None = None, *, target_name: str = TEXT[0].name) -> dict:
+def llama_gpu(log: str, mtp_folder: Path | None = None, *, target_name: str = TEXT[0].name,
+              draft_path: Path | None = None) -> dict:
     if failure := llama_failure(log):
         raise failure
     scope = "Full GPU layer offload reported by llama-server for Radeon 8060S RADV"
     if mtp_folder is None:
         return {"scope": scope, **llama_model_gpu(log, "target")}
     loads = list(re.finditer(r"\bloading (model|draft model) '([^\r\n]+)'\s*$", log, re.M))
-    expected = [("model", str(mtp_folder / target_name)), ("draft model", str(mtp_folder / MTP.name))]
+    expected = [("model", str(mtp_folder / target_name)), ("draft model", str(draft_path or mtp_folder / MTP.name))]
     if [load.groups() for load in loads] != expected:
         raise CheckError("mtp", "The log does not identify separate loads of the verified target and MTP draft files.")
     target, draft = loads
@@ -1217,6 +1219,8 @@ def main(argv=None, *, server_owner=None) -> int:
                 report["status"] = "PREPARED" if args.prepare else "PASS"
             else:
                 report.update(status="FAIL", reason=failure.code, diagnostic=str(failure))
+                if failure.filename:
+                    report["file"] = failure.filename
             if args.json:
                 try:
                     reports.enter_context(write_report(args.json, report))

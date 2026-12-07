@@ -70,13 +70,9 @@ async function setup() {
   let revision = 0;
   let profile;
   let view = {};
-  // Remember which button started the current job, so a reload still labels a Radeon check correctly.
-  let lastAction = "";
-  try { lastAction = sessionStorage.getItem("qwen4-last-action") || ""; } catch { /* storage off */ }
   let startedDaily = false;
   let copied = "";
   let copyFailed = false;
-  const verified = new Set();
 
   function setStep(n, state, line) {
     byId(`step${n}`).dataset.state = state;
@@ -142,13 +138,18 @@ async function setup() {
         const modelBytes = profile.artifacts.reduce((sum, name) => sum + data.artifacts[name].bytes, 0);
         details.push(fact(copy.model, profile.model), fact(copy.runtime, profile.runtime),
           fact(copy.download_size, gb(modelBytes)),
-          fact(copy.disk_plan, format(copy.manual_disk,
-            { size: gbNumber(profile.disk_space.manual.total_bytes) })));
+          fact(copy.disk_plan, gb(profile.disk_space.manual.total_bytes)));
         if (measured) details.push(fact(copy.peak_gtt, `${number.format(profile.peak_gtt_gib.value)} GiB`));
         text("workdir", machine.folder);
         text("manual-note", ollama ? copy.manual_ollama : copy.manual_gguf);
         show("runtime-link", !ollama);
-        if (!ollama) byId("runtime-link").href = profile.runtime_source;
+        if (!ollama) {
+          byId("runtime-link").href = data.daily_runtime.url;
+          text("manual-runtime-size", format(copy.runtime_download, {
+            size: gb(data.daily_runtime.bytes), file: data.daily_runtime.name,
+          }));
+        }
+        show("manual-runtime-size", !ollama);
         byId("preparation").replaceChildren(...(profile.preparation || []).map((step, index) =>
           commandBlock(step, ollama && index === 1 ? [
             fact(copy.manifest, profile.manifest_sha256),
@@ -172,18 +173,21 @@ async function setup() {
             item.textContent = format(copy.runtime_download, { size: gb(runtime.bytes), file: runtime.name });
             return item;
           }));
-          text("private-copy", format(copy.helper_disk, { size: gbNumber(disk.total_with_full_copy_bytes) }));
-          text("reflink-note", [
-            format(copy.helper_reflink, { size: gbNumber(disk.total_with_reflink_bytes) }),
-            copy.private_copy,
-          ].join(" "));
+          text("helper-disk", format(copy.helper_disk, { size: gbNumber(disk.total_bytes) }));
         }
       }
       byId("recipe-facts").replaceChildren(...details);
       const files = (profile?.artifacts || []).map((name) => {
         const item = document.createElement("li");
         const directory = profile.artifact_dirs?.[name];
-        item.textContent = directory ? `${directory}/${name}` : name;
+        if (directory) {
+          const link = document.createElement("a");
+          link.href = data.artifacts[name].url;
+          link.textContent = `${directory}/${name}`;
+          item.append(link);
+        } else {
+          item.textContent = name;
+        }
         return item;
       });
       byId("file-list").replaceChildren(...files);
@@ -199,21 +203,17 @@ async function setup() {
   }
 
   function renderStatus() {
-    const { phase, code, busy, tok_s } = current;
+    const { phase, code, busy, tok_s, action } = current;
     const same = current.profile === profile?.id || !current.profile;
     const mine = same && Boolean(profile);
     const waiting = changing || busy === true;
     const { advice, windows, automatic, radeonCheck, dailyRun } = view;
     const failed = mine && phase === "error" && code !== "connection";
-    const downloadFailed = failed && (lastAction ? lastAction === "download" : DOWNLOAD_ERRORS.has(code));
-    const isCheck = lastAction ? lastAction === "start" : !dailyRun;
-
-    if (mine && ["verified", "passed", "running"].includes(phase)) verified.add(profile.id);
-    if (failed && DOWNLOAD_ERRORS.has(code)) verified.delete(profile.id);
+    const downloadFailed = failed && (action ? action === "download" : DOWNLOAD_ERRORS.has(code));
+    const isCheck = action === "start";
+    const verified = current.verified_profiles?.includes(profile?.id);
     if (mine && phase === "running") startedDaily = true;
-    const ready = (action) => current.ready_actions
-      ? current.ready_actions[profile?.id]?.includes(action) === true
-      : verified.has(profile?.id);
+    const ready = (name) => current.ready_actions?.[profile?.id]?.includes(name) === true;
 
     show("connection", code === "connection");
     text("connection", code === "connection" ? copy.errors.connection : "");
@@ -234,8 +234,10 @@ async function setup() {
     else if (mine && ["downloading", "checking"].includes(phase)) setStep(3, "working", copy.phases[phase]);
     else if (mine && phase === "paused") setStep(3, "attention", copy.phases.paused);
     else if (downloadFailed) setStep(3, "attention", errorText());
-    else if (profile && verified.has(profile.id)) setStep(3, "done", copy.status.download_done);
-    else if (profile) setStep(3, "todo", view.downloadIntro || "");
+    else if (verified) setStep(3, "done", copy.status.download_done);
+    else if (mine && phase === "passed" && dailyRun && !ready("daily")) {
+      setStep(3, "todo", copy.status.check_remaining);
+    } else if (profile) setStep(3, "todo", view.downloadIntro || "");
 
     // Step 4: Start Qwen4, with the smaller Radeon check before the first start.
     const idle = !ready(dailyRun ? "daily" : "start") ? copy.status.start_download
@@ -248,7 +250,8 @@ async function setup() {
       setStep(4, "done", format(copy.phases.running, { url: current.url || "http://127.0.0.1:8080" }));
     } else if (mine && phase === "passed") {
       const passed = format(copy.phases.passed, { tok_s });
-      setStep(4, dailyRun ? "todo" : "done", dailyRun ? `${passed} ${copy.status.check_next}` : passed);
+      const next = ready("daily") ? copy.status.check_next : copy.status.start_download;
+      setStep(4, dailyRun ? "todo" : "done", dailyRun ? `${passed} ${next}` : passed);
     } else if (mine && phase === "stopped") setStep(4, "todo", copy.phases.stopped);
     else if (failed && !downloadFailed) setStep(4, "attention", errorText());
     else if (profile) setStep(4, "todo", idle);
@@ -267,20 +270,25 @@ async function setup() {
     // Step 5: OpenCode, with the live key file only while this recipe is running.
     const manualConfig = view.config;
     if (manualConfig) {
-      const running = mine && phase === "running" && current.api_key_file;
-      show("connect-restart", Boolean(running));
-      text("copy-config", running ? copy.connect_copy : copy.connect_manual_copy);
-      const config = JSON.parse(JSON.stringify(manualConfig));
+      const running = Boolean(mine && phase === "running" && current.api_key_file);
+      enable("copy-config", running);
+      show("copy-config", dailyRun);
+      show("connect-restart", running);
+      show("config-details", running);
+      show("manual-config-details", !running);
+      const manual = JSON.stringify(manualConfig, null, 2);
+      const config = JSON.parse(manual);
       if (running) config.provider.qwen4.options.apiKey = `{file:${current.api_key_file}}`;
-      const contents = JSON.stringify(config, null, 2);
-      const block = byId("config").firstElementChild;
-      if (block.textContent !== contents) {
-        block.textContent = contents;
-        copyFailed = false;
-      }
-      const intro = running ? copy.connect_running : copy.connect_not_running;
-      if (copyFailed) setStep(5, "attention", `${intro} ${copy.copy_failed}`);
-      else if (copied === contents) setStep(5, "done", `${intro} ${copy.copied}`);
+      const contents = running ? JSON.stringify(config, null, 2) : "";
+      const liveBlock = byId("config").firstElementChild;
+      const manualBlock = byId("manual-config").firstElementChild;
+      if (liveBlock.textContent !== contents || manualBlock.textContent !== manual) copyFailed = false;
+      liveBlock.textContent = contents;
+      manualBlock.textContent = manual;
+      const intro = running ? copy.connect_running : dailyRun ? copy.connect_not_running : "";
+      const status = (line) => [intro, line].filter(Boolean).join(" ");
+      if (copyFailed) setStep(5, "attention", status(copy.copy_failed));
+      else if (copied && copied === (running ? contents : manual)) setStep(5, "done", status(copy.copied));
       else setStep(5, "todo", intro);
     }
   }
@@ -296,7 +304,8 @@ async function setup() {
       if (observed !== revision) return;
       current = state;
       if (!state.busy) notice = "";
-      if (state.busy && (system.value !== "linux" || ram.value !== state.ram || goal.value !== state.goal)) {
+      if (state.ram && ((!ram.value || state.busy)
+          && (system.value !== "linux" || ram.value !== state.ram || goal.value !== state.goal))) {
         system.value = "linux";
         ram.value = state.ram;
         goal.value = state.goal;
@@ -323,12 +332,9 @@ async function setup() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ ram: ram.value, goal: goal.value }),
       });
-      current = await result.json();
+      const state = await result.json();
+      current = { ready_actions: current.ready_actions, verified_profiles: current.verified_profiles, ...state };
       notice = copy.errors[current.notice] || "";
-      if (!["pause", "stop"].includes(action) && result.status === 202) {
-        lastAction = action;
-        try { sessionStorage.setItem("qwen4-last-action", action); } catch { /* storage off */ }
-      }
     } catch {
       current = { phase: "error", code: "connection" };
     } finally {
@@ -402,14 +408,16 @@ async function setup() {
   onPress("start", () => act("start"));
   onPress("daily-start", () => act("daily"));
   onPress("stop", () => act("stop"));
-  onPress("copy-config", async () => {
-    const contents = byId("config").firstElementChild.textContent;
+  async function copyConfig(block, details) {
+    const contents = byId(block).firstElementChild.textContent;
     const done = await writeClipboard(contents);
     copied = done ? contents : "";
     copyFailed = !done;
-    if (!done) byId("config-details").open = true;
+    if (!done) byId(details).open = true;
     renderStatus();
-  });
+  }
+  onPress("copy-config", () => copyConfig("config", "config-details"));
+  onPress("copy-manual-config", () => copyConfig("manual-config", "manual-config-details"));
   select();
   show("setup", true);
   show("lead", true);

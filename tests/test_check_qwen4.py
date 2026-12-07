@@ -2,7 +2,6 @@
 
 from contextlib import contextmanager, redirect_stderr, redirect_stdout
 from datetime import datetime, timezone
-import errno
 import hashlib
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import io
@@ -95,16 +94,11 @@ def fake_api(application):
             except (BrokenPipeError, ConnectionResetError):
                 pass
 
-    for port in check.SystemRandom().sample(check.AUTO_LLAMA_PORTS, check.AUTO_PORT_ATTEMPTS):
-        try:
-            server = ThreadingHTTPServer(("127.0.0.1", port), Handler)
-        except OSError as exc:
-            if exc.errno != errno.EADDRINUSE:
-                raise
-        else:
+    while True:
+        server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+        if server.server_port not in check.EXCLUDED_LLAMA_PORTS:
             break
-    else:
-        raise RuntimeError("Could not bind an allowed fixture port")
+        server.server_close()
 
     with server:
         thread = threading.Thread(target=server.serve_forever, kwargs={"poll_interval": 0.02})
@@ -333,6 +327,17 @@ class GpuTests(unittest.TestCase):
         ):
             with self.subTest(log=log), self.assertRaises(check.CheckError):
                 check.llama_gpu(log)
+
+    def test_mtp_log_accepts_the_verified_draft_in_its_own_model_directory(self):
+        target = Path("models-q8") / "target.gguf"
+        draft = Path("models-q4") / check.MTP.name
+        log = (f"loading model '{target}'\n{FULL_GPU_LOG}"
+               f"loading draft model '{draft}'\n{FULL_GPU_LOG}"
+               "adding speculative implementation 'draft-mtp'\n")
+        result = check.llama_gpu(log, target.parent, target_name=target.name, draft_path=draft)
+        self.assertEqual(result["mtp_draft"]["offloaded"], 49)
+        with self.assertRaisesRegex(check.CheckError, "verified target and MTP draft files"):
+            check.llama_gpu(log, target.parent, target_name=target.name, draft_path=draft.with_suffix(".part"))
 
     def test_pinned_server_flags(self):
         cmd = check.llama_command("fake", Path("/models"), LISTENER_PORT, False)
@@ -967,7 +972,7 @@ class LifecycleTests(unittest.TestCase):
     def test_main_generates_one_share_line_and_local_failure_report(self):
         with tempfile.TemporaryDirectory() as temporary, redirect_stdout(io.StringIO()) as out, \
                 redirect_stderr(io.StringIO()) as err, patch.object(
-                    check, "run", side_effect=check.CheckError("fixture-code", "Private local diagnostic")
+                    check, "run", side_effect=check.CheckError("fixture-code", "Private local diagnostic", filename="fixture.gguf")
                 ):
             report_path = Path(temporary) / "report.json"
             rc = check.main(["--self-test", "--json", str(report_path)])
@@ -976,6 +981,7 @@ class LifecycleTests(unittest.TestCase):
         self.assertEqual(out.getvalue(), "FAIL | backend=llamacpp | reason=fixture-code\n")
         self.assertIn("Private local diagnostic", err.getvalue())
         self.assertEqual(payload["status"], "FAIL")
+        self.assertEqual(payload["file"], "fixture.gguf")
 
     def test_deadline_interrupts_json_write_and_discards_partial_file(self):
         def slow_dump(_report, stream, **_kwargs):

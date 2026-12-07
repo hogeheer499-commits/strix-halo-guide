@@ -29,9 +29,6 @@ from threading import Lock
 from urllib.parse import urlsplit
 from urllib.request import ProxyHandler, Request, build_opener
 
-if sys.platform == "linux":
-    import fcntl
-
 sys.dont_write_bytecode = True
 import check_qwen4 as check
 
@@ -49,7 +46,6 @@ STATIC = {
 LOOPBACK = "127.0.0.1"
 DAILY_PORT = 8080
 JOB_PREFIX = ".qwen4-job-"
-FICLONE = 0x40049409
 PR_SET_CHILD_SUBREAPER = 36
 START_ACTIONS = {"start": "radeon_check", "daily": "daily_run"}
 
@@ -66,7 +62,11 @@ def problem(code, **values):
 def terminal_error(exc):
     if isinstance(exc, WizardError):
         return exc
-    return problem(exc.code if isinstance(exc, check.CheckError) else "operation")
+    if isinstance(exc, check.CheckError):
+        if exc.filename and exc.code in {"part-hash", "part-size"}:
+            return COPY[exc.code.replace("-", "_") + "_file"].format(file=exc.filename)
+        return problem(exc.code)
+    return problem("operation")
 
 
 def job_env(staging, base):
@@ -189,39 +189,24 @@ def download_files(folder, profile, *, create=False):
         yield folder, *runtime_artifact(profile["daily_run"]["runtime"])
 
 
-def can_clone_files(folder, sources):
-    """Try a real clone into the work folder before using a lower budget."""
-    missing_dirs = set()
-    try:
-        for path in sources:
-            if not check.file_size(path):
-                missing_dirs.add(path.parent)
-                continue
-            fd = os.open(path, os.O_RDONLY | os.O_NONBLOCK | os.O_NOFOLLOW)
-            with os.fdopen(fd, "rb") as source, tempfile.TemporaryFile(dir=folder) as destination:
-                if not stat.S_ISREG(os.fstat(source.fileno()).st_mode):
-                    return False
-                fcntl.ioctl(destination.fileno(), FICLONE, source.fileno())
-        for directory in sorted(missing_dirs):
-            with tempfile.TemporaryFile(dir=directory) as source, tempfile.TemporaryFile(dir=folder) as destination:
-                source.write(bytes(4096))
-                source.flush()
-                fcntl.ioctl(destination.fileno(), FICLONE, source.fileno())
-    except OSError:
-        return False
-    return True
-
-
-def require_download_space(folder, profile, remaining, sources):
+def require_download_space(folder, profile, remaining):
     helper = profile["disk_space"]["helper"]
-    free = shutil.disk_usage(folder).free
-    required = remaining + helper["total_with_full_copy_bytes"] - helper["download_bytes"]
-    if free >= required:
-        return
-    with_clones = remaining + helper["total_with_reflink_bytes"] - helper["download_bytes"]
-    if free >= with_clones and can_clone_files(folder, sources):
-        return
-    raise problem("disk-space", size=f"{required / 1e9:.2f}")
+    required = remaining + helper["total_bytes"] - helper["download_bytes"]
+    if shutil.disk_usage(folder).free < required:
+        shown_gb = -(-required // 10_000_000) / 100
+        raise problem("disk-space", size=f"{shown_gb:.2f}")
+
+
+def make_read_only(path):
+    # Never chmod through a link to a file outside the chosen folder.
+    fd = os.open(path, os.O_RDONLY | os.O_NONBLOCK | os.O_NOFOLLOW)
+    with os.fdopen(fd, "rb") as handle:
+        metadata = os.fstat(handle.fileno())
+        if not stat.S_ISREG(metadata.st_mode):
+            raise problem("model-file")
+        if (metadata.st_uid == os.getuid() and metadata.st_nlink == 1
+                and stat.S_IMODE(metadata.st_mode) != 0o400):
+            os.fchmod(handle.fileno(), 0o400)
 
 
 def download(folder, profile):
@@ -230,7 +215,6 @@ def download(folder, profile):
         for directory in sorted({directory for directory, *_ in files} - {folder}):
             locks.enter_context(check.model_lock(directory, True, create=False))
         remaining = 0
-        sources = []
         for directory, artifact, _, _ in files:
             target = directory / artifact.name
             try:
@@ -242,19 +226,24 @@ def download(folder, profile):
                     remaining += artifact.size - size
                 if size > artifact.size or (source == target and size != artifact.size):
                     raise check.CheckError("part-size", COPY["errors"]["part-size"], filename=source.name)
-                sources.append(source)
             except check.CheckError as exc:
                 print(COPY["terminal"]["file"].format(file=exc.filename or artifact.name),
                       file=sys.stderr, flush=True)
                 raise
-        require_download_space(folder, profile, remaining, sources)
+        require_download_space(folder, profile, remaining)
         for directory, artifact, url, kind in files:
             print(COPY["terminal"]["checking"].format(file=artifact.name), file=sys.stderr, flush=True)
+            target = directory / artifact.name
+            partial = False
             try:
+                partial = check.file_size(target) is None
                 with redirect_stderr(io.StringIO()):
                     check.fetch_file(directory, artifact, PinnedDownload(url, DATA["download_hosts"][kind]),
                                      private_partial=True)
+                make_read_only(target)
             except check.CheckError as exc:
+                if exc.code in {"part-size", "part-hash"} and not exc.filename:
+                    exc.filename = target.name + (".part" if partial else "")
                 print(COPY["terminal"]["file"].format(file=exc.filename or artifact.name),
                       file=sys.stderr, flush=True)
                 raise
@@ -296,30 +285,6 @@ def unpack_runtime(archive, staging, dirname):
     return root / "llama-server"
 
 
-def stage_model(source, destination):
-    try:
-        fd = os.open(source, os.O_RDONLY | os.O_NONBLOCK | os.O_NOFOLLOW)
-    except FileNotFoundError as exc:
-        raise problem("missing-part") from exc
-    except OSError as exc:
-        if exc.errno == errno.ELOOP:
-            raise problem("model-file") from exc
-        raise
-    with os.fdopen(fd, "rb") as original, destination.open("xb") as output:
-        metadata = os.fstat(original.fileno())
-        if not stat.S_ISREG(metadata.st_mode):
-            raise problem("model-file")
-        try:
-            fcntl.ioctl(output.fileno(), FICLONE, original.fileno())
-        except OSError as exc:
-            if exc.errno not in {errno.EOPNOTSUPP, errno.EXDEV, errno.ENOTTY, errno.EINVAL, errno.ENOSYS}:
-                raise
-            if shutil.disk_usage(destination.parent).free < metadata.st_size:
-                raise problem("disk-space", size=f"{metadata.st_size / 1e9:.2f}")
-            shutil.copyfileobj(original, output, length=4 * check.CHUNK)
-    destination.chmod(0o400)
-
-
 @contextmanager
 def worker_server(command, env):
     # This process stays in the worker's group, including while the worker is stopped.
@@ -341,48 +306,31 @@ def worker_server(command, env):
                         process.wait(timeout=check.KILL_GRACE_S)
 
 
+def verify_artifact(path, artifact):
+    try:
+        check.verify_file(path, artifact)
+    except check.CheckError as exc:
+        exc.filename = path.name
+        print(COPY["terminal"]["file"].format(file=path.name), file=sys.stderr, flush=True)
+        raise
+
+
 def prepare_runtime(folder, staging, key):
     artifact, _, _ = runtime_artifact(key)
-    archive = staging / artifact.name
-    try:
-        stage_model(folder / artifact.name, archive)
-        check.verify_file(archive, artifact)
-    except check.CheckError:
-        print(COPY["terminal"]["file"].format(file=artifact.name), file=sys.stderr, flush=True)
-        raise
+    archive = folder / artifact.name
+    verify_artifact(archive, artifact)
     return unpack_runtime(archive, staging, artifact.name.split("-bin-", 1)[0])
-
-
-def prepare_models(folder, staging, models):
-    with ExitStack() as locks:
-        for name in sorted({name for name, _ in models}):
-            directory = model_folder(folder, name, create=True)
-            locks.enter_context(check.model_lock(directory, False))
-        for name, artifact in models:
-            source = folder / name / artifact.name
-            try:
-                # Reject wrong-size inputs before making a potentially expensive private copy.
-                size = check.file_size(source)
-                if size is None:
-                    raise problem("missing-part")
-                if size != artifact.size:
-                    raise problem("part-size")
-                stage_model(source, staging / artifact.name)
-            except check.CheckError:
-                print(COPY["terminal"]["file"].format(file=artifact.name), file=sys.stderr, flush=True)
-                raise
 
 
 def self_test(folder, profile, staging):
     runtime = prepare_runtime(folder, staging, "self_test_runtime")
-    name = profile["radeon_check"]["model_dir"]
-    prepare_models(folder, staging, [(name, item) for item in check.TEXT])
+    models = model_folder(folder, profile["radeon_check"]["model_dir"])
     report_file = staging / "qwen4-self-test.json"
     emit("starting")
     output = io.StringIO()
     with redirect_stdout(output), redirect_stderr(output):
         status = check.main(["--self-test", "--llama-server", str(runtime),
-                             "--model-dir", str(staging), "--json", str(report_file)],
+                             "--model-dir", str(models), "--json", str(report_file)],
                             server_owner=worker_server)
     if not report_file.is_file():
         raise problem("interrupted" if status and "reason=interrupted" in output.getvalue() else "operation")
@@ -391,7 +339,10 @@ def self_test(folder, profile, staging):
     print(COPY["terminal"]["report"].format(file=published.name), file=sys.stderr, flush=True)
     report = json.loads(report_file.read_text())
     if status != 0 or report["status"] != "PASS":
-        raise problem(report.get("reason", "operation"))
+        if failure := output.getvalue():
+            print(failure, file=sys.stderr, end="", flush=True)
+        raise check.CheckError(report.get("reason", "operation"), report.get("diagnostic", ""),
+                               filename=report.get("file"))
     emit("passed", gpu=report["gpu"], tok_s=round(report["warm"]["decode_tps"], 2))
 
 
@@ -408,14 +359,10 @@ def daily_run(folder, profile, staging):
     settings = profile["daily_run"]
     key = settings["runtime"]
     runtime = prepare_runtime(folder, staging, key)
-    models = [(name, artifact) for name, artifact, *_ in local_artifacts(profile)]
-    prepare_models(folder, staging, models)
-    for _, artifact in models:
-        try:
-            check.verify_file(staging / artifact.name, artifact)
-        except check.CheckError:
-            print(COPY["terminal"]["file"].format(file=artifact.name), file=sys.stderr, flush=True)
-            raise
+    models = {artifact.name: (folder / directory / artifact.name, artifact)
+              for directory, artifact, *_ in local_artifacts(profile)}
+    for path, artifact in models.values():
+        verify_artifact(path, artifact)
     env = check.child_env()
     build = DATA[key]["build"]
     output = check.run_probe([str(runtime), "--version"], env)
@@ -423,18 +370,19 @@ def daily_run(folder, profile, staging):
     if not re.search(rf"\bbuild\s+{number},\s+commit\s+{commit}\b", output, re.I):
         raise problem("runtime-version")
     check.vulkan_preflight(env)
-    check.memory_gate(check.host_info(), sum(artifact.size for _, artifact in models))
+    check.memory_gate(check.host_info(), sum(artifact.size for _, artifact in models.values()))
     api_key = secrets.token_urlsafe(24)
     env["LLAMA_API_KEY"] = api_key
     command = shlex.split(profile["command"].replace("\\\n", ""))
     command[0] = str(runtime)
     for flag in ("-m", "--spec-draft-model"):
         index = command.index(flag) + 1
-        command[index] = str(staging / Path(command[index]).name)
+        command[index] = str(models[Path(command[index]).name][0])
     alias = command[command.index("--alias") + 1]
     ctx = profile["context_tokens"]["value"]
     port_index = command.index("--port") + 1
-    target_name = Path(command[command.index("-m") + 1]).name
+    target = Path(command[command.index("-m") + 1])
+    draft = Path(command[command.index("--spec-draft-model") + 1])
 
     def for_port(port):
         args = command.copy()
@@ -448,7 +396,7 @@ def daily_run(folder, profile, staging):
                 port, log, logs, _, process = server.enter_context(
                     check.ready_llama(str(runtime), staging, DAILY_PORT, True, env,
                                       server_owner=worker_server, command_for_port=for_port))
-                check.llama_gpu(log, staging, target_name=target_name)
+                check.llama_gpu(log, target.parent, target_name=target.name, draft_path=draft)
                 address = LOOPBACK, port
                 props = check.api_json(address, "/props", api_key=api_key)
                 if (props.get("model_alias") != alias or props.get("total_slots") != 1
@@ -458,7 +406,7 @@ def daily_run(folder, profile, staging):
                     raise problem("memory")
                 reply = check.chat(address, "llamacpp", settings["prompt"], check.OUTPUT_TOKENS,
                                    api_key, llama_alias=alias, chat_template_kwargs={"enable_thinking": False})
-                gpu = check.llama_gpu(check.read_log(logs), staging, target_name=target_name)
+                gpu = check.llama_gpu(check.read_log(logs), target.parent, target_name=target.name, draft_path=draft)
                 if process.poll() is not None or reply.text.strip() != settings["expected_answer"]:
                     raise problem("first-answer")
                 key_file = staging / "api-key"
@@ -491,7 +439,11 @@ def run_worker(action, folder, profile, staging):
             elif action == "start":
                 self_test(folder, profile, staging)
             else:
-                daily_run(folder, profile, staging)
+                with ExitStack() as locks:
+                    for directory in sorted(set(profile["artifact_dirs"].values())):
+                        model_dir = model_folder(folder, directory)
+                        locks.enter_context(check.model_lock(model_dir, False))
+                    daily_run(folder, profile, staging)
     except check.CheckError as exc:
         print(terminal_error(exc), file=sys.stderr, flush=True)
         details = {"file": exc.filename} if exc.filename else {}
@@ -518,6 +470,7 @@ class Job:
         self.profile = profile
         self.ram = ram
         self.goal = goal
+        self.recorded_verification = False
         self.staging = Path(tempfile.mkdtemp(prefix=JOB_PREFIX, dir=folder))
         self.events = None
         try:
@@ -545,7 +498,8 @@ class Job:
         update = json.loads(events[-1]) if events else {"phase": default_phase}
         if exited and update.get("phase") not in {"verified", "passed", "error"}:
             update = {"phase": "error", "code": "operation"}
-        return {"busy": not exited, "profile": self.profile, "ram": self.ram, "goal": self.goal, **update}
+        return {"busy": not exited, "profile": self.profile, "ram": self.ram, "goal": self.goal,
+                "action": self.action, **update}
 
     def close(self):
         pid = self.process.pid
@@ -581,12 +535,21 @@ class Wizard:
         self.guard = Lock()
         self.job = None
         self.last = {"phase": "idle", "busy": False}
+        self.verified = {}
         self.closing = False
 
     def state(self):
         if self.job is None:
             return self.last
-        update = self.job.snapshot()
+        job = self.job
+        update = job.snapshot()
+        profile = PROFILES[job.profile]
+        if not job.recorded_verification and update["phase"] in {"verified", "passed", "running"}:
+            available = self.available_files(profile)
+            required = self.required_files(profile).get(job.action, available)
+            self.verified.setdefault(job.profile, {}).update(
+                {name: available[name] for name in required if name in available})
+            job.recorded_verification = True
         if not update["busy"]:
             self.job.close()
             self.job = None
@@ -606,31 +569,45 @@ class Wizard:
             return False
         return True
 
-    def ready_actions(self):
-        """Report which starts have their files. The worker still verifies them."""
-        ready = {}
-        text_names = {artifact.name for artifact in check.TEXT}
-        for name, profile in PROFILES.items():
-            if profile["backend"] != "llamacpp":
+    def available_files(self, profile):
+        available = {}
+        for folder, artifact, *_ in download_files(self.folder, profile):
+            path = folder / artifact.name
+            try:
+                safe_folder(folder)
+                metadata = path.lstat()
+                if stat.S_ISREG(metadata.st_mode) and metadata.st_size == artifact.size:
+                    available[artifact.name] = (metadata.st_dev, metadata.st_ino, metadata.st_size,
+                                                metadata.st_mtime_ns, metadata.st_ctime_ns)
+            except (OSError, check.CheckError):
                 continue
-            available = set()
-            for folder, artifact, *_ in download_files(self.folder, profile):
-                try:
-                    safe_folder(folder)
-                    if check.file_size(folder / artifact.name) == artifact.size:
-                        available.add(artifact.name)
-                except (OSError, check.CheckError):
-                    # Missing or unsafe directories and files cannot enable a start.
-                    continue
-            actions = []
-            if profile.get("radeon_check") and (text_names | {DATA["self_test_runtime"]["name"]}) <= available:
-                actions.append("start")
-            if daily := profile.get("daily_run"):
-                needed = {*profile["artifacts"], DATA[daily["runtime"]]["name"]}
-                if needed <= available:
-                    actions.append("daily")
-            ready[name] = actions
-        return ready
+        return available
+
+    @staticmethod
+    def required_files(profile):
+        required = {}
+        if profile.get("radeon_check"):
+            required["start"] = {DATA["self_test_runtime"]["name"], *(item.name for item in check.TEXT)}
+        if daily := profile.get("daily_run"):
+            required["daily"] = {DATA[daily["runtime"]]["name"], *profile["artifacts"]}
+        return required
+
+    def ready_actions(self, inventories):
+        """Report which starts have their files. The worker still verifies them."""
+        return {
+            name: [action for action, files in self.required_files(PROFILES[name]).items()
+                   if files <= available.keys()]
+            for name, available in inventories.items()
+        }
+
+    def status(self, state):
+        inventories = {name: self.available_files(profile) for name, profile in PROFILES.items()
+                       if profile["backend"] == "llamacpp"}
+        ready = self.ready_actions(inventories)
+        verified = [name for name, available in inventories.items()
+                    if ready[name] and len(ready[name]) == len(self.required_files(PROFILES[name]))
+                    and self.verified.get(name) == available]
+        return {**state, "ready_actions": ready, "verified_profiles": verified}
 
     def action(self, action, body):
         with self.guard:
@@ -641,11 +618,11 @@ class Wizard:
                 allowed = {"download"} if action == "pause" else START_ACTIONS
                 if self.job is None or self.job.action not in allowed:
                     return 409, current
-                profile = self.job.profile
-                self.job.close()
+                job = self.job
+                job.close()
                 self.job = None
-                self.last = {"phase": "paused" if action == "pause" else "stopped",
-                             "busy": False, "profile": profile}
+                self.last = {"phase": "paused" if action == "pause" else "stopped", "busy": False,
+                             "profile": job.profile, "ram": job.ram, "goal": job.goal, "action": job.action}
                 return 200, self.last
             profile = plan(body.get("ram"), body.get("goal"))
             if (not self.machine["gpu"] or body.get("ram") not in DATA["linux_check_supported_ram"]
@@ -725,7 +702,7 @@ class Handler(BaseHTTPRequestHandler):
         elif route == "state":
             with self.server.wizard.guard:
                 wizard = self.server.wizard
-                result = {**wizard.state(), "ready_actions": wizard.ready_actions()}
+                result = wizard.status(wizard.state())
             self.json(200, result)
         else:
             self.send(404)

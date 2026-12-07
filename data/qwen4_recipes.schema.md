@@ -1,8 +1,7 @@
 # Qwen4 recipe data
 
 `qwen4_recipes.json` is the input for the website builder and the local helper.
-`schema_version` is 2. `guide_revision` identifies the public baseline.
-The `disk_space` object replaces the version 1 `free_disk_gb` estimate.
+`schema_version` is 3. `guide_revision` identifies the public baseline.
 
 - `goals` maps goal IDs to English labels. Each entry in `recipes` has an ID, a
   goal ID, model and runtime labels, result text, a backend, artifact names,
@@ -33,7 +32,7 @@ The `disk_space` object replaces the version 1 `free_disk_gb` estimate.
   The daily run checks the pinned recipe with `daily_run.prompt` and
   `daily_run.expected_answer` and leaves the server running on loopback.
   Each runtime's `expanded_bytes` is the sum of regular-file sizes in
-  its pinned release archive. Symlinks do not add another copy.
+  its pinned release archive.
   `download_hosts` lists the exact HTTPS hosts accepted for each automatic
   download type, including redirects.
 - `preparation` is an optional ordered list of manual setup steps.
@@ -52,25 +51,22 @@ The `disk_space` object replaces the version 1 `free_disk_gb` estimate.
   Keep GTT scoped to the named run and 128 GB host, and hide it for the
   starting profile and Windows.
 - `disk_space` gives starting free-space budgets in bytes for an empty
-  folder. Render totals in decimal GB using `file_size_gb`. The top-level
-  `disk_headroom_bytes` includes spare space for file system overhead,
-  logs and caches.
-  - `manual.total_bytes` sums `download_bytes`, `expanded_runtime_bytes`
-    and headroom. It includes the daily archive and its extracted files
-    for llama.cpp. Ollama assumes an installed daemon and counts its model
-    blobs and headroom.
-  - `helper` is null for Ollama. `helper.download_bytes` sums the pinned
-    model parts and all runtime archives for the profile.
-    `helper.runs` records the temporary model copies, archive copy and
-    extracted runtime separately for each check or daily server.
-  - `helper.total_with_full_copy_bytes` sums downloads, headroom and the
-    largest single run's temporary files. `helper.total_with_reflink_bytes`
-    instead adds only the largest extracted runtime to the downloads and
-    headroom. Use the full-copy budget when file system support is unknown.
-    A reflink budget assumes all staged copies can share blocks with their
-    originals and those blocks stay unchanged. Before downloading, apply the
-    largest run budget to the bytes still missing. Use the reduced budget only
-    after the helper has tested clones into the chosen folder.
+  folder. Render `total_bytes` in decimal GB using `file_size_gb`. Show
+  a single figure when the manual and helper totals match.
+  - `manual.peak_bytes` and `helper.peak_bytes` are the highest observed
+    allocated space in the route's working folder through the first answer,
+    including the installed model files, archive and extracted runtime
+    where applicable. Ollama assumes an installed daemon and includes its
+    model store. For the Q4 starting profile, the manual estimate covers
+    both the 2K and 4K commands.
+  - Each `total_bytes` adds `disk_headroom_bytes` to the measured peak and
+    rounds up to the next display increment. `helper` is null for Ollama.
+    `helper.download_bytes` counts all pinned files, including each runtime
+    archive used by the profile. The helper adds the space needed at start
+    to the remaining download bytes when checking an existing folder.
+  - `self_test_runtime.disk_space` gives the separate terminal Radeon check
+    its own number. This estimate includes the 2 GiB spare enforced by
+    `check_qwen4.py --prepare`.
 - `opencode` is null until verified. A populated value maps recipe IDs
   to objects with `config` (an OpenCode JSON object) and `source` (the
   supporting evidence path relative to the guide repo). Serve a config for
