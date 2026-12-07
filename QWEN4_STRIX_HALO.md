@@ -12,6 +12,10 @@
 
 All three were measured on one 128 GB machine. Other RAM size? Start at [Which quant fits my RAM?](#which-quant-fits-my-ram).
 
+**Want help picking and running a recipe?** From the guide folder on Linux, run [the local setup helper](scripts/qwen4_wizard.py) with `python3 scripts/qwen4_wizard.py --folder ./qwen4-setup` and open the address it prints. It can verify the pinned GGUF files and test the llama.cpp recipes with the Vulkan runtime in that folder. For Ollama it shows the guide recipe and its command.
+
+**Need a hand?** The guide stays free. If you would rather have someone get it running with you, [Setup Rescue](SERVICES.md#setup-rescue) is one remote session at a fixed price. For a team setup, see the [custom proof of concept](SERVICES.md#custom-local-ai-proof-of-concept).
+
 **Three things we learned:**
 
 - **Ollama's default was slower than off.** `qwen4:35b-a3b` ships with a draft-ahead setting of 4. For prose that ran at 50.0 tok/s, against 63.6 with drafting switched off. Setting it to 2 is the fix. <sub>(`draft_num_predict 2`; use `1` for long prose: 72.9 tok/s)</sub>
@@ -559,6 +563,10 @@ To see what Qwen4-35B-A3B can build end to end when left completely alone inside
 Keep backend comparisons tied to the same model, build, batch size, cache types, context depth and MTP mode. Report single-request latency, aggregate throughput and direct `llama-bench` separately. The basic route uses one model and one slot. A second loaded model and concurrent requests each use more shared memory and need their own latency and memory test. The published vLLM recipe targets other GPUs, and Radeon Arena documented a kernel-image failure on its tested 8060S ROCm image. There is no validated vLLM or SGLang 8060S route for this configuration here. [Launch integration recipes][hfqwen] · [Radeon Arena engine notes][radeon] · [Reproducibility rules](REPRODUCIBILITY.md)
 
 ## Troubleshooting
+
+**Need a hand?** The guide stays free. If you would rather have someone get it running with you, [Setup Rescue](SERVICES.md#setup-rescue) is one remote session at a fixed price. For a team setup, see the [custom proof of concept](SERVICES.md#custom-local-ai-proof-of-concept).
+
+<small>Paid help never changes what we measure or publish.</small>
 
 | Symptom | Check and next action |
 | --- | --- |

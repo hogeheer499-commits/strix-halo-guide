@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Qwen4 on Strix Halo · local setup helper</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <main>
+    <h1 data-copy="title">Qwen4 on Strix Halo · local setup helper</h1>
+    <p id="load-status" role="status"><span>Loading the local setup helper…</span><span id="load-error" hidden>The page could not load. Open the link printed in your terminal.</span></p>
+    <noscript>Enable JavaScript to use the local setup helper.</noscript>
+    <div id="setup" hidden>
+      <p class="trust" data-copy="trust"></p>
+      <section>
+        <h2 data-copy="machine_title"></h2>
+        <dl class="facts">
+          <div><dt data-copy="graphics"></dt><dd id="gpu"></dd></div>
+          <div><dt data-copy="ram_visible"></dt><dd id="ram-visible"></dd></div>
+          <div><dt data-copy="free_disk"></dt><dd id="free-disk"></dd></div>
+        </dl>
+        <p id="machine-note"></p>
+        <a id="troubleshooting" data-copy="troubleshooting" hidden></a>
+      </section>
+      <section>
+        <h2 data-copy="select_title"></h2>
+        <div class="choices">
+          <div>
+            <label for="ram" data-copy="ram_question"></label>
+            <select id="ram" aria-describedby="ram-hint"></select>
+            <small id="ram-hint" data-copy="ram_hint"></small>
+          </div>
+          <div>
+            <label for="goal" data-copy="goal_question"></label>
+            <select id="goal"></select>
+          </div>
+        </div>
+        <p id="select-note" data-copy="setup_before"></p>
+        <div id="result" hidden>
+          <h3 data-copy="result_title"></h3>
+          <p id="evidence"></p>
+          <p id="advice"></p>
+          <p id="recipe-note"></p>
+          <dl id="recipe-facts" class="facts"></dl>
+          <details id="model-files" hidden><summary data-copy="model_files"></summary><ul id="file-list"></ul></details>
+          <pre id="command" hidden><code></code></pre>
+          <div class="actions">
+            <button type="button" id="copy-command" data-copy="copy_command" hidden></button>
+            <a id="recipe-link" data-copy="open_recipe" hidden></a>
+            <a id="smaller-link" data-copy="smaller_model" hidden></a>
+          </div>
+          <p id="copy-status" role="status"></p>
+          <p id="discussions" hidden><span data-copy="discussion_prefix"></span> <a id="discussion-link" data-copy="discussion_link"></a>. <span data-copy="discussion_suffix"></span></p>
+        </div>
+      </section>
+      <section id="download" hidden>
+        <h2 data-copy="download_title"></h2>
+        <p id="download-size"></p>
+        <p data-copy="download_existing"></p>
+        <div class="actions">
+          <button type="button" id="download-start" data-copy="download_start"></button>
+          <button type="button" id="pause" data-copy="pause"></button>
+        </div>
+      </section>
+      <section id="server" hidden>
+        <h2 data-copy="server_title"></h2>
+        <p><span data-copy="runtime_setup"></span> <a id="runtime-link" data-copy="runtime_link"></a></p>
+        <div class="actions">
+          <button type="button" id="start" data-copy="server_start"></button>
+          <button type="button" id="stop" data-copy="server_stop"></button>
+        </div>
+      </section>
+      <p id="job-status" class="status" role="status" aria-atomic="true"></p>
+      <section id="connect" hidden>
+        <h2 data-copy="connect_title"></h2>
+        <p data-copy="connect_intro"></p>
+        <pre id="config" hidden><code></code></pre>
+        <button type="button" id="copy-config" data-copy="connect_copy" disabled></button>
+        <p id="config-status" role="status"></p>
+      </section>
+      <footer>
+        <p><span data-copy="help_prefix"></span> <a id="help-link" data-copy="help_link"></a> <span data-copy="help_suffix"></span></p>
+        <p data-copy="exit"></p>
+      </footer>
+    </div>
+  </main>
+</body>
+</html>
