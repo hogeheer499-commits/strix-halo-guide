@@ -97,6 +97,8 @@ class HttpTests(unittest.TestCase):
             ("download", b'{"ram":"32","goal":"chat"}', 422),
             ("download", b'{"ram":"128","goal":"chat"}', 422),
             ("start", b'{"ram":"128","goal":"code"}', 422),
+            ("daily", b'{"ram":"128","goal":"code"}', 422),
+            ("start", b'{"ram":"192","goal":"documents"}', 422),
             ("download", b'{"ram":"128","goal":["code"]}', 422),
             ("download", b'{"ram":"64","goal":"../code"}', 422),
             ("download", b'[]', 400),
@@ -221,7 +223,7 @@ class DownloadTests(unittest.TestCase):
             link.symlink_to(target)
             with self.assertRaisesRegex(wizard.check.CheckError, "folder"):
                 wizard.safe_folder(link)
-            with self.assertRaisesRegex(wizard.check.CheckError, "directory"):
+            with self.assertRaisesRegex(wizard.check.CheckError, "directories"):
                 wizard.safe_folder(link / "below", create=True)
             self.assertFalse((target / "below").exists())
             open_dir = root / "shared"
@@ -267,12 +269,14 @@ class DownloadTests(unittest.TestCase):
                 pin.update(bytes=bad.stat().st_size, sha256=hashlib.sha256(bad.read_bytes()).hexdigest())
                 if invalid == "pin":
                     pin["sha256"] = "0" * 64
+                staging = folder / "staging"
+                staging.mkdir()
                 with patch.dict(wizard.DATA, self_test_runtime=pin), patch.object(wizard.check, "run_probe") as probe:
                     with self.assertRaises(wizard.check.CheckError):
-                        wizard.self_test(folder, profile)
+                        wizard.self_test(folder, profile, staging)
                     probe.assert_not_called()
 
-    def test_staged_weights_survive_replacement_of_the_original_name(self):
+    def test_verified_private_weights_survive_in_place_write_and_replacement(self):
         with tempfile.TemporaryDirectory() as tmp:
             folder = Path(tmp)
             source, staged, replacement = [folder / x for x in ("model", "staged", "replacement")]
@@ -281,6 +285,10 @@ class DownloadTests(unittest.TestCase):
             wizard.stage_model(source, staged)
             artifact = wizard.check.Artifact(source.name, len(data), hashlib.sha256(data).hexdigest())
             wizard.check.verify_file(staged, artifact)
+            with source.open("r+b") as output:
+                output.write(b"edit")
+            self.assertEqual(staged.read_bytes(), data)
+            self.assertFalse(os.path.samefile(source, staged))
             replacement.write_bytes(b"fake")
             replacement.replace(source)
             self.assertEqual(staged.read_bytes(), data)
@@ -292,6 +300,44 @@ class DownloadTests(unittest.TestCase):
             link.symlink_to(source)
             with self.assertRaises(wizard.check.CheckError):
                 wizard.stage_model(link, replacement)
+
+
+    def test_interrupted_publication_recovers_only_a_verified_same_inode_part(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            target = Path(tmp) / "fixture.gguf"
+            part = target.with_suffix(".gguf.part")
+            target.write_bytes(b"fixed")
+            os.link(target, part)
+            artifact = wizard.check.Artifact(target.name, 5, hashlib.sha256(b"fixed").hexdigest())
+            wizard.check_partial(target, artifact)
+            self.assertFalse(part.exists())
+            self.assertEqual(target.read_bytes(), b"fixed")
+            target.write_bytes(b"wrong")
+            os.link(target, part)
+            with self.assertRaises(wizard.check.CheckError) as caught:
+                wizard.check_partial(target, artifact)
+            self.assertEqual(caught.exception.code, "part-hash")
+            self.assertTrue(part.exists())
+
+    def test_download_checks_partial_inode_before_writing_after_connection(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            outside = folder / "outside"
+            outside.write_bytes(b"existing")
+            artifact = wizard.check.Artifact("fixture.gguf", 4, hashlib.sha256(b"good").hexdigest())
+
+            class FakeResponse(io.BytesIO):
+                status = 200
+
+            class SwapAfterPreflight:
+                def open(self, request, timeout):
+                    os.link(outside, folder / "fixture.gguf.part")
+                    return FakeResponse(b"good")
+
+            with self.assertRaises(wizard.check.CheckError) as caught:
+                wizard.check.fetch_file(folder, artifact, SwapAfterPreflight(), private_partial=True)
+            self.assertEqual(caught.exception.code, "partial-link")
+            self.assertEqual(outside.read_bytes(), b"existing")
 
 
 FAKE_VULKAN = """#!/usr/bin/env python3
@@ -316,7 +362,7 @@ def arg(name):
     return sys.argv[sys.argv.index(name) + 1]
 
 if "--version" in sys.argv:
-    print("build 12992, commit a274a3948")
+    print("build 13023, commit 7258196bf" if "b13023" in sys.argv[0] else "build 12992, commit a274a3948")
     raise SystemExit(0)
 
 key = os.environ["LLAMA_API_KEY"]
@@ -325,6 +371,7 @@ assert "--offline" in sys.argv
 port = int(arg("--port"))
 alias = arg("--alias")
 ctx = int(arg("--ctx-size"))
+work = Path.cwd().parent
 
 class Handler(BaseHTTPRequestHandler):
     def log_message(self, *_):
@@ -346,7 +393,9 @@ class Handler(BaseHTTPRequestHandler):
         assert self.path == "/v1/chat/completions"
         request = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
         assert request["model"] == alias and request["stream"]
-        while Path(os.environ["WIZARD_FIXTURE_HOLD"]).exists():
+        if alias == "qwen4-tuned":
+            assert request["chat_template_kwargs"] == {"enable_thinking": False}
+        while (work / "hold").exists():
             time.sleep(0.10)
         prompt = request["messages"][0]["content"]
         if "Fictional delivery note" in prompt:
@@ -367,22 +416,42 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(output)
 
-with HTTPServer(("127.0.0.1", port), Handler) as server:
-    Path(os.environ["WIZARD_FIXTURE_RUN"]).write_text(json.dumps({"pid": os.getpid(), "port": port}))
-    assert Path(arg("-m")).is_file()
+def gpu_log():
     print("llama_prepare_model_devices: using device Vulkan0 (AMD Radeon 8060S (RADV STRIX_HALO))")
     print("load_tensors: offloaded 41/41 layers to GPU")
     print("load_tensors: Vulkan0 model buffer size = 123.00 MiB")
+
+with HTTPServer(("127.0.0.1", port), Handler) as server:
+    for variable in ("HOME", "XDG_CACHE_HOME", "XDG_RUNTIME_DIR", "MESA_SHADER_CACHE_DIR", "TMPDIR"):
+        (Path(os.environ[variable]) / ("cache-fixture-" + variable)).touch()
+    workspace = {"pid": os.getpid(), "worker": os.getppid(), "port": port, "stage": str(Path.cwd()),
+                 "log_location": os.readlink("/proc/self/fd/1")}
+    assert "SSLKEYLOGFILE" not in os.environ
+    marker = work / "fake-runtime.json"
+    temporary_marker = marker.with_suffix(".tmp")
+    temporary_marker.write_text(json.dumps(workspace))
+    temporary_marker.replace(marker)
+    assert Path(arg("-m")).is_file()
+    print(f"loading model '{arg('-m')}'")
+    gpu_log()
+    if "b13023" in sys.argv[0]:
+        assert alias == "qwen4-tuned" and ctx == 33792
+        assert arg("--spec-draft-n-max") == "2"
+        print(f"loading draft model '{arg('--spec-draft-model')}'")
+        assert Path(arg("--spec-draft-model")).is_file()
+        gpu_log()
+        print("adding speculative implementation 'draft-mtp'")
     print(f"listening on http://127.0.0.1:{port}", flush=True)
     server.serve_forever()
 """
 
 
 def write_runtime(path, extra=None):
+    dirname = path.name.split("-bin-", 1)[0] if "-bin-" in path.name else "llama-b12992"
     files = [
-        ("llama-b12992/llama-server", FAKE_RUNTIME.encode(), False),
-        ("llama-b12992/libggml-vulkan.so", b"fixture Vulkan library", False),
-        ("llama-b12992/libggml-vulkan.so.1", "libggml-vulkan.so", True),
+        (f"{dirname}/llama-server", FAKE_RUNTIME.encode(), False),
+        (f"{dirname}/libggml-vulkan.so", b"fixture Vulkan library", False),
+        (f"{dirname}/libggml-vulkan.so.1", "libggml-vulkan.so", True),
     ]
     if extra:
         files.append(extra)
@@ -408,8 +477,10 @@ class LifecycleTests(unittest.TestCase):
             fake_vulkan = root / "vulkaninfo"
             fake_vulkan.write_text(FAKE_VULKAN)
             fake_vulkan.chmod(0o700)
-            runtime_mark = root / "fake-runtime.json"
-            hold = root / "hold"
+            runtime_mark = elected / "fake-runtime.json"
+            hold = elected / "hold"
+            outside_cache = root / "outside-cache"
+            outside_cache.mkdir()
 
             shutil.copytree(ROOT / "data/qwen4_wizard", root / "data/qwen4_wizard")
             data = json.loads((ROOT / "data/qwen4_recipes.json").read_text())
@@ -420,28 +491,42 @@ class LifecycleTests(unittest.TestCase):
                 contents = name.encode()
                 (directory / name).write_bytes(contents)
                 data["artifacts"][name].update(bytes=len(contents), sha256=hashlib.sha256(contents).hexdigest())
-            pin = data["self_test_runtime"]
-            archive = elected / pin["name"]
-            write_runtime(archive)
-            pin.update(bytes=archive.stat().st_size, sha256=hashlib.sha256(archive.read_bytes()).hexdigest())
+            for key in ("self_test_runtime", "daily_runtime"):
+                pin = data[key]
+                archive = elected / pin["name"]
+                write_runtime(archive)
+                pin.update(bytes=archive.stat().st_size, sha256=hashlib.sha256(archive.read_bytes()).hexdigest())
             (root / "data/qwen4_recipes.json").write_text(json.dumps(data))
             (root / "scripts").mkdir()
             shutil.copy(ROOT / "scripts/qwen4_wizard.py", root / "scripts")
-            shutil.copy(ROOT / "scripts/check_qwen4.py", root / "scripts")
             # Substitute only host memory and the local fixture's payload pins.
             fixture = {name: data["artifacts"][name] for name in profile["artifacts"]}
-            (root / "sitecustomize.py").write_text(
-                "import check_qwen4 as check\n"
-                "check.meminfo = lambda: {'MemTotal': 120 * check.GIB, 'MemAvailable': 110 * check.GIB}\n"
+            source = (ROOT / "scripts/check_qwen4.py").read_text()
+            (root / "scripts/check_qwen4.py").write_text(source + (
+                "\nmeminfo = lambda: {'MemTotal': 120 * GIB, 'MemAvailable': 110 * GIB}\n"
                 f"pins = {fixture!r}\n"
-                "check.TEXT = tuple(check.Artifact(a.name, pins[a.name]['bytes'], pins[a.name]['sha256']) for a in check.TEXT)\n"
+                "TEXT = tuple(Artifact(a.name, pins[a.name]['bytes'], pins[a.name]['sha256']) for a in TEXT)\n"
+                "MTP = Artifact(MTP.name, pins[MTP.name]['bytes'], pins[MTP.name]['sha256'])\n"
+            ))
+            env = {**os.environ, "PATH": f"{root}:{os.environ['PATH']}",
+                   "SSLKEYLOGFILE": str(outside_cache / "tls.log")}
+            for name in ("HOME", "TMPDIR", "XDG_CACHE_HOME", "XDG_RUNTIME_DIR", "MESA_SHADER_CACHE_DIR"):
+                env[name] = str(outside_cache)
+            for name in ("PYTHONPATH", "PYTHONDONTWRITEBYTECODE", "PYTHONPYCACHEPREFIX"):
+                env.pop(name, None)
+            def outside_files():
+                return {path for path in root.rglob("*") if not path.is_relative_to(elected)}
+
+            outside_before = outside_files()
+            probe = subprocess.run(
+                [sys.executable, str(root / "scripts/qwen4_wizard.py"), "--help"],
+                env=env, capture_output=True, timeout=5,
             )
+            self.assertEqual(probe.returncode, 0)
+            self.assertEqual(outside_files(), outside_before)
             proc = subprocess.Popen(
                 [sys.executable, "-u", str(root / "scripts/qwen4_wizard.py"), "--folder", str(elected)],
-                env={**os.environ, "PATH": f"{root}:{os.environ['PATH']}",
-                     "PYTHONPATH": f"{root}:{root / 'scripts'}", "WIZARD_FIXTURE_RUN": str(runtime_mark),
-                     "WIZARD_FIXTURE_HOLD": str(hold)},
-                stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                env=env, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
             )
             try:
                 self.assertTrue(select.select([proc.stdout], [], [], 4)[0])
@@ -469,6 +554,10 @@ class LifecycleTests(unittest.TestCase):
                 def assert_runtime_closed():
                     info = json.loads(runtime_mark.read_text())
                     self.assertFalse(Path(f"/proc/{info['pid']}").exists())
+                    self.assertFalse(Path(f"/proc/{info['worker']}").exists())
+                    self.assertFalse(Path(info["stage"]).exists())
+                    self.assertTrue(Path(info["stage"]).is_relative_to(elected), info)
+                    self.assertTrue(info["log_location"].startswith(info["stage"] + "/"), info)
                     with self.assertRaises(ConnectionRefusedError):
                         HTTPConnection("127.0.0.1", info["port"], timeout=1).connect()
 
@@ -491,6 +580,13 @@ class LifecycleTests(unittest.TestCase):
                 self.assertEqual(proof["warm"]["samples"], 3)
                 assert_runtime_closed()
 
+                runtime_mark.unlink()
+                invoke("daily", True)
+                daily = until_phase("answered")
+                self.assertEqual(daily["answer"], "LIMOEN-47")
+                self.assertEqual(daily["gpu"]["mtp_draft"]["offloaded"], 41)
+                assert_runtime_closed()
+
                 hold.touch()
                 runtime_mark.unlink()
                 invoke("start", True)
@@ -499,12 +595,16 @@ class LifecycleTests(unittest.TestCase):
                 assert_runtime_closed()
 
                 runtime_mark.unlink()
-                invoke("start", True)
+                invoke("daily", True)
                 wait_for_runtime()
+                info = json.loads(runtime_mark.read_text())
+                os.kill(info["worker"], signal.SIGSTOP)
                 proc.send_signal(signal.SIGINT)
                 self.assertEqual(proc.wait(timeout=8), 0)
                 assert_runtime_closed()
-                self.assertFalse(list(elected.glob(".qwen4-check-*")))
+                self.assertFalse(list(elected.glob(".qwen4-job-*")))
+                self.assertEqual(outside_files(), outside_before)
+                self.assertFalse(list(outside_cache.iterdir()))
                 with self.assertRaises(ConnectionRefusedError):
                     HTTPConnection("127.0.0.1", parsed.port, timeout=1).connect()
             finally:
@@ -515,6 +615,7 @@ class LifecycleTests(unittest.TestCase):
 
 MANUAL_FIXTURE = r"""#!/usr/bin/env python3
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -549,7 +650,10 @@ else:
     url, = [arg for arg in args if arg.startswith("http://")]
     assert url.startswith("http://127.0.0.1:")
     if url.endswith("/api/version"):
-        print(json.dumps({"version": "0.40.21"}))
+        version = os.environ.get("OLLAMA_FIXTURE_VERSION", "0.40.21")
+        if not version:
+            raise SystemExit(7)
+        print(json.dumps({"version": version}))
     elif url.endswith("/api/tags"):
         assert weights.exists()
         print(json.dumps({"models": [{"name": "qwen4:35b-a3b"}]}))
@@ -568,7 +672,34 @@ else:
 """
 
 
+@unittest.skipUnless(shutil.which("node"), "Node.js is needed for the offline UI fixture")
+class WizardCopyTests(unittest.TestCase):
+    def test_profile_copy_uses_shared_ram_data_bytes_and_ollama_pins(self):
+        result = subprocess.run(
+            ["node", str(ROOT / "tests/qwen4_wizard_ui.cjs")],
+            cwd=ROOT, capture_output=True, text=True, timeout=5,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+
 class ManualRecipeTests(unittest.TestCase):
+    def test_missing_and_old_ollama_stop_before_the_pull(self):
+        recipe = wizard.PROFILES["ollama-chat"]
+        steps = "\n".join(step["command"] for step in recipe["preparation"])
+        for version in ("", "0.40.16"):
+            with self.subTest(version=version), tempfile.TemporaryDirectory() as tmp:
+                folder = Path(tmp)
+                for binary in ("ollama", "curl"):
+                    path = folder / binary
+                    path.write_text(MANUAL_FIXTURE)
+                    path.chmod(0o700)
+                result = subprocess.run(
+                    ["bash", "-eu", "-c", steps], cwd=folder, capture_output=True, timeout=5,
+                    env={**os.environ, "PATH": f"{folder}:{os.environ['PATH']}", "OLLAMA_FIXTURE_VERSION": version},
+                )
+                self.assertEqual(result.returncode, 1)
+                self.assertFalse((folder / "ollama-weights").exists())
+
     def test_select_prepare_start_and_first_reply_for_every_manual_recipe(self):
         for ram, goal in (("128", "chat"), ("128", "documents"), ("128", "code"), ("64", "chat")):
             recipe = wizard.PROFILES[wizard.plan(ram, goal)]

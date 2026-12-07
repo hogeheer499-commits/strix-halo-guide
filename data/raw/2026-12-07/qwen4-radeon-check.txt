@@ -1,0 +1,7 @@
+December 7, 2026 · corrected guide command on the 128 GB Beelink
+
+python3 scripts/check_qwen4.py --self-test --llama-server ./llama-b12992/llama-server --json qwen4-self-test.json
+
+Known code: LIMOEN-47
+Extracted fields: {"date": "2031-07-14", "crates": 27, "carrier": null}
+PASS | device=Radeon-8060S-RADV | Linux-visible-RAM=124.9GiB | OS=ubuntu-24.04 | backend=llamacpp | build=b12992-a274a3948 | model=06c1bf24/Q4_K_M | ctx=2048 | GPU=41/41 | spec=none | extraction=pass | cold-TTFT=0.831s | cold-decode=50.29t/s | warm-TTFT=0.771s | warm-decode=50.43t/s | samples=3

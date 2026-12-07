@@ -52,6 +52,10 @@ class RecipeDataTests(unittest.TestCase):
                     self.assertEqual(record["url"], f"https://huggingface.co/{check.REPO}/resolve/"
                                                      f"{check.REVISION}/{record['name']}")
             metric = recipe["download_gb"]
+            sizes = DATA["file_size_gb"]
+            size = sum(item["bytes"] for item in records) / sizes["bytes_per_gb"]
+            digits = sizes["decimal_places"]
+            self.assertEqual(f"{metric['value']:.{digits}f}", f"{size:.{digits}f}")
             citations = metric["citation"].split(" + ")
             if len(citations) == 2:
                 weights, draft = citations
@@ -59,7 +63,7 @@ class RecipeDataTests(unittest.TestCase):
                 self.assertIn(f"(`{draft}`)", PAGE)
                 self.assertEqual(weights, f"{sum(item['bytes'] for item in records[:-1]) / 1e9:.2f} GB")
                 self.assertEqual(draft, f"{records[-1]['bytes'] / 1e9:.2f} GB")
-                self.assertAlmostEqual(metric["value"], sum(float(value[:-3]) for value in citations))
+                self.assertIn(f"**{size:.{digits}f} GB**", PAGE)
             else:
                 self.assertIn(metric["citation"], PAGE)
                 self.assertEqual(f"{metric['value']:.2f}", f"{sum(item['bytes'] for item in records) / 1e9:.2f}")
@@ -115,12 +119,48 @@ class RecipeDataTests(unittest.TestCase):
         self.assertIn("0 of 6", docs["result_text"])
         self.assertIn("0/6", PAGE)
         self.assertIn("30.64 GiB", DATA["ram"]["32"]["text"])
-        self.assertIn("when fully loaded", DATA["ram"]["32"]["text"])
+        self.assertIn("full load", DATA["ram"]["32"]["text"])
         for entry in DATA["opencode"].values():
             path = Path(entry["source"])
             self.assertFalse(path.is_absolute())
             self.assertNotIn("..", path.parts)
             self.assertTrue((ROOT / path).is_file())
+
+    def test_round_two_copy_and_evidence_links(self):
+        command = "python3 scripts/qwen4_wizard.py --folder ~/qwen4-setup"
+        self.assertIn(command, PAGE)
+        self.assertIn(command, (ROOT / "README.md").read_text())
+        self.assertNotIn("--folder ./qwen4-setup", PAGE)
+        self.assertIn("Found: {gpu} on {os}. You chose {ram} GB of RAM.",
+                      json.loads((ROOT / "data/qwen4_wizard/copy.json").read_text())["machine_ok"])
+        self.assertIn("50.43 tok/s warm median", PAGE)
+        self.assertIn("measured by our benchmark runner on December 6", PAGE)
+        self.assertIn("warm-decode=50.43t/s", (ROOT / "data/raw/2026-12-07/qwen4-radeon-check.txt").read_text())
+        self.assertIn("The check does not support that GPU yet.", PAGE)
+        self.assertIn("4/4 tests in **3/3 runs**", PAGE)
+        self.assertIn("22.6 s", PAGE)
+        self.assertIn("data/raw/2026-12-07/qwen4-opencode.json", PAGE)
+
+    def test_ram_copy_for_both_systems_lives_in_shared_data(self):
+        self.assertEqual(set(DATA["ram"]), {"32", "64", "96", "128", "192"})
+        self.assertEqual(DATA["windows"]["smaller_model_ram"], ["32"])
+        self.assertIn("smaller Windows chat model", DATA["windows"]["small_text"])
+        self.assertEqual(DATA["linux_check_supported_ram"], ["64", "96", "128"])
+        advice = DATA["ram"]["64"]
+        self.assertEqual((advice["text"] + advice["code_note"]).count("swapping"), 1)
+        self.assertIn("same Q4", advice["code_note"])
+        self.assertIn("Share your GPU, settings and what happened", DATA["labels"]["unsupported_gpu"])
+
+    def test_daily_archive_and_size_match_the_recipe(self):
+        profile = RECIPES[1]
+        pin = DATA[profile["daily_run"]["runtime"]]
+        self.assertEqual(profile["daily_run"]["expected_answer"], "LIMOEN-47")
+        self.assertEqual(pin["source"], profile["runtime_source"])
+        self.assertIn("b13023", pin["name"])
+        self.assertRegex(pin["sha256"], r"^[0-9a-f]{64}$")
+        for runtime in (pin, DATA["self_test_runtime"]):
+            self.assertEqual(f'{runtime["download_gb"]:.2f}', f'{runtime["bytes"] / 1e9:.2f}')
+
 
     def test_self_test_uses_the_archive_documented_in_the_guide(self):
         pin = DATA["self_test_runtime"]

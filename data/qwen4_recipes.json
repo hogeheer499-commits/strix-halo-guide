@@ -18,18 +18,22 @@
     "measured": "Measured on our 128 GB Beelink",
     "starting_point": "Starting point · not measured on this RAM size",
     "windows": "Not verified on Windows yet",
-    "discussion_prompt": "Ran it on your machine? Post your one-line PASS in GitHub Discussions. We add verified hardware to the system matrix."
+    "discussion_prompt": "On Linux with a Radeon 8060S? Run the 2K check and share your one-line result in GitHub Discussions.",
+    "unsupported_gpu": "On a 192 GB Framework with a Radeon 8065S? The check does not support that GPU yet. Share your GPU, settings and what happened instead.",
+    "check_radeon": "Check my Radeon 8060S first",
+    "check_radeon_hint": "A 2K test with the Q4 file. It takes a few minutes.",
+    "builder_lead": "Answer three questions. You get the model file to download, how much disk it needs and, on Linux, a command you can copy."
   },
   "ram": {
     "32": {
       "profile": null,
-      "text": "The pinned Q4 uses 30.64 GiB of files and leaves too little room when fully loaded on 32 GB. Start with a smaller chat model. Lower-bit Qwen4 is untested here.",
+      "text": "The pinned Q4 model files alone take 30.64 GiB and leave too little room for a full load on 32 GB. See smaller chat models to start with.",
       "source": "QWEN4_STRIX_HALO.md#which-quant-fits-my-ram"
     },
     "64": {
       "profile": "q4-start",
-      "text": "Start with ggml-org Q4_K_M, lazy loading, a 2K context and one slot. We have not measured this on 64 GB. One EVO-X2 owner reported the larger Q8_0 file swapping on 64 GB, so stay on Q4_K_M.",
-      "code_note": "Start with Q4_K_M for code too because Q8_0 was reported swapping on 64 GB.",
+      "text": "Start with ggml-org Q4_K_M, lazy loading, a 2K context and one slot. We have not measured this on 64 GB. One EVO-X2 owner reported that the larger Q8_0 file caused swapping.",
+      "code_note": "Use the same Q4 settings for the best-code goal on this RAM size.",
       "source": "QWEN4_STRIX_HALO.md#which-quant-fits-my-ram"
     },
     "96": {
@@ -44,17 +48,21 @@
     },
     "192": {
       "profile": "q4-start",
-      "text": "Try Q4_K_M as a first text trial. The 192 GB Framework uses a Radeon 8065S, which we have not measured. The Linux check asks for an 8060S.",
+      "text": "Try Q4_K_M as a first text trial.",
       "source": "QWEN4_STRIX_HALO.md#which-quant-fits-my-ram"
     }
   },
   "windows": {
-    "text": "We have not verified Qwen4 in LM Studio on Windows yet. These are the steps to try.",
+    "text": "We have not verified Qwen4 in LM Studio on Windows yet. Use these steps to try it in the app.",
     "source": "QWEN4_STRIX_HALO.md#windows-and-lm-studio",
     "steps": [
       "In LM Studio, update the inference runtime in System → Runtime and select a Qwen4-capable Vulkan llama.cpp runtime. Check that it selects the Radeon 8060S. We have no verified minimum LM Studio runtime build.",
       "Load a Q4 from the Qwen4 catalog. Set context to 2,048, start with one chat, and set Reasoning Effort to Off. Ask the fictional code question in the guide. Check the load panel for AMD offload and the chat for LIMOEN-47.",
       "Check the effective GPU budget, available RAM and the vendor's memory instructions before changing the BIOS. Increase context in steps. Compare Qwen3.8 and Qwen4 on the same 64K document task with the same input and output budget. Record the answer, time to first text, GPU activity and remaining RAM, plus app, runtime, driver, quant, GPU allocation and whether MTP was active."
+    ],
+    "small_text": "Start with a smaller Windows chat model. The pinned Q4 model files alone take 30.64 GiB and leave too little room for a full load on 32 GB.",
+    "smaller_model_ram": [
+      "32"
     ]
   },
   "artifacts": {
@@ -188,12 +196,12 @@
       "result_text": "Use the tuned Ollama model for everyday chat and code. Use one draft token if you write mostly long prose.",
       "preparation": [
         {
-          "text": "Use a working local Ollama 0.40.21 or newer with Vulkan. Disable cloud features in the server configuration. Choose its loopback address and check the version.",
-          "command": "export OLLAMA_HOST=127.0.0.1:11434\ncurl --noproxy '*' -fsS \"http://$OLLAMA_HOST/api/version\"",
+          "text": "Use local Ollama with Vulkan and cloud features disabled. Check the version of the running server first. Continue to the pull command when this check succeeds.",
+          "command": "export OLLAMA_HOST=127.0.0.1:11434\ncurl --noproxy '*' -fsS --max-time 5 \"http://$OLLAMA_HOST/api/version\" |\n  python3 -c 'import json, re, sys\ntry:\n    result = json.load(sys.stdin)\n    version = result.get(\"version\", \"\") if isinstance(result, dict) else \"\"\n    print(json.dumps(result))\n    parsed = re.fullmatch(r\"([0-9]{1,4})[.]([0-9]{1,4})[.]([0-9]{1,4})\", version if isinstance(version, str) else \"\")\n    sys.exit(0 if parsed and tuple(map(int, parsed.groups())) >= tuple(map(int, sys.argv[1].split(\".\"))) else 1)\nexcept ValueError:\n    sys.exit(1)' 0.40.21",
           "source": "QWEN4_STRIX_HALO.md#ollama-on-linux"
         },
         {
-          "text": "In the same terminal, pull the official tag and inspect the manifest and model settings.",
+          "text": "In the same terminal, pull the official tag and inspect the manifest and model settings. Compare the digest in /api/tags and the text blob in the Modelfile with the expected SHA-256 IDs.",
           "command": "ollama pull qwen4:35b-a3b &&\n  ollama list &&\n  curl --noproxy '*' -fsS \"http://$OLLAMA_HOST/api/tags\" &&\n  ollama show --modelfile qwen4:35b-a3b",
           "source": "QWEN4_STRIX_HALO.md#ollama-on-linux"
         }
@@ -202,7 +210,9 @@
         "text": "Send the first request to the tuned alias. Look for LIMOEN-47 in the reply and 100% GPU in ollama ps. Check the runner log for Radeon Vulkan.",
         "command": "curl --noproxy '*' -fsS --max-time 180 \"http://$OLLAMA_HOST/api/chat\" \\\n  -H 'Content-Type: application/json' --data-binary @- <<'JSON' && ollama ps\n{\n  \"model\": \"qwen4-tuned\",\n  \"messages\": [\n    {\n      \"role\": \"user\",\n      \"content\": \"Test note: delivery on Tuesday, 18 boxes, code LIMOEN-47. Reply with the code only.\"\n    }\n  ],\n  \"think\": false,\n  \"stream\": false,\n  \"keep_alive\": \"5m\"\n}\nJSON",
         "source": "QWEN4_STRIX_HALO.md#ollama-on-linux"
-      }
+      },
+      "minimum_version": "0.40.21",
+      "text_blob": "qwen4-35b-a3b-q4_K_M.gguf"
     },
     {
       "id": "llama-long-docs",
@@ -218,7 +228,7 @@
         "mtp-Qwen4-35B-A3B-Q8_0.gguf"
       ],
       "download_gb": {
-        "value": 34.91,
+        "value": 34.9,
         "source": "QWEN4_STRIX_HALO.md#recommended-strix-halo-recipes",
         "citation": "32.90 GB + 2.01 GB"
       },
@@ -265,6 +275,11 @@
         "text": "Wait until the server is listening, then send this request from a second terminal and look for LIMOEN-47 in the reply.",
         "command": "curl --noproxy '*' -fsS --max-time 180 http://127.0.0.1:8080/v1/chat/completions \\\n  -H 'Content-Type: application/json' --data-binary @- <<'JSON'\n{\n  \"model\": \"qwen4-tuned\",\n  \"messages\": [\n    {\n      \"role\": \"user\",\n      \"content\": \"Test note: delivery on Tuesday, 18 boxes, code LIMOEN-47. Reply with the code only.\"\n    }\n  ],\n  \"max_tokens\": 128,\n  \"stream\": false,\n  \"chat_template_kwargs\": {\n    \"enable_thinking\": false\n  }\n}\nJSON",
         "source": "QWEN4_STRIX_HALO.md#recommended-strix-halo-recipes"
+      },
+      "daily_run": {
+        "runtime": "daily_runtime",
+        "prompt": "Test note: delivery on Tuesday, 18 boxes, code LIMOEN-47. Reply with the code only.",
+        "expected_answer": "LIMOEN-47"
       }
     },
     {
@@ -452,7 +467,8 @@
     "url": "https://github.com/ggml-org/llama.cpp/releases/download/b12992/llama-b12992-bin-ubuntu-vulkan-x64.tar.gz",
     "bytes": 36506784,
     "sha256": "9ba95dc6ab2ee30011d1c7c640587c7be82bf4b94cd531cb363651a0f7e0d893",
-    "source": "https://github.com/ggml-org/llama.cpp/releases/tag/b12992"
+    "source": "https://github.com/ggml-org/llama.cpp/releases/tag/b12992",
+    "download_gb": 0.04
   },
   "download_hosts": {
     "gguf": [
@@ -462,6 +478,28 @@
     "self_test_runtime": [
       "github.com",
       "release-assets.githubusercontent.com"
+    ],
+    "daily_runtime": [
+      "github.com",
+      "release-assets.githubusercontent.com"
     ]
+  },
+  "daily_runtime": {
+    "name": "llama-b13023-bin-ubuntu-vulkan-x64.tar.gz",
+    "url": "https://github.com/ggml-org/llama.cpp/releases/download/b13023/llama-b13023-bin-ubuntu-vulkan-x64.tar.gz",
+    "bytes": 36582686,
+    "sha256": "b798b2289dd9c1e9647a8749f37e5f92f224916fd1d82fa24160bcd0936e35f9",
+    "source": "https://github.com/ggml-org/llama.cpp/releases/tag/b13023",
+    "build": "b13023-7258196bf",
+    "download_gb": 0.04
+  },
+  "linux_check_supported_ram": [
+    "64",
+    "96",
+    "128"
+  ],
+  "file_size_gb": {
+    "bytes_per_gb": 1000000000,
+    "decimal_places": 2
   }
 }

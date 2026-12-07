@@ -18,7 +18,7 @@ a { color: var(--accent); text-underline-offset: 0.18em; }
 .trust, .status:not(:empty) { background: var(--panel); padding: 0.75rem 1rem; border-radius: 0.4rem; }
 .facts, .choices { display: flex; flex-wrap: wrap; gap: 1rem 1.5rem; }
 .facts div { min-width: 8rem; }
-dd { margin: 0; font-weight: 600; }
+dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
 .choices div { flex: 1 1 15rem; min-width: 0; }
 label, small { display: block; }
 select, button { font: inherit; border: 1px solid var(--line); border-radius: 0.35rem; padding: 0.45rem 0.65rem; }

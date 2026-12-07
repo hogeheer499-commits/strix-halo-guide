@@ -8,18 +8,28 @@
   and a verbatim copyable command with its guide section. Use `ram[installed_gb].profile` to
   select a result: `by-goal` uses that goal's recipe, `q4-start` uses
   `starting_profile`, and `null` points the reader to `links.smaller_model`.
-  Show `ram["64"].code_note` with the 64 GB code goal. For Windows use
-  `windows.text` and `windows.steps` without a command.
+  Show `ram[installed_gb].text` and add `code_note` only with the code goal,
+  when present. For Windows, use `windows.small_text` and `links.smaller_model`
+  for RAM sizes in `windows.smaller_model_ram`. Otherwise use `windows.text`
+  and `windows.steps` without a command. `linux_check_supported_ram` lists the
+  RAM choices that offer the 8060S check. Use `labels.check_radeon` and
+  `labels.check_radeon_hint` there and `labels.unsupported_gpu` for the
+  Framework 8065S route.
 - Each artifact maps its filename to exact `bytes` (decimal bytes),
   `sha256` (hex), `url` and `source`. Ollama entries describe registry
-  layers and its pinned `manifest_sha256`. Only the GGUF backend uses the
-  helper's automatic downloader.
+  layers and its pinned `manifest_sha256`. `text_blob` identifies the entry
+  in `artifacts` whose SHA-256 should appear in the Modelfile.
+  `minimum_version` is the minimum tested Ollama version. Only the GGUF
+  backend uses the helper's automatic downloader.
 - `artifact_dirs` maps each GGUF filename to its directory relative to the
   chosen work folder. It follows the paths in the copyable daily command.
   `radeon_check.model_dir`, when present, locates the three pinned Q4 shards
   for the separate 2K self-test. Q8 uses the manual daily recipe.
 - `self_test_runtime` pins the official b12992 Ubuntu Vulkan archive by
-  `name`, `bytes`, `sha256`, `url` and `source`.
+  `name`, `bytes`, `sha256`, `url` and `source`. `daily_run.runtime` points
+  to `daily_runtime`, whose `build` also pins the executable build and commit.
+  The daily run checks the pinned recipe with `daily_run.prompt` and
+  `daily_run.expected_answer`.
   `download_hosts` lists the exact HTTPS hosts accepted for each automatic
   download type, including redirects.
 - `preparation` is an optional ordered list of manual setup steps.
@@ -29,9 +39,13 @@
   citation. Use the result copy for retrieval limits.
 - `download_gb`, `free_disk_gb`, `peak_gtt_gib` and each `metrics` entry
   record `value`, `source` (guide file and anchor) and `citation` (the
-  exact wording, evidence row ID or unit). Download GB copies the guide's
-  rounded text-weight and draft/projector totals. Use artifact bytes for
-  download estimates and the file-size bar. A null disk plan means the
+  exact wording, evidence row ID or unit). For download size, sum exact
+  artifact bytes first, divide by `file_size_gb.bytes_per_gb`, then round
+  once to `file_size_gb.decimal_places`. `download_gb.value` is that rounded
+  total. When including runtimes, list each archive separately and sum all
+  unrounded byte counts for the combined total. The runtime
+  `download_gb` numbers give the rounded size of each archive.
+  A null disk plan means the
   guide only gives the download size. Leave room beyond the download.
   Keep GTT scoped to the named run and 128 GB host, and hide it for the
   starting profile and Windows.

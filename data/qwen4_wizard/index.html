@@ -27,11 +27,16 @@
       </section>
       <section>
         <h2 data-copy="select_title"></h2>
+        <p id="builder-lead"></p>
         <div class="choices">
           <div>
             <label for="ram" data-copy="ram_question"></label>
             <select id="ram" aria-describedby="ram-hint"></select>
             <small id="ram-hint" data-copy="ram_hint"></small>
+          </div>
+          <div>
+            <label for="system" data-copy="system_question"></label>
+            <select id="system"></select>
           </div>
           <div>
             <label for="goal" data-copy="goal_question"></label>
@@ -50,14 +55,21 @@
             <a id="recipe-link" data-copy="open_recipe" hidden></a>
             <a id="smaller-link" data-copy="smaller_model" hidden></a>
           </div>
-          <p id="discussions" hidden><span data-copy="discussion_prefix"></span> <a id="discussion-link" data-copy="discussion_link"></a>. <span data-copy="discussion_suffix"></span></p>
+          <p id="discussions" hidden><span id="discussion-note"></span> <a id="discussion-link" data-copy="open_discussions"></a></p>
+        </div>
+        <div id="windows-result" hidden>
+          <h3 data-copy="result_title"></h3>
+          <p id="windows-advice"></p>
+          <ol id="windows-steps"></ol>
+          <a id="windows-smaller" data-copy="smaller_model" hidden></a>
         </div>
       </section>
       <section id="download" hidden>
         <h2 data-copy="download_title"></h2>
         <p id="download-size"></p>
         <p data-copy="download_existing"></p>
-        <p id="download-runtime" data-copy="download_runtime" hidden></p>
+        <p id="download-models"></p>
+        <ul id="download-runtimes"></ul>
         <p id="q8-check" data-copy="q8_check" hidden></p>
         <div class="actions">
           <button type="button" id="download-start" data-copy="download_start"></button>
@@ -66,11 +78,18 @@
       </section>
       <section id="server" hidden>
         <h2 data-copy="server_title"></h2>
-        <p data-copy="test_runtime"></p>
-        <div class="actions">
-          <button type="button" id="start" data-copy="server_start"></button>
-          <button type="button" id="stop" data-copy="server_stop"></button>
+        <p id="private-copy"></p>
+        <div id="radeon-run" hidden>
+          <p data-copy="test_runtime"></p>
+          <button type="button" id="start" aria-describedby="check-hint"></button>
+          <p id="check-hint"></p>
         </div>
+        <div id="daily-run" hidden>
+          <h3 data-copy="docs_title"></h3>
+          <p data-copy="daily_hint"></p>
+          <button type="button" id="daily-start" data-copy="daily_button"></button>
+        </div>
+        <button type="button" id="stop" data-copy="server_stop"></button>
       </section>
       <p id="job-status" class="status" role="status" aria-atomic="true"></p>
       <section id="daily" hidden>
@@ -79,6 +98,10 @@
         <p><code id="workdir"></code></p>
         <p id="manual-note"></p>
         <a id="runtime-link" data-copy="runtime_link" hidden></a>
+        <div id="ollama-details" hidden>
+          <p id="ollama-fallback"></p>
+          <button type="button" id="ollama-alternative" data-copy="ollama_alternative"></button>
+        </div>
         <div id="preparation"></div>
         <h3 data-copy="manual_start"></h3>
         <div id="command"></div>
@@ -95,6 +118,7 @@
       <footer>
         <p class="actions"><a id="guide-link" data-copy="guide_link"></a> <a id="builder-link" data-copy="builder_link"></a></p>
         <p><span data-copy="help_prefix"></span> <a id="help-link" data-copy="help_link"></a> <span data-copy="help_suffix"></span></p>
+        <p data-copy="help_boundary"></p>
         <p data-copy="exit"></p>
       </footer>
     </div>

@@ -20,6 +20,7 @@ import re
 import secrets
 import shutil
 import signal
+import stat
 import statistics
 import subprocess
 import sys
@@ -201,7 +202,7 @@ class HttpsRedirect(HTTPRedirectHandler):
         return super().redirect_request(req, fp, code, msg, headers, newurl)
 
 
-def fetch_file(folder: Path, artifact: Artifact, opener) -> None:
+def fetch_file(folder: Path, artifact: Artifact, opener, *, private_partial: bool = False) -> None:
     target = folder / artifact.name
     if file_size(target) is not None:
         verify_file(target, artifact)
@@ -226,8 +227,15 @@ def fetch_file(folder: Path, artifact: Artifact, opener) -> None:
                     raise CheckError("download", f"Unexpected response for {artifact.name}. Try --prepare again.")
                 total = offset
                 next_update = time.monotonic() + 15
-                with os.fdopen(os.open(part, os.O_WRONLY | os.O_APPEND | os.O_CREAT |
-                                       os.O_NOFOLLOW, 0o600), "ab") as handle:
+                flags = os.O_WRONLY | os.O_APPEND | os.O_CREAT | os.O_NOFOLLOW
+                if private_partial:
+                    flags |= os.O_NONBLOCK
+                with os.fdopen(os.open(part, flags, 0o600), "ab") as handle:
+                    if private_partial:
+                        opened = os.fstat(handle.fileno())
+                        if (not stat.S_ISREG(opened.st_mode) or opened.st_nlink != 1
+                                or opened.st_uid != os.getuid() or opened.st_size != offset):
+                            raise CheckError("partial-link", part.name)
                     while block := response.read(CHUNK):
                         total += len(block)
                         if total > artifact.size:
@@ -523,12 +531,13 @@ def wait_llama(process, logs, expected_port: int) -> str:
 
 
 @contextmanager
-def ready_llama(runtime: str, folder: Path, requested_port: int, mtp: bool, env: dict[str, str]):
+def ready_llama(runtime: str, folder: Path, requested_port: int, mtp: bool, env: dict[str, str],
+                *, server_owner=None, command_for_port=None):
     ports = (requested_port,) if requested_port else SystemRandom().sample(AUTO_LLAMA_PORTS, AUTO_PORT_ATTEMPTS)
     for port in ports:
-        command = llama_command(runtime, folder, port, mtp)
+        command = (command_for_port(port) if command_for_port else llama_command(runtime, folder, port, mtp))
         start = time.monotonic()
-        with own_server(command, env) as (process, logs):
+        with (server_owner or own_server)(command, env) as (process, logs):
             try:
                 log = wait_llama(process, logs, port)
             except CheckError as exc:
@@ -632,10 +641,11 @@ class Reply:
 
 
 def chat(address: tuple[str, int], backend: str, prompt: str, max_tokens: int,
-         api_key: str | None = None, measure: bool = False) -> Reply:
+         api_key: str | None = None, measure: bool = False, *, llama_alias: str = LLAMA_ALIAS,
+         chat_template_kwargs: dict | None = None) -> Reply:
     llama = backend == "llamacpp"
     payload = {
-        "model": LLAMA_ALIAS if llama else OLLAMA_LOCAL,
+        "model": llama_alias if llama else OLLAMA_LOCAL,
         "messages": [{"role": "user", "content": prompt}],
         "stream": True,
     }
@@ -643,6 +653,8 @@ def chat(address: tuple[str, int], backend: str, prompt: str, max_tokens: int,
         path = "/v1/chat/completions"
         payload.update(max_tokens=max_tokens, temperature=0, seed=47, cache_prompt=False,
                        stream_options={"include_usage": True})
+        if chat_template_kwargs is not None:
+            payload["chat_template_kwargs"] = chat_template_kwargs
     else:
         path = "/api/chat"
         payload.update(think=False, options={"num_ctx": CTX, "num_predict": max_tokens,
@@ -673,7 +685,7 @@ def chat(address: tuple[str, int], backend: str, prompt: str, max_tokens: int,
                 choices = event.get("choices", [])
                 if not isinstance(choices, list) or len(choices) > 1 or any(not isinstance(c, dict) for c in choices):
                     raise CheckError("api-response", "llama-server returned an invalid choice list.")
-                if (choices or "model" in event) and event.get("model") != LLAMA_ALIAS:
+                if (choices or "model" in event) and event.get("model") != llama_alias:
                     raise CheckError("model-identity", "The response did not identify the expected qwen4-check model. "
                                      "Check which server is listening on the local port.")
                 choice = choices[0] if choices else {}
@@ -889,7 +901,9 @@ def llama_test(args, report: dict, runtime: str, folder: Path, env: dict[str, st
                   local_transport="loopback; llama-server --offline", spec="mtp" if args.mtp else "none",
                   model_verification="SHA-256 of every GGUF part before load")
     progress("Starting the owned offline llama-server. The first request will use a fresh process.")
-    with ready_llama(runtime, folder, args.port, args.mtp, env) as (port, log, logs, startup_s, process):
+    owner = getattr(args, "server_owner", None)
+    options = {"server_owner": owner} if owner else {}
+    with ready_llama(runtime, folder, args.port, args.mtp, env, **options) as (port, log, logs, startup_s, process):
         try:
             report["startup_s"] = startup_s
             report["gpu"] = llama_gpu(log, folder if args.mtp else None)
@@ -1174,8 +1188,9 @@ def output_failure(report: dict, failure: CheckError) -> None:
         write_line(sys.stderr, str(failure), wait=False)
 
 
-def main(argv=None) -> int:
+def main(argv=None, *, server_owner=None) -> int:
     args = parse_args(argv)
+    args.server_owner = server_owner
     report = {"backend": args.backend, "mode": "prepare" if args.prepare else "self-test"}
     if sys.platform != "linux" or sys.version_info < (3, 10):
         progress("Use native Linux with Python 3.10 or later.")

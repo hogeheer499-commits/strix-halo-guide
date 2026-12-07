@@ -7,12 +7,12 @@
 | You want… | Use this | What we measured |
 | --- | --- | --- |
 | **Everyday chat and code, least effort** | Ollama + a 3-line settings file (~36.98 GB download) → [Recipe 1](#recommended-strix-halo-recipes) | **92.2 tok/s** code · **80.9** short answers · **64.8** prose (stock default gave 70.8 / 56.1 / 50.0) |
-| **Documents around 32K tokens** | `llama.cpp` with larger read batches (32.90 GB + 2.01 GB) → [Recipe 2](#recommended-strix-halo-recipes) | 33,792-token slot · fresh 32K first text in **30.7 s** instead of 46.0 s · exact lookups **0/6** |
-| **The best code results we measured** | `llama.cpp` + the larger `Q8_0` file + thinking (49.00 GB + 2.01 GB) → [Recipe 3](#recommended-strix-halo-recipes) | Python repair **3/3** (smaller Q4 file: 1/3), **45.45 s** median · coding agent **4/4** tests in **22.6 s** |
+| **Documents around 32K tokens** | `llama.cpp` with larger read batches (34.90 GB model download) → [Recipe 2](#recommended-strix-halo-recipes) | 33,792-token slot · fresh 32K first text in **30.7 s** instead of 46.0 s · exact lookups **0/6** |
+| **The best code results we measured** | `llama.cpp` + the larger `Q8_0` file + thinking (51.01 GB model download) → [Recipe 3](#recommended-strix-halo-recipes) | Python repair **3/3** (smaller Q4 file: 1/3), **45.45 s** median · coding agent **4/4** tests in **22.6 s** |
 
 All three were measured on one 128 GB machine. Other RAM size? Start at [Which quant fits my RAM?](#which-quant-fits-my-ram).
 
-**Want help picking and running a recipe?** From the guide folder on Linux, run [the local setup helper](scripts/qwen4_wizard.py) with `python3 scripts/qwen4_wizard.py --folder ./qwen4-setup` and open the address it prints. The helper downloads and verifies the pinned GGUF files. Its offline Radeon check uses b12992 with the Q4 text weights at 2K and stops when the check finishes. It gives you copyable steps for the daily b13023 and Ollama recipes. You can also [compare setups with the online recipe picker](https://strixhaloguide.com/qwen4-strix-halo/#config-builder).
+**Want help picking and running a recipe?** From the guide folder on Linux, run [the local setup helper](scripts/qwen4_wizard.py) with `python3 scripts/qwen4_wizard.py --folder ~/qwen4-setup` and open the address it prints. Use a new folder in your home directory that only you can write to. The helper downloads and verifies the pinned GGUF files. Its offline Radeon check uses b12992 with the Q4 text weights at 2K and stops when the check finishes. From the helper you can also try one reply with the daily b13023 documents recipe or copy the commands for the recipes below. You can also [compare setups with the online recipe picker](https://strixhaloguide.com/qwen4-strix-halo/#config-builder).
 
 **Need a hand?** The guide stays free. If you would rather have someone get it running with you, [Setup Rescue](SERVICES.md#setup-rescue) is one remote session at a fixed price. For a team setup, see the [custom proof of concept](SERVICES.md#custom-local-ai-proof-of-concept).
 
@@ -26,9 +26,9 @@ All three were measured on one 128 GB machine. Other RAM size? Start at [Which q
 
 ![Qwen4-35B-A3B default vs tuned summary on 128 GB Strix Halo](charts/qwen4_before_after_tuning.svg)
 
-Both the offline `llama.cpp` 2K self-test and the native Ollama `0.40.21` Vulkan check recorded a full hardware `PASS` (`balanced`). On one English prompt offering two tools, Qwen4 succeeded in 3/3 attempts on both `llama.cpp` and Ollama (Qwen3.6: 0/3). Both models returned four documented facts and flagged the missing fifth fact in 3/3 attempts. [Copyable tuned recipes](#recommended-strix-halo-recipes) · [Beelink measurements and limits](#measured-on-our-beelink)
+Our benchmark runner measured a full hardware `PASS` for the offline `llama.cpp` 2K self-test on December 6. The native Ollama `0.40.21` Vulkan check also passed that day (`balanced`). On one English prompt offering two tools, Qwen4 succeeded in 3/3 attempts on both `llama.cpp` and Ollama (Qwen3.6: 0/3). Both models returned four documented facts and flagged the missing fifth fact in 3/3 attempts. [Copyable tuned recipes](#recommended-strix-halo-recipes) · [Beelink measurements and limits](#measured-on-our-beelink)
 
-**Own a 64 GB, 96 GB, or 192 GB (Radeon 8065S) Strix Halo?** Run the [1-command offline check](#run-the-offline-radeon-check) and post your single-line `PASS` output in [GitHub Discussions](https://github.com/hogeheer499-commits/strix-halo-guide/discussions)—we track verified community hardware in the [system matrix](SYSTEM_EVIDENCE_MATRIX.md).
+**On Linux with a Radeon 8060S?** Run the [2K check](#run-the-offline-radeon-check) and share your one-line result in [GitHub Discussions](https://github.com/hogeheer499-commits/strix-halo-guide/discussions). **On a 192 GB Framework with a Radeon 8065S?** The check does not support that GPU yet. Share your GPU, settings and what happened instead.
 
 To try the same ggml-org `Q4_K_M` weights on Linux, start with one 2,048-token slot and allow **40 GB free on your SSD**. The 32.90 GB model alone takes about **44 minutes at 100 Mbit/s** under ideal conditions, before verification and load. A Framework Desktop with a Radeon 8060S can use these instructions as a starting point. The 192 GB Radeon 8065S configuration needs its own check. [Qwen model card and Apache 2.0 license][qwen]
 
@@ -106,11 +106,13 @@ Wait for `PREPARED`. The helper downloads just the three pinned Q4_K_M parts int
 
 You can disconnect now. Keep `vmstat 1` visible in a second terminal and read the new rows after the first summary row. If `si` and `so` keep showing swap activity and the desktop slows down, press **Ctrl+C** in the self-test terminal. The helper shuts down the server it started.
 
-**Hardware status.** On December 6, 2026, the updated `b12992` self-test recorded a full hardware `PASS` on our 128 GB Beelink (`balanced`): all 41/41 layers offloaded to Radeon 8060S RADV (`19,861.44 MiB` Vulkan model buffer), both `known_answer` and `extraction` checks passed, with one cold and three warm runs. [December 6 self-test PASS][evidence-1206] Earlier December 5 attempts had hit a memory-pressure guard and a strict JSON-fence check that is now fixed. [Earlier 2K result][evidence-selftest] A replay with external networking blocked and a separate Framework hardware result remain open.
+**Hardware status.** On December 6, 2026, our benchmark runner measured a full hardware `PASS` with the `b12992` self-test on our 128 GB Beelink (`balanced`): all 41/41 layers offloaded to Radeon 8060S RADV (`19,861.44 MiB` Vulkan model buffer), both `known_answer` and `extraction` checks passed, with one cold and three warm runs. [December 6 self-test PASS][evidence-1206-runner] Earlier December 5 attempts had hit a memory-pressure guard and a strict JSON-fence check that is now fixed. [Earlier 2K result][evidence-selftest] A replay with external networking blocked and a separate Framework hardware result remain open.
 
 ```bash
 python3 scripts/check_qwen4.py --self-test --llama-server ./llama-b12992/llama-server --json qwen4-self-test.json
 ```
+
+On December 7, this exact command passed on our 128 GB Beelink: 41/41 layers on the Radeon 8060S and 50.43 tok/s warm median. [December 7 corrected command result][evidence-1207-check]
 
 On success, expect `Known code: LIMOEN-47`, an `Extracted fields:` line with date `2031-07-14`, `crates` equal to `27` and `carrier` equal to `null`, then a line beginning with `PASS` and identifying `Radeon-8060S-RADV`. A failure prints `FAIL` with a reason. The check verifies the shards again and uses its own loopback server and API key. It checks the response model ID, one slot at 2,048 tokens, both answers and full GPU layer offload in that session. GPU activity during generation requires a separate observation. [llama-server b12992 options][llserver]
 
@@ -118,11 +120,11 @@ The extraction reply must stop normally and contain exactly one valid JSON objec
 
 For a hardware result, save a new local JSON report with both answers, the server log and all three warm samples. Record activity on the selected GPU during a request if you can. The copyable result labels Linux-visible RAM and adds installed RAM only if supplied, for example with `--installed-ram-gb 128`. Its llama.cpp decode rate divides output tokens by the server-reported decode time. Keep the report local until you have removed paths and other private details. The first request uses a fresh server and may benefit from Linux's file cache after checksum verification. The self-test's runtime, including JSON and result output, defaults to a 15-minute limit, plus up to two seconds for owned-server cleanup.
 
-In the December 6 `PASS` run (`balanced`, 533 prompt tokens, 0 cached, 128-token cap), the cold sample reached first visible text in **0.854 s** (**50.29 tokens/s**). Across the three warm repeats, median time to first visible text was **0.781 s** and median decode speed was **50.38 tokens/s** (range **50.24–50.47 tokens/s**). In the archived December 5 single-sample capture before the fence fix, first text appeared after 1.02 s at 49.38 tokens/s self-test (49.00 tokens/s server). [December 6 self-test PASS][evidence-1206] · [Archived December 5 capture][evidence-selftest]
+In the `PASS` measured by our benchmark runner on December 6 (`balanced`, 533 prompt tokens, 0 cached, 128-token cap), the cold sample reached first visible text in **0.854 s** (**50.29 tokens/s**). Across the three warm repeats, median time to first visible text was **0.781 s** and median decode speed was **50.38 tokens/s** (range **50.24–50.47 tokens/s**). In the archived December 5 single-sample capture before the fence fix, first text appeared after 1.02 s at 49.38 tokens/s self-test (49.00 tokens/s server). [December 6 self-test PASS][evidence-1206-runner] · [Archived December 5 capture][evidence-selftest]
 
 ## Ollama on Linux
 
-Ollama added Qwen4 support in **0.40.21**. Check the running daemon. The guide's Qwen3.6 Quick Start pins **0.40.16** for new installations. Use the llama.cpp route above if you want to keep that service version. For a separate, already working local Ollama installation, select its loopback address and disable cloud features in the server configuration before testing. [Ollama 0.40.21 release][ollrelease] · [Ollama local-only configuration][olloffline]
+Ollama added Qwen4 support in **0.40.21**. Check the running daemon. The guide's Qwen3.6 Quick Start pins **0.40.16** for new installations. This recipe needs Ollama `0.40.21` or newer. Install or update Ollama, or pick a llama.cpp recipe below, which the helper can download for you. For a separate, already working local Ollama installation, select its loopback address and disable cloud features in the server configuration before testing. [Ollama 0.40.21 release][ollrelease] · [Ollama local-only configuration][olloffline]
 
 ```bash
 export OLLAMA_HOST=127.0.0.1:11434
@@ -170,7 +172,7 @@ The Qwen4 catalog entry supports thinking, image input and tools. The **LM Studi
 
 ### Recommended Strix Halo recipes
 
-Use the [online recipe picker](https://strixhaloguide.com/qwen4-strix-halo/#config-builder) to compare these recipes by RAM and goal. For the Linux setup helper in this guide, run `python3 scripts/qwen4_wizard.py --folder ./qwen4-setup`. Run the daily llama.cpp commands from that work folder after extracting b13023 alongside the model directories.
+Use the [online recipe picker](https://strixhaloguide.com/qwen4-strix-halo/#config-builder) to compare these recipes by RAM and goal. For the Linux setup helper in this guide, run `python3 scripts/qwen4_wizard.py --folder ~/qwen4-setup`. Use a new folder in your home directory that only you can write to. Run the daily llama.cpp commands from that work folder after extracting b13023 alongside the model directories.
 
 These three copyable recipes come directly from our December 6 tuning and combined-setting checks on the 128 GB Beelink GTR9 Pro (`b13023` Vulkan/RADV and Ollama `0.40.21`, `balanced`). Keep `b12992` only for the pinned self-test above; use **`b13023`** (or newer, including the `#33701` named-tool fix, `#33702`/`#33778` MTP fixes and `#33800` RDNA3/4 Vulkan vision speedup) for daily work. [llama.cpp b13023 release][b13023] · [Full knob map](#which-settings-are-worth-changing)
 
@@ -189,7 +191,7 @@ ollama create qwen4-tuned -f Modelfile.qwen4-tuned
 
 **2. Documents around 32K tokens + fast code on `llama.cpp` (`b13023`, `-b 2048 -ub 2048`, `f16` KV, `MTP 2`):**
 
-Requires the three pinned ggml-org `Q4_K_M` shards (`32.90 GB`) plus `mtp-Qwen4-35B-A3B-Q8_0.gguf` (`2.01 GB`) from revision `06c1bf24`. Tested combined (`X1`, `balanced`): **74.0 tok/s** code (82.4% draft acceptance), fresh 32K document first text in **30.7 s** (down from 46.0 s at default batch 256/128, `balanced`), peak GTT **24.3 GiB** (note: exact 32K lookups remained `0/6` because replies continued past the code). Keep `--cache-type-k f16 --cache-type-v f16`: `q8_0` KV cache produced only `////` on 1 of 3 seeds at 64K. Drop `--spec-type draft-mtp` (use `--spec-type none`) if you want the fastest measured 32K first-token wait (**27.6 s**, second set), or drop back to `-b 256 -ub 128` if your workflow sends many tiny cached follow-ups (`0.29 s` vs `2.08–2.28 s`).
+Requires the three pinned ggml-org `Q4_K_M` shards (`32.90 GB`) plus `mtp-Qwen4-35B-A3B-Q8_0.gguf` (`2.01 GB`) from revision `06c1bf24` (**34.90 GB** for both). Tested combined (`X1`, `balanced`): **74.0 tok/s** code (82.4% draft acceptance), fresh 32K document first text in **30.7 s** (down from 46.0 s at default batch 256/128, `balanced`), peak GTT **24.3 GiB** (note: exact 32K lookups remained `0/6` because replies continued past the code). Keep `--cache-type-k f16 --cache-type-v f16`: `q8_0` KV cache produced only `////` on 1 of 3 seeds at 64K. Drop `--spec-type draft-mtp` (use `--spec-type none`) if you want the fastest measured 32K first-token wait (**27.6 s**, second set), or drop back to `-b 256 -ub 128` if your workflow sends many tiny cached follow-ups (`0.29 s` vs `2.08–2.28 s`).
 
 ```bash
 ./llama-b13023/llama-server \
@@ -207,7 +209,7 @@ Requires the three pinned ggml-org `Q4_K_M` shards (`32.90 GB`) plus `mtp-Qwen4-
 
 **3. Best measured coding accuracy on 128 GB (`ggml-org Q8_0` + thinking + `MTP 2`):**
 
-Requires the three pinned ggml-org `Q8_0` shards (`49.00 GB`) plus `mtp-Qwen4-35B-A3B-Q8_0.gguf` (`2.01 GB`) from revision `06c1bf24`. On our Python repair task (3 seeds, client request with `"max_tokens": 6144` and `"chat_template_kwargs": {"enable_thinking": true, "reasoning_effort": "high"}`), Q4 passed 1/3 and `Q8_0` with thinking passed **3/3** (vs 0/3 on non-thinking `Q8_0`). Median time to a correct `Q8_0` reply was **69.28 s** (range 61.13–72.75 s, second set) with MTP off and **45.45 s** (range 45.34–48.31 s, **-34.4%** median latency, `X2`, `balanced`, peak GTT **37.2 GiB**) with `MTP 2`. In our multi-file local coding-agent loop (`B2`, `balanced`), the same profile passed **4/4** unit tests in **6 turns / 22.6 s** with `0` tool errors and handled literal empty `new_text: ""` replacements cleanly. For non-thinking `Q8_0` with `-b 2048 -ub 2048` and `MTP 2`, the temperature-0 code speed prompt reached **64.1 tok/s** (`X3`, `balanced`).
+Requires the three pinned ggml-org `Q8_0` shards (`49.00 GB`) plus `mtp-Qwen4-35B-A3B-Q8_0.gguf` (`2.01 GB`) from revision `06c1bf24` (**51.01 GB** for both). On our Python repair task (3 seeds, client request with `"max_tokens": 6144` and `"chat_template_kwargs": {"enable_thinking": true, "reasoning_effort": "high"}`), Q4 passed 1/3 and `Q8_0` with thinking passed **3/3** (vs 0/3 on non-thinking `Q8_0`). Median time to a correct `Q8_0` reply was **69.28 s** (range 61.13–72.75 s, second set) with MTP off and **45.45 s** (range 45.34–48.31 s, **-34.4%** median latency, `X2`, `balanced`, peak GTT **37.2 GiB**) with `MTP 2`. In our multi-file local coding-agent loop (`B2`, `balanced`), the same profile passed **4/4** unit tests in **6 turns / 22.6 s** with `0` tool errors and handled literal empty `new_text: ""` replacements cleanly. For non-thinking `Q8_0` with `-b 2048 -ub 2048` and `MTP 2`, the temperature-0 code speed prompt reached **64.1 tok/s** (`X3`, `balanced`).
 
 ```bash
 ./llama-b13023/llama-server \
@@ -469,6 +471,19 @@ To test real multi-step tool use rather than a single one-shot patch, we ran a b
 
 Both profiles fixed all bugs cleanly without touching `test_ledger.py` and finished with zero tool-schema errors. `Q8_0` with thinking batched multiple parallel tool calls per turn (6 turns vs 9) and literally followed the empty-string `new_text: ""` instruction; non-thinking `Q4_K_M` finished 5.8 s faster by deleting the line via a surrounding-block replacement instead. One small synthetic repo, one seed per profile. [Coding-agent traces][evidence-1206]
 
+#### OpenCode with Qwen4
+
+We ran the real OpenCode CLI (2.4.5) against Qwen4 on our 128 GB Beelink, with llama.cpp `b13023` on Vulkan and MTP 2. The task: fix a small expense ledger and its formatter, two files, four unit tests.
+
+| Recipe | Result | Turns | Time | Tool errors |
+| --- | --- | --- | --- | --- |
+| Recipe 3 · `Q8_0`, thinking on | 4/4 tests in **3/3 runs** | 5–6 | 31.4–32.6 s | 0 |
+| Recipe 2 · `Q4_K_M`, thinking off | 4/4 tests in **3/3 runs** | 6 | 20.2–23.8 s | 0 |
+
+llama.cpp reused the prompt cache in all 29 follow-up requests, and the thinking runs never stalled before an answer. Other GPU work was running during 3 of the 6 runs. This is one small JavaScript task on one machine. Larger repositories, long sessions and the desktop app are untested.
+
+Start the matching recipe, then copy its OpenCode settings from the [config builder](https://strixhaloguide.com/qwen4-strix-halo/#config-builder) or the local helper. [Run data](data/raw/2026-12-07/qwen4-opencode.json)
+
 #### Same-profile model comparison
 
 All four files below ran in the first set on llama.cpp `b13023` Vulkan, batch 256/128, five repeats, MTP off, with `balanced` recorded on every profile sample (18–27 checks per row), followed by a closing ggml-org check.
@@ -511,7 +526,7 @@ The ggml-org `pp512` figure moved from 864.1 to 915.4 in the closing check, and 
 | 32K, 64K and 128K | **Measured end to end through 128K (`131,072` tokens).** `f16` cache, batch `256/128` (`balanced`): fresh TTFT **46.0 s** at 32K and **101.1 s** at 64K (101–104 s in the second set); cached follow-up median **0.29 s** at 32K and **0.329 s** at 64K (`65,404` reused + `132` new; exact lookup `0/6`). With `-b 2048 -ub 2048`, 32K dropped to **27.6 s** (MTP off, second set) and **30.7 s** (with `MTP 2`, `balanced`; follow-up `2.08–2.28 s`), and **128K (`B4`, `balanced`)** completed in **151.87 s** fresh TTFT (**863.1 tok/s** prompt, **33.5 tok/s** decode, **25.55 GiB** peak GTT, needle `QUARRY-814` hit; cached follow-up **3.40 s** TTFT / **35.5 tok/s**, echoed heading on `/completion`). Depth `llama-bench` (`b2048`, `f16`, second set): `pp512` 849 / `tg128` 45.0 at 32K, and `pp512` 667 / `tg128` 41.0 at 64K (44.0 with `q8_0` KV, where 1/3 seeds output only `////`). Still open: resident memory breakdown and multi-turn chat retrieval at 128K+. |
 | Same-profile comparison | **Measured on `b13023` (`balanced`).** All four files ran in `llama.cpp b13023`, batch 256/128, five repeats, with `balanced` observed on every profile sample (16–27 checks per row), plus a closing ggml-org check—see [Same-profile model comparison](#same-profile-model-comparison). |
 | Editor workflow | **First multi-file coding-agent loop verified (`b13023`, `balanced`).** Both `Q8_0` + thinking + `MTP 2` (`B2`: **6 turns**, **22.6 s**, literal `new_text: ""` OK, `0` errors) and `Q4_K_M` + `-b 2048 -ub 2048` + `MTP 2` (`B3`: **9 turns**, **16.8 s**, `0` errors) fixed all bugs and passed **4/4** unit tests without touching the test file—see [End-to-end local coding agent](#end-to-end-local-coding-agent-b13023-balanced). Still open: larger real-repo tasks in an interactive editor client (such as OpenCode or Cline) with streaming tool calls. |
-| Complete 2K self-test | **`PASS` recorded on the Beelink** with `llama.cpp b12992` (`balanced`): full offload (`41/41` layers), extraction passed, cold **0.854 s / 50.29 tok/s**, three warm runs **0.781 s / 50.38 tok/s** median (range 50.24–50.47). Still open: Framework hardware. |
+| Complete 2K self-test | **`PASS` measured by our benchmark runner on December 6** on the Beelink with `llama.cpp b12992` (`balanced`): full offload (`41/41` layers), extraction passed, cold **0.854 s / 50.29 tok/s**, three warm runs **0.781 s / 50.38 tok/s** median (range 50.24–50.47). Still open: Framework hardware. |
 | Offline replay | **Not yet measured with external networking blocked.** Repeat a synthetic text task after model setup, including the client and a missing-file check. |
 
 <!--
@@ -572,9 +587,10 @@ Keep backend comparisons tied to the same model, build, batch size, cache types,
 
 | Symptom | Check and next action |
 | --- | --- |
+| **`FAIL reason=gpu-device` on a machine that works?** | If you ran the check before December 7, that was our bug, not your machine. The check asked for log lines the runtime only writes at a higher log level. Update the guide (`git pull`) and run the check again. |
 | Download cut off or a shard is missing | Re-run `--prepare`. Keep all three parts together at the pinned revision. If a complete file fails SHA-256 verification, move the filename named in the error aside and retry. |
 | `unknown pre-tokenizer type: 'qwen4'` or unsupported architecture | Check the actual runtime build and exact GGUF. Older runtimes can predate `qwen4exp`. Use the pinned Vulkan release for the text check, update LM Studio's inference runtime, or use an Ollama daemon that supports Qwen4. [Upstream Qwen4 support][llqwen] · [Ollama release][ollrelease] |
-| Ollama says model missing or uses an unexpected blob | Read `/api/version` on the correct port, check `ollama list`, and pull `qwen4:35b-a3b` on that local daemon if absent. Its bundled files differ from the split ggml-org release. [Model tag][olltag] |
+| Ollama says model missing or uses an unexpected blob | Read `/api/version` on the correct port, check `ollama list`, and pull `qwen4:35b-a3b` on that local daemon if absent. Expect manifest `2590105c1e3f` in the tag listing and text blob `daea797ee6a0` in the Modelfile. Its bundled files differ from the split ggml-org release. [Model tag][olltag] |
 | CPU, a partial layer count, or no verified Radeon 8060S | Check `vulkaninfo --summary` and `llama-server --list-devices`. Confirm actual device selection in the start log. If the output gives only a generic family name, treat the model as unverified. For Ollama, check the live runner backend as well as `ollama ps`. Use the AMD Vulkan runtime and check OS-visible RAM and driver limits. |
 | `FAIL` with `reason=extraction` | In the local JSON report, read `checks.extraction.response` and `checks.extraction.finish`. The reply must stop normally and contain one valid JSON object with exactly the date, integer crate count and `null` for the missing carrier. If it uses a `json` code block, check that both fences are on their own lines and start with at most three spaces. Keep the report for the failed attempt. |
 | `FAIL` with `reason=report` | Choose a new filename in an existing writable directory, for example `--json qwen4-self-test-2.json`. |
@@ -660,3 +676,6 @@ If you compare results across Beelink, Framework, GMKtec, HP, Corsair or Minisfo
 [evidence-fixtures]: data/raw/2026-12-05/qwen4-first-check/README.md#english-task-fixtures
 [evidence-part1-tasks]: data/raw/2026-12-05/qwen4-first-check/README.md#earlier-file-comparison
 [evidence-vision]: data/raw/2026-12-05/qwen4-first-check/vision-part1.jsonl
+
+[evidence-1206-runner]: data/raw/2026-12-06/qwen4-knoppenkaart/selftest-llamacpp-pass.json
+[evidence-1207-check]: data/raw/2026-12-07/qwen4-radeon-check.txt

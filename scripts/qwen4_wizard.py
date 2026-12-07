@@ -4,13 +4,17 @@
 from __future__ import annotations
 
 import argparse
-from contextlib import nullcontext, redirect_stdout, suppress
+from contextlib import ExitStack, contextmanager, redirect_stderr, redirect_stdout, suppress
+import ctypes
+import errno
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+import io
 import json
 import os
 from pathlib import Path, PurePosixPath
 import re
 import secrets
+import shlex
 import shutil
 import signal
 import stat
@@ -18,10 +22,15 @@ import subprocess
 import sys
 import tarfile
 import tempfile
+import time
 from threading import Lock
 from urllib.parse import urlsplit
 from urllib.request import ProxyHandler, Request, build_opener
 
+if sys.platform == "linux":
+    import fcntl
+
+sys.dont_write_bytecode = True
 import check_qwen4 as check
 
 
@@ -36,6 +45,35 @@ STATIC = {
     "style.css": ("style.css", "text/css; charset=utf-8"),
 }
 LOOPBACK = "127.0.0.1"
+JOB_PREFIX = ".qwen4-job-"
+FICLONE = 0x40049409
+PR_SET_CHILD_SUBREAPER = 36
+START_ACTIONS = {"start": "radeon_check", "daily": "daily_run"}
+
+
+class WizardError(check.CheckError):
+    pass
+
+
+def problem(code, **values):
+    message = COPY["terminal"].get(code, COPY["errors"].get(code, COPY["errors"]["operation"]))
+    return WizardError(code, message.format(**values))
+
+
+def terminal_error(exc):
+    if isinstance(exc, WizardError):
+        return exc
+    return problem(exc.code if isinstance(exc, check.CheckError) else "operation")
+
+
+def job_env(staging, base):
+    env = {key: base[key] for key in ("PATH", "LC_ALL", "SSL_CERT_FILE", "SSL_CERT_DIR", "DRI_PRIME")
+           if key in base}
+    for key in ("HOME", "TMPDIR", "TMP", "TEMP", "XDG_CACHE_HOME", "XDG_CONFIG_HOME",
+                "XDG_DATA_HOME", "XDG_STATE_HOME", "XDG_RUNTIME_DIR", "MESA_SHADER_CACHE_DIR"):
+        env[key] = str(staging)
+    env["PYTHONDONTWRITEBYTECODE"] = "1"
+    return env
 
 
 def plan(ram, goal):
@@ -57,18 +95,18 @@ def safe_folder(folder, *, create=False):
         mode = parent.lstat()
         if (not stat.S_ISDIR(mode.st_mode) or mode.st_uid not in {0, os.getuid()}
                 or (mode.st_mode & 0o022 and not mode.st_mode & stat.S_ISVTX)):
-            raise check.CheckError("folder", "Choose a directory below ancestors you can trust.")
+            raise problem("folder-ancestor")
     if create:
         folder.mkdir(mode=0o700, exist_ok=True)
     mode = folder.lstat()
     if not stat.S_ISDIR(mode.st_mode) or mode.st_uid != os.getuid() or mode.st_mode & 0o077:
-        raise check.CheckError("folder", "Use a new folder or an existing folder you own with mode 0700.")
+        raise problem("folder")
     return folder
 
 
 def model_folder(folder, name, *, create=False):
     if not re.fullmatch(r"[a-z0-9][a-z0-9-]*", name):
-        raise check.CheckError("artifact", "The recipe must use a plain model subdirectory name.")
+        raise problem("artifact")
     return safe_folder(folder / name, create=create)
 
 
@@ -76,7 +114,7 @@ def pinned_artifact(entry):
     if (not re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9_.-]*", entry["name"])
             or not re.fullmatch(r"[0-9a-f]{64}", entry["sha256"])
             or type(entry["bytes"]) is not int or entry["bytes"] <= 0):
-        raise check.CheckError("artifact", "The recipe does not contain a valid artifact pin.")
+        raise problem("artifact")
     return check.Artifact(entry["name"], entry["bytes"], entry["sha256"])
 
 
@@ -86,25 +124,26 @@ def local_artifacts(profile):
         artifact = pinned_artifact(entry)
         expected = f"https://huggingface.co/{check.REPO}/resolve/{check.REVISION}/{name}"
         if artifact.name != name or entry["url"] != expected or not name.endswith(".gguf"):
-            raise check.CheckError("artifact", "The recipe does not contain a pinned GGUF artifact.")
+            raise problem("artifact")
         yield profile["artifact_dirs"][name], artifact, entry["url"], "gguf"
 
 
-def runtime_artifact():
-    entry = DATA["self_test_runtime"]
+def runtime_artifact(key="self_test_runtime"):
+    entry = DATA[key]
     artifact = pinned_artifact(entry)
-    release = check.LLAMA_BUILD.split("-", 1)[0]
+    build = check.LLAMA_BUILD if key == "self_test_runtime" else entry["build"]
+    release = build.split("-", 1)[0]
     expected = f"https://github.com/ggml-org/llama.cpp/releases/download/{release}/{artifact.name}"
     if artifact.name != f"llama-{release}-bin-ubuntu-vulkan-x64.tar.gz" or entry["url"] != expected:
-        raise check.CheckError("artifact", "The self-test must use the official pinned Vulkan archive.")
-    return artifact, expected, "self_test_runtime"
+        raise problem("artifact")
+    return artifact, expected, key
 
 
 def allow_download(url, hosts):
     parsed = urlsplit(url)
     if (parsed.scheme != "https" or parsed.hostname not in hosts
             or parsed.netloc != parsed.hostname):
-        raise check.CheckError("download-host", "The download URL is outside the configured HTTPS hosts.")
+        raise problem("download-host")
 
 
 class PinnedDownload(check.HttpsRedirect):
@@ -124,30 +163,56 @@ class PinnedDownload(check.HttpsRedirect):
         return super().redirect_request(req, fp, code, msg, headers, newurl)
 
 
-def check_partial(path):
-    if check.file_size(path) is not None and path.lstat().st_nlink != 1:
-        raise check.CheckError("partial-link", f"{path.name} must not be a hard link.")
+def check_partial(target, artifact):
+    part = target.with_name(target.name + ".part")
+    if check.file_size(part) is None or part.lstat().st_nlink == 1:
+        return
+    if check.file_size(target) is not None and os.path.samefile(part, target):
+        # fetch_file published the verified file but was interrupted before unlinking .part.
+        check.verify_file(target, artifact)
+        part.unlink()
+        return
+    raise problem("partial-link")
+
+
+def download_files(folder, profile, *, create=False):
+    for name, artifact, url, kind in local_artifacts(profile):
+        directory = model_folder(folder, name, create=True) if create else folder / name
+        yield directory, artifact, url, kind
+    if profile.get("radeon_check"):
+        yield folder, *runtime_artifact()
+    if profile.get("daily_run"):
+        yield folder, *runtime_artifact(profile["daily_run"]["runtime"])
 
 
 def download(folder, profile):
-    files = [(model_folder(folder, name, create=True), artifact, url, kind)
-             for name, artifact, url, kind in local_artifacts(profile)]
-    if profile.get("radeon_check"):
-        files.append((folder, *runtime_artifact()))
-    remaining = 0
-    for directory, artifact, _, _ in files:
-        target = directory / artifact.name
-        partial = target.with_name(target.name + ".part")
-        check_partial(partial)
-        if check.file_size(target) is None:
-            remaining += max(0, artifact.size - (check.file_size(partial) or 0))
-    if remaining and shutil.disk_usage(folder).free < remaining + 2 * check.GIB:
-        raise check.CheckError("disk", "Allow space for the remaining downloads plus 2 GiB spare.")
-    for directory, artifact, url, kind in files:
-        with check.model_lock(directory, True) if directory != folder else nullcontext():
-            check_partial(directory / (artifact.name + ".part"))
-            check.progress(f"Checking SHA-256: {artifact.name}")
-            check.fetch_file(directory, artifact, PinnedDownload(url, DATA["download_hosts"][kind]))
+    files = list(download_files(folder, profile, create=True))
+    with ExitStack() as locks:
+        for directory in sorted({directory for directory, *_ in files} - {folder}):
+            locks.enter_context(check.model_lock(directory, True))
+        remaining = 0
+        for directory, artifact, _, _ in files:
+            target = directory / artifact.name
+            try:
+                check_partial(target, artifact)
+                if check.file_size(target) is None:
+                    part = target.with_name(target.name + ".part")
+                    remaining += max(0, artifact.size - (check.file_size(part) or 0))
+            except check.CheckError:
+                print(COPY["terminal"]["file"].format(file=artifact.name), file=sys.stderr, flush=True)
+                raise
+        required = remaining + 2 * check.GIB
+        if remaining and shutil.disk_usage(folder).free < required:
+            raise problem("disk-space", size=f"{required / 1e9:.2f}")
+        for directory, artifact, url, kind in files:
+            print(COPY["terminal"]["checking"].format(file=artifact.name), file=sys.stderr, flush=True)
+            try:
+                with redirect_stderr(io.StringIO()):
+                    check.fetch_file(directory, artifact, PinnedDownload(url, DATA["download_hosts"][kind]),
+                                     private_partial=True)
+            except check.CheckError:
+                print(COPY["terminal"]["file"].format(file=artifact.name), file=sys.stderr, flush=True)
+                raise
 
 
 def unpack_runtime(archive, staging, dirname):
@@ -164,11 +229,14 @@ def unpack_runtime(archive, staging, dirname):
                     or not re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9_.-]*", parts[1])
                     or parts[1] in members or not (member.isfile() or member.issym())
                     or (member.issym() and not re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9_.-]*", member.linkname))):
-                raise check.CheckError("runtime-archive", "The Vulkan archive contains an unsafe entry.")
+                raise problem("runtime-archive")
             members[parts[1]] = member
         for required in ("llama-server", "libggml-vulkan.so"):
             if required not in members or not members[required].isfile():
-                raise check.CheckError("runtime-archive", "The archive is missing the executable or Vulkan library.")
+                raise problem("runtime-archive")
+        extracted_bytes = sum(member.size for member in members.values() if member.isfile())
+        if shutil.disk_usage(staging).free < extracted_bytes:
+            raise problem("disk-space", size=f"{extracted_bytes / 1e9:.2f}")
         for name, member in members.items():
             dest = root / name
             if member.issym():
@@ -179,82 +247,200 @@ def unpack_runtime(archive, staging, dirname):
                 dest.chmod(0o700 if member.mode & 0o111 else 0o600)
         for link in root.iterdir():
             if link.is_symlink() and (link.resolve(strict=True).parent != root or not link.is_file()):
-                raise check.CheckError("runtime-archive", "The Vulkan archive contains an invalid library link.")
+                raise problem("runtime-archive")
     return root / "llama-server"
 
 
 def stage_model(source, destination):
-    # A replacement of the original path cannot change this job's private name.
-    before = source.lstat()
-    if not stat.S_ISREG(before.st_mode):
-        raise check.CheckError("model-file", f"{source.name} must be a regular file.")
-    os.link(source, destination, follow_symlinks=False)
-    if not os.path.samestat(before, destination.lstat()):
-        raise check.CheckError("model-file", f"{source.name} changed while preparing the model.")
+    try:
+        fd = os.open(source, os.O_RDONLY | os.O_NONBLOCK | os.O_NOFOLLOW)
+    except FileNotFoundError as exc:
+        raise problem("missing-part") from exc
+    except OSError as exc:
+        if exc.errno == errno.ELOOP:
+            raise problem("model-file") from exc
+        raise
+    with os.fdopen(fd, "rb") as original, destination.open("xb") as output:
+        metadata = os.fstat(original.fileno())
+        if not stat.S_ISREG(metadata.st_mode):
+            raise problem("model-file")
+        try:
+            fcntl.ioctl(output.fileno(), FICLONE, original.fileno())
+        except OSError as exc:
+            if exc.errno not in {errno.EOPNOTSUPP, errno.EXDEV, errno.ENOTTY, errno.EINVAL, errno.ENOSYS}:
+                raise
+            if shutil.disk_usage(destination.parent).free < metadata.st_size:
+                raise problem("disk-space", size=f"{metadata.st_size / 1e9:.2f}")
+            shutil.copyfileobj(original, output, length=4 * check.CHUNK)
+    destination.chmod(0o400)
 
 
-def self_test(folder, profile):
-    model = model_folder(folder, profile["radeon_check"]["model_dir"])
-    for item in check.TEXT:
-        if check.file_size(model / item.name) is None:
-            raise check.CheckError("missing-part", f"Missing {item.name}.")
-    artifact, _, _ = runtime_artifact()
-    cached = folder / artifact.name
-    size = check.file_size(cached)
-    if size is None:
-        raise check.CheckError("missing-part", f"Missing {artifact.name}.")
-    if size != artifact.size:
-        raise check.CheckError("part-size", f"Wrong size for {artifact.name}.")
-    with check.model_lock(model, False), tempfile.TemporaryDirectory(prefix=".qwen4-check-", dir=folder) as temp:
-        staging = Path(temp)
-        archive = staging / artifact.name
-        with os.fdopen(os.open(cached, os.O_RDONLY | os.O_NONBLOCK | os.O_NOFOLLOW), "rb") as download_file:
-            if not stat.S_ISREG(os.fstat(download_file.fileno()).st_mode):
-                raise check.CheckError("runtime-archive", "The Vulkan archive must be a regular file.")
-            with archive.open("xb") as output:
-                shutil.copyfileobj(download_file, output)
+@contextmanager
+def worker_server(command, env):
+    # This process stays in the worker's group, including while the worker is stopped.
+    with tempfile.TemporaryFile(dir=env["TMPDIR"]) as logs:
+        process = None
+        try:
+            with check.defer_signals():
+                process = subprocess.Popen(command, env=env, stdin=subprocess.DEVNULL,
+                                           stdout=logs, stderr=subprocess.STDOUT)
+            yield process, logs
+        finally:
+            if process is not None:
+                with check.defer_signals():
+                    process.terminate()
+                    try:
+                        process.wait(timeout=check.TERM_GRACE_S)
+                    except subprocess.TimeoutExpired:
+                        process.kill()
+                        process.wait(timeout=check.KILL_GRACE_S)
+
+
+def prepare_runtime(folder, staging, key):
+    artifact, _, _ = runtime_artifact(key)
+    archive = staging / artifact.name
+    try:
+        stage_model(folder / artifact.name, archive)
         check.verify_file(archive, artifact)
-        runtime = unpack_runtime(archive, staging, artifact.name.split("-bin-", 1)[0])
-        for item in check.TEXT:
-            stage_model(model / item.name, staging / item.name)
-        report_file = folder / f"qwen4-self-test-{secrets.token_hex(8)}.json"
-        emit("starting")
-        with redirect_stdout(sys.stderr):
-            status = check.main(["--self-test", "--llama-server", str(runtime),
-                                 "--model-dir", str(staging), "--json", str(report_file)])
-        if not report_file.is_file():
-            raise check.CheckError("operation", "The Radeon check did not leave a report.")
-        report = json.loads(report_file.read_text())
-        if status != 0 or report["status"] != "PASS":
-            raise check.CheckError(report.get("reason", "operation"), "The Radeon check failed. See the terminal.")
-        emit("passed", gpu=report["gpu"], tok_s=round(report["warm"]["decode_tps"], 2))
+    except check.CheckError:
+        print(COPY["terminal"]["file"].format(file=artifact.name), file=sys.stderr, flush=True)
+        raise
+    return unpack_runtime(archive, staging, artifact.name.split("-bin-", 1)[0])
+
+
+def prepare_models(folder, staging, models):
+    with ExitStack() as locks:
+        for name in sorted({name for name, _ in models}):
+            directory = model_folder(folder, name, create=True)
+            locks.enter_context(check.model_lock(directory, False))
+        for name, artifact in models:
+            source = folder / name / artifact.name
+            try:
+                # Reject wrong-size inputs before making a potentially expensive private copy.
+                size = check.file_size(source)
+                if size is None:
+                    raise problem("missing-part")
+                if size != artifact.size:
+                    raise problem("part-size")
+                stage_model(source, staging / artifact.name)
+            except check.CheckError:
+                print(COPY["terminal"]["file"].format(file=artifact.name), file=sys.stderr, flush=True)
+                raise
+
+
+def self_test(folder, profile, staging):
+    runtime = prepare_runtime(folder, staging, "self_test_runtime")
+    name = profile["radeon_check"]["model_dir"]
+    prepare_models(folder, staging, [(name, item) for item in check.TEXT])
+    report_file = staging / "qwen4-self-test.json"
+    emit("starting")
+    output = io.StringIO()
+    with redirect_stdout(output), redirect_stderr(output):
+        status = check.main(["--self-test", "--llama-server", str(runtime),
+                             "--model-dir", str(staging), "--json", str(report_file)],
+                            server_owner=worker_server)
+    if not report_file.is_file():
+        raise problem("interrupted" if status and "reason=interrupted" in output.getvalue() else "operation")
+    published = folder / f"qwen4-self-test-{secrets.token_hex(8)}.json"
+    os.link(report_file, published)
+    print(COPY["terminal"]["report"].format(file=published.name), file=sys.stderr, flush=True)
+    report = json.loads(report_file.read_text())
+    if status != 0 or report["status"] != "PASS":
+        raise problem(report.get("reason", "operation"))
+    emit("passed", gpu=report["gpu"], tok_s=round(report["warm"]["decode_tps"], 2))
+
+
+def daily_run(folder, profile, staging):
+    settings = profile["daily_run"]
+    key = settings["runtime"]
+    runtime = prepare_runtime(folder, staging, key)
+    models = [(name, artifact) for name, artifact, *_ in local_artifacts(profile)]
+    prepare_models(folder, staging, models)
+    for _, artifact in models:
+        try:
+            check.verify_file(staging / artifact.name, artifact)
+        except check.CheckError:
+            print(COPY["terminal"]["file"].format(file=artifact.name), file=sys.stderr, flush=True)
+            raise
+    env = check.child_env()
+    build = DATA[key]["build"]
+    output = check.run_probe([str(runtime), "--version"], env)
+    number, commit = build[1:].split("-", 1)
+    if not re.search(rf"\bbuild\s+{number},\s+commit\s+{commit}\b", output, re.I):
+        raise problem("runtime-version")
+    check.vulkan_preflight(env)
+    check.memory_gate(check.host_info(), sum(artifact.size for _, artifact in models))
+    api_key = secrets.token_urlsafe(24)
+    env["LLAMA_API_KEY"] = api_key
+    command = shlex.split(profile["command"].replace("\\\n", ""))
+    command[0] = str(runtime)
+    for flag in ("-m", "--spec-draft-model"):
+        index = command.index(flag) + 1
+        command[index] = str(staging / Path(command[index]).name)
+    alias = command[command.index("--alias") + 1]
+    ctx = profile["context_tokens"]["value"]
+    port_index = command.index("--port") + 1
+
+    def for_port(port):
+        args = command.copy()
+        args[port_index] = str(port)
+        return [*args, "--verbosity", "4"]
+
+    emit("starting")
+    with check.deadline(900) as done:
+        with check.ready_llama(str(runtime), staging, 0, True, env,
+                               server_owner=worker_server, command_for_port=for_port) as (port, log, logs, _, process):
+            check.llama_gpu(log, staging)
+            address = LOOPBACK, port
+            props = check.api_json(address, "/props", api_key=api_key)
+            if (props.get("model_alias") != alias or props.get("total_slots") != 1
+                    or check.field(props, "default_generation_settings").get("n_ctx") != ctx):
+                raise problem("context")
+            if check.meminfo().get("MemAvailable", 0) < 8 * check.GIB:
+                raise problem("memory")
+            reply = check.chat(address, "llamacpp", settings["prompt"], check.OUTPUT_TOKENS,
+                               api_key, llama_alias=alias, chat_template_kwargs={"enable_thinking": False})
+            gpu = check.llama_gpu(check.read_log(logs), staging)
+            if process.poll() is not None or reply.text.strip() != settings["expected_answer"]:
+                raise problem("first-answer")
+        done()
+    emit("answered", answer=reply.text, gpu=gpu)
 
 
 def emit(phase, **details):
     print(json.dumps({"phase": phase, **details}), flush=True)
 
 
-def run_worker(action, folder, profile):
+def run_worker(action, folder, profile, staging):
     try:
         safe_folder(folder)
+        safe_folder(staging)
         emit("downloading" if action == "download" else "verifying-start")
         with check.model_lock(folder, True):
             if action == "download":
                 download(folder, profile)
                 emit("verified")
+            elif action == "start":
+                self_test(folder, profile, staging)
             else:
-                self_test(folder, profile)
+                daily_run(folder, profile, staging)
     except check.CheckError as exc:
-        print(str(exc), file=sys.stderr, flush=True)
+        print(terminal_error(exc), file=sys.stderr, flush=True)
         emit("error", code=exc.code)
         return 1
-    except (OSError, ValueError, RuntimeError, tarfile.TarError, subprocess.SubprocessError) as exc:
-        print(str(exc), file=sys.stderr, flush=True)
+    except (OSError, ValueError, RuntimeError, tarfile.TarError, subprocess.SubprocessError):
+        print(problem("operation"), file=sys.stderr, flush=True)
         emit("error", code="operation")
         return 1
     except KeyboardInterrupt:
         return 1
     return 0
+
+
+def adopt_workers():
+    # Reap orphaned members of our job group if its worker has to be killed.
+    if ctypes.CDLL(None, use_errno=True).prctl(PR_SET_CHILD_SUBREAPER, 1, 0, 0, 0):
+        raise OSError(ctypes.get_errno(), "prctl")
 
 
 class Job:
@@ -263,37 +449,60 @@ class Job:
         self.profile = profile
         self.ram = ram
         self.goal = goal
-        self.events = tempfile.TemporaryFile(dir=folder)
+        self.staging = Path(tempfile.mkdtemp(prefix=JOB_PREFIX, dir=folder))
+        self.events = None
         try:
+            self.events = tempfile.TemporaryFile(dir=self.staging)
             self.process = subprocess.Popen(
-                [sys.executable, __file__, "--folder", str(folder), "--worker", action, profile],
+                [sys.executable, "-E", "-s", "-B", __file__, "--folder", str(folder), "--worker",
+                 action, profile, self.staging.name],
                 stdin=subprocess.DEVNULL, stdout=self.events, start_new_session=True,
-                env={key: value for key, value in os.environ.items() if not key.startswith("LD_")},
+                cwd=self.staging, env=job_env(self.staging, os.environ),
             )
         except BaseException:
-            self.events.close()
+            if self.events is not None:
+                self.events.close()
+            shutil.rmtree(self.staging)
             raise
 
+    def exited(self):
+        return os.waitid(os.P_PID, self.process.pid, os.WEXITED | os.WNOHANG | os.WNOWAIT) is not None
+
     def snapshot(self):
-        exited = os.waitid(os.P_PID, self.process.pid, os.WEXITED | os.WNOHANG | os.WNOWAIT) is not None
+        exited = self.exited()
         data = check.read_log(self.events)
         events = data[:data.rfind("\n") + 1].splitlines()
         default_phase = "downloading" if self.action == "download" else "verifying-start"
         update = json.loads(events[-1]) if events else {"phase": default_phase}
-        if exited and update.get("phase") not in {"verified", "passed", "error"}:
+        if exited and update.get("phase") not in {"verified", "passed", "answered", "error"}:
             update = {"phase": "error", "code": "operation"}
         return {"busy": not exited, "profile": self.profile, "ram": self.ram, "goal": self.goal, **update}
 
     def close(self):
-        try:
-            self.process.terminate()
+        pid = self.process.pid
+        if self.process.returncode is None:
+            # Leave the group leader unreaped until after the group signal, so its ID
+            # cannot be reused even if the worker has already exited.
+            with suppress(ProcessLookupError):
+                os.kill(pid, signal.SIGTERM)
+            end = time.monotonic() + 2
+            while not self.exited() and time.monotonic() < end:
+                time.sleep(0.025)
+            with suppress(ProcessLookupError):
+                os.killpg(pid, signal.SIGKILL)
+            self.process.wait(timeout=2)
+        end = time.monotonic() + 2
+        while True:
             try:
-                # The checker owns a separate server group and handles SIGTERM itself.
-                self.process.wait(timeout=5)
-            except subprocess.TimeoutExpired:
-                check.terminate_group(self.process)
-        finally:
-            self.events.close()
+                child, _ = os.waitpid(-pid, os.WNOHANG)
+            except ChildProcessError:
+                break
+            if not child:
+                if time.monotonic() >= end:
+                    raise problem("cleanup")
+                time.sleep(0.025)
+        self.events.close()
+        shutil.rmtree(self.staging)
 
 
 class Wizard:
@@ -319,11 +528,8 @@ class Wizard:
 
     def download_complete(self):
         profile = PROFILES[self.job.profile]
-        files = [(self.folder / name, artifact) for name, artifact, _, _ in local_artifacts(profile)]
-        if profile.get("radeon_check"):
-            files.append((self.folder, runtime_artifact()[0]))
         try:
-            for folder, artifact in files:
+            for folder, artifact, *_ in download_files(self.folder, profile):
                 paths = [folder / artifact.name, folder / (artifact.name + ".part")]
                 if all(check.file_size(path) != artifact.size for path in paths):
                     return False
@@ -337,8 +543,8 @@ class Wizard:
             if self.closing:
                 return 409, current
             if action in {"pause", "stop"}:
-                want = "download" if action == "pause" else "start"
-                if self.job is None or self.job.action != want:
+                allowed = {"download"} if action == "pause" else START_ACTIONS
+                if self.job is None or self.job.action not in allowed:
                     return 409, current
                 profile = self.job.profile
                 self.job.close()
@@ -347,9 +553,10 @@ class Wizard:
                              "busy": False, "profile": profile}
                 return 200, self.last
             profile = plan(body.get("ram"), body.get("goal"))
-            if not self.machine["gpu"] or profile is None or PROFILES[profile]["backend"] != "llamacpp":
+            if (not self.machine["gpu"] or body.get("ram") not in DATA["linux_check_supported_ram"]
+                    or profile is None or PROFILES[profile]["backend"] != "llamacpp"):
                 return 422, {"phase": "error", "code": "unsupported"}
-            if action == "start" and not PROFILES[profile].get("radeon_check"):
+            if action in START_ACTIONS and not PROFILES[profile].get(START_ACTIONS[action]):
                 return 422, {"phase": "error", "code": "unsupported"}
             if current["busy"]:
                 return 409, current
@@ -428,7 +635,7 @@ class Handler(BaseHTTPRequestHandler):
         route = self.route(post=True)
         if route is None:
             return
-        if route not in {"start", "download", "stop", "pause"}:
+        if route not in {"start", "daily", "download", "stop", "pause"}:
             self.send(404)
             return
         lengths = self.headers.get_all("Content-Length", [])
@@ -443,9 +650,10 @@ class Handler(BaseHTTPRequestHandler):
             return
         try:
             status, state = self.server.wizard.action(route, body)
-        except (OSError, check.CheckError) as exc:
-            print(str(exc), file=sys.stderr, flush=True)
-            status, state = 500, {"phase": "error", "code": "operation"}
+        except (OSError, check.CheckError, subprocess.SubprocessError) as exc:
+            code = exc.code if isinstance(exc, check.CheckError) else "operation"
+            print(terminal_error(exc), file=sys.stderr, flush=True)
+            status, state = 500, {"phase": "error", "code": code}
         self.json(status, state)
 
 
@@ -462,7 +670,8 @@ class LocalServer(ThreadingHTTPServer):
 def machine_info(folder):
     host = check.host_info()
     try:
-        gpu = check.vulkan_preflight(check.child_env())["deviceName"]
+        with tempfile.TemporaryDirectory(prefix=JOB_PREFIX, dir=folder) as temp:
+            gpu = check.vulkan_preflight(job_env(Path(temp), check.child_env()))["deviceName"]
     except check.CheckError:
         gpu = None
     return {"gpu": gpu, "ram_gib": host["ram_gib"], "os": host["os"],
@@ -472,7 +681,7 @@ def machine_info(folder):
 def main():
     parser = argparse.ArgumentParser(description=COPY["cli_description"])
     parser.add_argument("--folder", required=True, type=Path, help=COPY["cli_folder"])
-    parser.add_argument("--worker", nargs=2, help=argparse.SUPPRESS)
+    parser.add_argument("--worker", nargs=3, help=argparse.SUPPRESS)
     args = parser.parse_args()
     if sys.platform != "linux" or sys.version_info < (3, 10):
         parser.error(COPY["linux_only"])
@@ -480,18 +689,20 @@ def main():
     if ".." in folder.parts:
         parser.error(COPY["cli_folder"])
     if args.worker:
-        action, profile_id = args.worker
+        action, profile_id, job_name = args.worker
         profile = PROFILES.get(profile_id)
-        if (profile and profile["backend"] == "llamacpp"
-                and (action == "download" or action == "start" and profile.get("radeon_check"))):
+        if (re.fullmatch(r"\.qwen4-job-[a-zA-Z0-9_]+", job_name)
+                and profile and profile["backend"] == "llamacpp"
+                and (action == "download" or action in START_ACTIONS and profile.get(START_ACTIONS[action]))):
             def interrupt(*_):
                 raise KeyboardInterrupt
 
             signal.signal(signal.SIGTERM, interrupt)
-            return run_worker(action, folder, profile)
+            return run_worker(action, folder, profile, folder / job_name)
         return 2
     try:
         safe_folder(folder, create=True)
+        adopt_workers()
         wizard = Wizard(folder, machine_info(folder))
         with LocalServer(wizard) as server:
             print(COPY["cli_open"].format(url=server.url), flush=True)
@@ -512,9 +723,9 @@ def main():
                 finally:
                     signal.signal(signal.SIGINT, previous_int)
                     signal.signal(signal.SIGTERM, previous)
-    except (OSError, check.CheckError) as exc:
+    except (OSError, check.CheckError, subprocess.SubprocessError) as exc:
         print(COPY["cli_error"], file=sys.stderr)
-        print(str(exc), file=sys.stderr)
+        print(terminal_error(exc), file=sys.stderr)
         return 1
     return 0
 
