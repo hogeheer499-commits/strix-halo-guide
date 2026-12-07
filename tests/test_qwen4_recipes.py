@@ -17,7 +17,7 @@ RECIPES = DATA["recipes"]
 
 class RecipeDataTests(unittest.TestCase):
     def test_commands_match_guide(self):
-        section = PAGE.split("### Recommended Strix Halo recipes")[1].split("### Thinking and sampling")[0]
+        section = PAGE.split("### Recommended Strix Halo recipes")[1].split("### Start a manual 2K trial")[0]
         self.assertEqual([recipe["command"] for recipe in RECIPES],
                          re.findall(r"```bash\n(.*?)\n```", section, re.S))
         self.assertEqual([recipe["goal"] for recipe in RECIPES], list(DATA["goals"]))
