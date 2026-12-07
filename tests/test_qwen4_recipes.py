@@ -67,10 +67,48 @@ class RecipeDataTests(unittest.TestCase):
             else:
                 self.assertIn(metric["citation"], PAGE)
                 self.assertEqual(f"{metric['value']:.2f}", f"{sum(item['bytes'] for item in records) / 1e9:.2f}")
-            disk = recipe["free_disk_gb"]
-            if disk["value"] is not None:
-                self.assertIn(disk["citation"], PAGE)
-                self.assertIn(f"{disk['value']} GB", disk["citation"])
+    def test_disk_budgets_include_the_runtime_and_largest_temporary_run(self):
+        headroom = DATA["disk_headroom_bytes"]
+        self.assertEqual(headroom, 2 * check.GIB)
+        starting = DATA["starting_profile"]
+        q4_bytes = sum(item.size for item in check.TEXT)
+        for recipe in [*RECIPES, starting]:
+            with self.subTest(recipe=recipe["id"]):
+                disk = recipe["disk_space"]
+                manual = disk["manual"]
+                model_bytes = sum(DATA["artifacts"][name]["bytes"] for name in recipe["artifacts"])
+                runtime = DATA["daily_runtime"] if recipe["backend"] == "llamacpp" else {}
+                self.assertEqual(manual["download_bytes"], model_bytes + runtime.get("bytes", 0))
+                self.assertEqual(manual["expanded_runtime_bytes"], runtime.get("expanded_bytes", 0))
+                self.assertEqual(manual["total_bytes"], manual["download_bytes"] +
+                                 manual["expanded_runtime_bytes"] + headroom)
+                self.assertIn(f'Free disk space: about {manual["total_bytes"] / 1e9:.2f} GB.', PAGE)
+
+                expected_runs = {}
+                if recipe.get("radeon_check"):
+                    expected_runs["radeon_check"] = (q4_bytes, DATA["self_test_runtime"])
+                if recipe.get("daily_run"):
+                    expected_runs["daily_run"] = (model_bytes, DATA[recipe["daily_run"]["runtime"]])
+                helper = disk["helper"]
+                if not expected_runs:
+                    self.assertIsNone(helper)
+                    continue
+                self.assertEqual(set(helper["runs"]), set(expected_runs))
+                for key, (weights, archive) in expected_runs.items():
+                    self.assertEqual(helper["runs"][key], {
+                        "model_copy_bytes": weights, "archive_copy_bytes": archive["bytes"],
+                        "expanded_runtime_bytes": archive["expanded_bytes"],
+                    })
+                download = model_bytes + sum(archive["bytes"] for _, archive in expected_runs.values())
+                self.assertEqual(helper["download_bytes"], download)
+                reflink = download + headroom + max(archive["expanded_bytes"]
+                                                    for _, archive in expected_runs.values())
+                full_copy = download + headroom + max(weights + archive["bytes"] + archive["expanded_bytes"]
+                                                      for weights, archive in expected_runs.values())
+                self.assertEqual(helper["total_with_reflink_bytes"], reflink)
+                self.assertEqual(helper["total_with_full_copy_bytes"], full_copy)
+                self.assertIn(f'The helper needs about {full_copy / 1e9:.2f} GB free', PAGE)
+                self.assertIn(f'About {reflink / 1e9:.2f} GB is enough on a file system', PAGE)
 
     def test_ram_windows_and_starting_profile_match_guide(self):
         fit = PAGE.split("## Which quant fits my RAM?")[1].split("## Run the offline Radeon check")[0]
@@ -99,7 +137,7 @@ class RecipeDataTests(unittest.TestCase):
         for recipe in [*RECIPES, DATA["starting_profile"]]:
             fields = ("command_source", "runtime_source")
             for source in [recipe[key] for key in fields] + [
-                item["source"] for item in [recipe["download_gb"], recipe["free_disk_gb"],
+                item["source"] for item in [recipe["download_gb"],
                                            *recipe.get("metrics", {}).values()]
             ]:
                 if source.startswith("QWEN4_STRIX_HALO.md#"):
@@ -117,6 +155,9 @@ class RecipeDataTests(unittest.TestCase):
         self.assertIn(context["citation"], docs["command"])
         self.assertIn(f"{context['value']:,}", docs["result_text"])
         self.assertIn("0 of 6", docs["result_text"])
+        comparison = "A fresh 32K document started answering after 30.7 s, instead of 46.0 s with the default batch size."
+        self.assertIn(comparison, docs["result_text"])
+        self.assertIn(comparison, PAGE)
         self.assertIn("0/6", PAGE)
         self.assertIn("30.64 GiB", DATA["ram"]["32"]["text"])
         self.assertIn("full load", DATA["ram"]["32"]["text"])
@@ -141,9 +182,16 @@ class RecipeDataTests(unittest.TestCase):
         self.assertIn("22.6 s", PAGE)
         self.assertIn("data/raw/2026-12-07/qwen4-opencode.json", PAGE)
 
+    def test_repair_instructions_use_a_fresh_report_name(self):
+        row = next(line for line in PAGE.splitlines() if line.startswith("| **`FAIL reason=gpu-device`"))
+        self.assertIn("Update the guide (`git pull`) and run the check again with a new report name, "
+                      "for example `--json qwen4-self-test-2.json`. The check never overwrites an earlier report.", row)
+
     def test_ram_copy_for_both_systems_lives_in_shared_data(self):
         self.assertEqual(set(DATA["ram"]), {"32", "64", "96", "128", "192"})
         self.assertEqual(DATA["windows"]["smaller_model_ram"], ["32"])
+        self.assertEqual(DATA["windows"]["steps"][0],
+                         "Check that it selects your Radeon: an 8060S, or an 8065S on the 192 GB Framework.")
         self.assertIn("smaller Windows chat model", DATA["windows"]["small_text"])
         self.assertEqual(DATA["linux_check_supported_ram"], ["64", "96", "128"])
         advice = DATA["ram"]["64"]
@@ -152,10 +200,13 @@ class RecipeDataTests(unittest.TestCase):
         self.assertIn("Share your GPU, settings and what happened", DATA["labels"]["unsupported_gpu"])
 
     def test_daily_archive_and_size_match_the_recipe(self):
-        profile = RECIPES[1]
-        pin = DATA[profile["daily_run"]["runtime"]]
-        self.assertEqual(profile["daily_run"]["expected_answer"], "LIMOEN-47")
-        self.assertEqual(pin["source"], profile["runtime_source"])
+        pin = DATA["daily_runtime"]
+        self.assertNotIn("daily_run", RECIPES[0])
+        for profile in RECIPES[1:]:
+            self.assertEqual(profile["daily_run"]["expected_answer"], "LIMOEN-47")
+            self.assertEqual(DATA[profile["daily_run"]["runtime"]]["source"], profile["runtime_source"])
+            self.assertIn(f"--ctx-size {profile['context_tokens']['value']}", profile["command"])
+            self.assertIn("--host 127.0.0.1 --port 8080", profile["command"])
         self.assertIn("b13023", pin["name"])
         self.assertRegex(pin["sha256"], r"^[0-9a-f]{64}$")
         for runtime in (pin, DATA["self_test_runtime"]):

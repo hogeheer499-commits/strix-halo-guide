@@ -48,9 +48,11 @@ async function setup() {
     minimumFractionDigits: data.file_size_gb.decimal_places,
     maximumFractionDigits: data.file_size_gb.decimal_places,
   });
-  const gb = (bytes) => sizes.format(bytes / data.file_size_gb.bytes_per_gb) + " GB";
+  const gbNumber = (bytes) => sizes.format(bytes / data.file_size_gb.bytes_per_gb);
+  const gb = (bytes) => gbNumber(bytes) + " GB";
 
   let current = {};
+  let notice = "";
   let changing = false;
   let refreshing = false;
   let revision = 0;
@@ -90,8 +92,6 @@ async function setup() {
     show("daily", Boolean(profile));
     show("connect", Boolean(config));
     show("ollama-details", ollama);
-    text("config-status", "");
-    if (config) byId("config").firstElementChild.textContent = JSON.stringify(config, null, 2);
 
     if (advice && windows) {
       const smaller = data.windows.smaller_model_ram.includes(ram.value);
@@ -113,8 +113,8 @@ async function setup() {
         const modelBytes = profile.artifacts.reduce((sum, name) => sum + data.artifacts[name].bytes, 0);
         details.push(fact(copy.model, profile.model), fact(copy.runtime, profile.runtime),
           fact(copy.download_size, gb(modelBytes)),
-          fact(copy.disk_plan, profile.free_disk_gb.value === null
-            ? copy.disk_over : fileSize(profile.free_disk_gb.value)));
+          fact(copy.disk_plan, format(copy.manual_disk,
+            { size: gbNumber(profile.disk_space.manual.total_bytes) })));
         if (measured) details.push(fact(copy.peak_gtt, `${number.format(profile.peak_gtt_gib.value)} GiB`));
         text("workdir", machine.folder);
         text("manual-note", ollama ? copy.manual_ollama : copy.manual_gguf);
@@ -133,7 +133,8 @@ async function setup() {
             ...(radeonCheck ? [data.self_test_runtime] : []),
             ...(dailyRun ? [data[profile.daily_run.runtime]] : []),
           ];
-          const bytes = runtimes.reduce((sum, runtime) => sum + runtime.bytes, modelBytes);
+          const disk = profile.disk_space.helper;
+          const bytes = disk.download_bytes;
           text("download-size", format(copy.download_intro, {
             size: gb(bytes), minutes: Math.round(bytes * 8 / 100_000_000 / 60),
           }));
@@ -143,7 +144,11 @@ async function setup() {
             item.textContent = format(copy.runtime_download, { size: gb(runtime.bytes), file: runtime.name });
             return item;
           }));
-          text("private-copy", format(copy.private_copy, { size: gb(modelBytes) }));
+          text("private-copy", [
+            format(copy.helper_disk, { size: gbNumber(disk.total_with_full_copy_bytes) }),
+            format(copy.helper_reflink, { size: gbNumber(disk.total_with_reflink_bytes) }),
+            copy.private_copy,
+          ].join(" "));
         }
       }
       byId("recipe-facts").replaceChildren(...details);
@@ -159,7 +164,7 @@ async function setup() {
   }
 
   function renderStatus() {
-    const { phase, code, busy, tok_s, answer } = current;
+    const { phase, code, busy, tok_s, file, api_key_file } = current;
     const same = current.profile === profile?.id || !current.profile;
     const waiting = changing || busy === true;
     ram.disabled = waiting;
@@ -169,10 +174,26 @@ async function setup() {
     byId("start").disabled = waiting;
     byId("daily-start").disabled = waiting;
     byId("pause").disabled = changing || !same || !["downloading", "checking"].includes(phase);
-    byId("stop").disabled = changing || !same || !["starting", "verifying-start"].includes(phase);
-    const message = phase === "error" ? (copy.errors[code] || copy.errors.operation)
-      : format(copy.phases[phase] || "", { tok_s, answer });
+    byId("stop").disabled = changing || !same || !["starting", "verifying-start", "running"].includes(phase);
+    const error = code === "part-hash" && file ? format(copy.part_hash_file, { file })
+      : copy.errors[code] || copy.errors.operation;
+    const message = notice || (phase === "error" ? error : format(copy.phases[phase] || "", { tok_s }));
     if (byId("job-status").textContent !== (same ? message : "")) text("job-status", same ? message : "");
+
+    const manualConfig = data.opencode?.[profile?.id]?.config;
+    if (manualConfig) {
+      const running = same && phase === "running" && api_key_file;
+      text("connect-intro", running ? copy.connect_running : copy.connect_not_running);
+      show("connect-restart", Boolean(running));
+      const config = JSON.parse(JSON.stringify(manualConfig));
+      if (running) config.provider.qwen4.options.apiKey = `{file:${api_key_file}}`;
+      const contents = JSON.stringify(config, null, 2);
+      const block = byId("config").firstElementChild;
+      if (block.textContent !== contents) {
+        block.textContent = contents;
+        text("config-status", "");
+      }
+    }
   }
 
   async function refresh() {
@@ -185,6 +206,7 @@ async function setup() {
       const state = await result.json();
       if (observed !== revision) return;
       current = state;
+      if (!state.busy) notice = "";
       if (state.busy && (system.value !== "linux" || ram.value !== state.ram || goal.value !== state.goal)) {
         system.value = "linux";
         ram.value = state.ram;
@@ -203,6 +225,7 @@ async function setup() {
   async function act(action) {
     if (changing) return;
     changing = true;
+    notice = "";
     revision += 1;
     renderStatus();
     try {
@@ -212,6 +235,7 @@ async function setup() {
         body: JSON.stringify({ ram: ram.value, goal: goal.value }),
       });
       current = await result.json();
+      notice = copy.errors[current.notice] || "";
     } catch {
       current = { phase: "error", code: "connection" };
     } finally {

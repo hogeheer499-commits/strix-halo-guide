@@ -1,5 +1,5 @@
 {
-  "schema_version": 1,
+  "schema_version": 2,
   "guide_revision": "e4ff2feec3044a2b348fa697e6282c60df92e6e9",
   "measured_ram_gb": 128,
   "goals": {
@@ -56,7 +56,7 @@
     "text": "We have not verified Qwen4 in LM Studio on Windows yet. Use these steps to try it in the app.",
     "source": "QWEN4_STRIX_HALO.md#windows-and-lm-studio",
     "steps": [
-      "In LM Studio, update the inference runtime in System → Runtime and select a Qwen4-capable Vulkan llama.cpp runtime. Check that it selects the Radeon 8060S. We have no verified minimum LM Studio runtime build.",
+      "Check that it selects your Radeon: an 8060S, or an 8065S on the 192 GB Framework.",
       "Load a Q4 from the Qwen4 catalog. Set context to 2,048, start with one chat, and set Reasoning Effort to Off. Ask the fictional code question in the guide. Check the load panel for AMD offload and the chat for LIMOEN-47.",
       "Check the effective GPU budget, available RAM and the vendor's memory instructions before changing the BIOS. Increase context in steps. Compare Qwen3.8 and Qwen4 on the same 64K document task with the same input and output budget. Record the answer, time to first text, GPU activity and remaining RAM, plus app, runtime, driver, quant, GPU allocation and whether MTP was active."
     ],
@@ -164,10 +164,13 @@
         "source": "QWEN4_STRIX_HALO.md#which-quant-fits-my-ram",
         "citation": "About 36.98 GB together"
       },
-      "free_disk_gb": {
-        "value": null,
-        "source": "QWEN4_STRIX_HALO.md#which-quant-fits-my-ram",
-        "citation": "About 36.98 GB together"
+      "disk_space": {
+        "manual": {
+          "download_bytes": 36981025185,
+          "expanded_runtime_bytes": 0,
+          "total_bytes": 39128508833
+        },
+        "helper": null
       },
       "peak_gtt_gib": {
         "value": 22.6,
@@ -232,10 +235,29 @@
         "source": "QWEN4_STRIX_HALO.md#recommended-strix-halo-recipes",
         "citation": "32.90 GB + 2.01 GB"
       },
-      "free_disk_gb": {
-        "value": 40,
-        "source": "QWEN4_STRIX_HALO.md#run-the-offline-radeon-check",
-        "citation": "at least 40 GB free"
+      "disk_space": {
+        "manual": {
+          "download_bytes": 34941227358,
+          "expanded_runtime_bytes": 103452462,
+          "total_bytes": 37192163468
+        },
+        "helper": {
+          "download_bytes": 34977734142,
+          "runs": {
+            "radeon_check": {
+              "model_copy_bytes": 32897838496,
+              "archive_copy_bytes": 36506784,
+              "expanded_runtime_bytes": 103242374
+            },
+            "daily_run": {
+              "model_copy_bytes": 34904644672,
+              "archive_copy_bytes": 36582686,
+              "expanded_runtime_bytes": 103452462
+            }
+          },
+          "total_with_reflink_bytes": 37228670252,
+          "total_with_full_copy_bytes": 72169897610
+        }
       },
       "peak_gtt_gib": {
         "value": 24.3,
@@ -256,7 +278,7 @@
       },
       "command": "./llama-b13023/llama-server \\\n  -m qwen4-35b-a3b-gguf/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf \\\n  --alias qwen4-tuned --offline --host 127.0.0.1 --port 8080 \\\n  --device Vulkan0 --gpu-layers all --fit off --ctx-size 33792 --parallel 1 \\\n  --batch-size 2048 --ubatch-size 2048 --flash-attn on \\\n  --cache-type-k f16 --cache-type-v f16 --load-mode mmap --lazy-mode auto \\\n  --cache-ram 0 --no-mmproj --no-webui --jinja \\\n  --spec-type draft-mtp --spec-draft-model qwen4-35b-a3b-gguf/mtp-Qwen4-35B-A3B-Q8_0.gguf \\\n  --spec-draft-device Vulkan0 --spec-draft-ngl all --spec-draft-n-max 2 \\\n  --reasoning off --temp 0.7 --top-p 0.80 --top-k 20 --min-p 0 \\\n  --presence-penalty 1.5 --repeat-penalty 1.0",
       "command_source": "QWEN4_STRIX_HALO.md#recommended-strix-halo-recipes",
-      "result_text": "This recipe allows 33,792 tokens per slot. A fresh 32K document reached its first text faster. Exact 32K lookups passed 0 of 6 times.",
+      "result_text": "This recipe allows 33,792 tokens per slot. A fresh 32K document started answering after 30.7 s, instead of 46.0 s with the default batch size. Exact 32K lookups passed 0 of 6 times.",
       "context_tokens": {
         "value": 33792,
         "source": "QWEN4_STRIX_HALO.md#recommended-strix-halo-recipes",
@@ -300,10 +322,24 @@
         "source": "QWEN4_STRIX_HALO.md#recommended-strix-halo-recipes",
         "citation": "49.00 GB + 2.01 GB"
       },
-      "free_disk_gb": {
-        "value": null,
-        "source": "QWEN4_STRIX_HALO.md#recommended-strix-halo-recipes",
-        "citation": "49.00 GB + 2.01 GB"
+      "disk_space": {
+        "manual": {
+          "download_bytes": 51047354718,
+          "expanded_runtime_bytes": 103452462,
+          "total_bytes": 53298290828
+        },
+        "helper": {
+          "download_bytes": 51047354718,
+          "runs": {
+            "daily_run": {
+              "model_copy_bytes": 51010772032,
+              "archive_copy_bytes": 36582686,
+              "expanded_runtime_bytes": 103452462
+            }
+          },
+          "total_with_reflink_bytes": 53298290828,
+          "total_with_full_copy_bytes": 104345645546
+        }
       },
       "peak_gtt_gib": {
         "value": 37.2,
@@ -345,6 +381,16 @@
         "text": "Wait until the server is listening, then send this request from a second terminal and look for LIMOEN-47 in the reply.",
         "command": "curl --noproxy '*' -fsS --max-time 180 http://127.0.0.1:8080/v1/chat/completions \\\n  -H 'Content-Type: application/json' --data-binary @- <<'JSON'\n{\n  \"model\": \"qwen4-q8-code\",\n  \"messages\": [\n    {\n      \"role\": \"user\",\n      \"content\": \"Test note: delivery on Tuesday, 18 boxes, code LIMOEN-47. Reply with the code only.\"\n    }\n  ],\n  \"max_tokens\": 6144,\n  \"stream\": false,\n  \"chat_template_kwargs\": {\n    \"enable_thinking\": true,\n    \"reasoning_effort\": \"high\"\n  }\n}\nJSON",
         "source": "QWEN4_STRIX_HALO.md#recommended-strix-halo-recipes"
+      },
+      "context_tokens": {
+        "value": 16384,
+        "source": "QWEN4_STRIX_HALO.md#recommended-strix-halo-recipes",
+        "citation": "--ctx-size 16384"
+      },
+      "daily_run": {
+        "runtime": "daily_runtime",
+        "prompt": "Test note: delivery on Tuesday, 18 boxes, code LIMOEN-47. Reply with the code only.",
+        "expected_answer": "LIMOEN-47"
       }
     }
   ],
@@ -364,10 +410,24 @@
       "source": "QWEN4_STRIX_HALO.md#which-quant-fits-my-ram",
       "citation": "32.90 GB"
     },
-    "free_disk_gb": {
-      "value": 40,
-      "source": "QWEN4_STRIX_HALO.md#run-the-offline-radeon-check",
-      "citation": "at least 40 GB free"
+    "disk_space": {
+      "manual": {
+        "download_bytes": 32934421182,
+        "expanded_runtime_bytes": 103452462,
+        "total_bytes": 35185357292
+      },
+      "helper": {
+        "download_bytes": 32934345280,
+        "runs": {
+          "radeon_check": {
+            "model_copy_bytes": 32897838496,
+            "archive_copy_bytes": 36506784,
+            "expanded_runtime_bytes": 103242374
+          }
+        },
+        "total_with_reflink_bytes": 35185071302,
+        "total_with_full_copy_bytes": 68119416582
+      }
     },
     "command": "./llama-b13023/llama-server \\\n  -m qwen4-35b-a3b-gguf/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf \\\n  --alias qwen4-check --offline --host 127.0.0.1 --port 8080 \\\n  --device Vulkan0 --gpu-layers all --fit off --ctx-size 2048 --parallel 1 \\\n  --batch-size 256 --ubatch-size 128 --jinja --load-mode mmap --lazy-mode on -ot per_layer_token_embd=CPU \\\n  --cache-ram 0 --no-mmproj --no-webui --spec-type none \\\n  --reasoning off --temp 0.7 --top-p 0.80 --top-k 20 --min-p 0 \\\n  --presence-penalty 1.5 --repeat-penalty 1.0",
     "command_source": "QWEN4_STRIX_HALO.md#thinking-and-sampling",
@@ -468,7 +528,8 @@
     "bytes": 36506784,
     "sha256": "9ba95dc6ab2ee30011d1c7c640587c7be82bf4b94cd531cb363651a0f7e0d893",
     "source": "https://github.com/ggml-org/llama.cpp/releases/tag/b12992",
-    "download_gb": 0.04
+    "download_gb": 0.04,
+    "expanded_bytes": 103242374
   },
   "download_hosts": {
     "gguf": [
@@ -491,7 +552,8 @@
     "sha256": "b798b2289dd9c1e9647a8749f37e5f92f224916fd1d82fa24160bcd0936e35f9",
     "source": "https://github.com/ggml-org/llama.cpp/releases/tag/b13023",
     "build": "b13023-7258196bf",
-    "download_gb": 0.04
+    "download_gb": 0.04,
+    "expanded_bytes": 103452462
   },
   "linux_check_supported_ram": [
     "64",
@@ -501,5 +563,6 @@
   "file_size_gb": {
     "bytes_per_gb": 1000000000,
     "decimal_places": 2
-  }
+  },
+  "disk_headroom_bytes": 2147483648
 }

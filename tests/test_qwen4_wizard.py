@@ -4,6 +4,7 @@ from contextlib import contextmanager, redirect_stdout
 import hashlib
 from http.client import HTTPConnection
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+import inspect
 import io
 import json
 import os
@@ -11,6 +12,8 @@ from pathlib import Path
 import select
 import shutil
 import signal
+import socket
+import stat
 import subprocess
 import tarfile
 import sys
@@ -19,12 +22,36 @@ from threading import Thread
 import time
 import unittest
 from unittest.mock import patch
+from urllib.error import HTTPError
 from urllib.parse import urlsplit
 from urllib.request import HTTPSHandler, ProxyHandler, Request, build_opener
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 import qwen4_wizard as wizard
+
+
+def fixture_lstat(path, original, ancestors):
+    info = original(path)
+    if str(path) in ancestors and info.st_uid == os.getuid() and stat.S_ISDIR(info.st_mode):
+        return os.stat_result((info.st_mode & ~stat.S_IWGRP, *info[1:]))
+    return info
+
+
+@contextmanager
+def temporary_work_root():
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        # A group-shared scratch directory may contain the isolated fixture.
+        # Only simulate modes outside the fixture; its own directories stay real.
+        original = Path.lstat
+        ancestors = {str(path) for path in root.parents}
+
+        def lstat(path):
+            return fixture_lstat(path, original, ancestors)
+
+        with patch.object(Path, "lstat", lstat):
+            yield root
 
 
 @contextmanager
@@ -97,7 +124,8 @@ class HttpTests(unittest.TestCase):
             ("download", b'{"ram":"32","goal":"chat"}', 422),
             ("download", b'{"ram":"128","goal":"chat"}', 422),
             ("start", b'{"ram":"128","goal":"code"}', 422),
-            ("daily", b'{"ram":"128","goal":"code"}', 422),
+            ("daily", b'{"ram":"64","goal":"code"}', 422),
+            ("daily", b'{"ram":"128","goal":"chat"}', 422),
             ("start", b'{"ram":"192","goal":"documents"}', 422),
             ("download", b'{"ram":"128","goal":["code"]}', 422),
             ("download", b'{"ram":"64","goal":"../code"}', 422),
@@ -215,8 +243,7 @@ class DownloadTests(unittest.TestCase):
         self.assertEqual(hits, ["huggingface.co", "huggingface.co", "unexpected.example"])
 
     def test_private_folder_and_partial_links(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            root = Path(tmp)
+        with temporary_work_root() as root:
             target = root / "outside"
             target.mkdir(mode=0o700)
             link = root / "link"
@@ -247,11 +274,29 @@ class DownloadTests(unittest.TestCase):
                     part.unlink()
             self.assertEqual(original.read_bytes(), b"fixture")
 
+    def test_only_the_chosen_folder_can_be_created(self):
+        with temporary_work_root() as root:
+            missing = root / "missing"
+            with self.assertRaises(wizard.WizardError) as caught:
+                wizard.safe_folder(missing / "nested" / "chosen", create=True)
+            self.assertEqual(caught.exception.code, "folder-parent-missing")
+            self.assertEqual(str(caught.exception), wizard.COPY["errors"]["folder-parent-missing"])
+            self.assertFalse(missing.exists())
+            shared = root / "shared"
+            shared.mkdir()
+            shared.chmod(0o770)
+            with self.assertRaises(wizard.WizardError) as caught:
+                wizard.safe_folder(shared / "chosen", create=True)
+            self.assertEqual(caught.exception.code, "folder-ancestor")
+            self.assertFalse((shared / "chosen").exists())
+            chosen = root / "chosen"
+            self.assertEqual(wizard.safe_folder(chosen, create=True), chosen)
+            self.assertEqual(stat.S_IMODE(chosen.stat().st_mode), 0o700)
+
     def test_rejected_runtime_never_reaches_version_probe(self):
         profile = wizard.PROFILES["q4-start"]
         for invalid in ("pin", "symlink", "absolute", "parent", "escape"):
-            with self.subTest(invalid=invalid), tempfile.TemporaryDirectory() as tmp:
-                folder = Path(tmp)
+            with self.subTest(invalid=invalid), temporary_work_root() as folder:
                 model = wizard.model_folder(folder, profile["radeon_check"]["model_dir"], create=True)
                 for artifact in wizard.check.TEXT:
                     (model / artifact.name).write_bytes(b"fixture")
@@ -393,7 +438,7 @@ class Handler(BaseHTTPRequestHandler):
         assert self.path == "/v1/chat/completions"
         request = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
         assert request["model"] == alias and request["stream"]
-        if alias == "qwen4-tuned":
+        if alias in {"qwen4-tuned", "qwen4-q8-code"}:
             assert request["chat_template_kwargs"] == {"enable_thinking": False}
         while (work / "hold").exists():
             time.sleep(0.10)
@@ -435,7 +480,8 @@ with HTTPServer(("127.0.0.1", port), Handler) as server:
     print(f"loading model '{arg('-m')}'")
     gpu_log()
     if "b13023" in sys.argv[0]:
-        assert alias == "qwen4-tuned" and ctx == 33792
+        assert ctx == {"qwen4-tuned": 33792, "qwen4-q8-code": 16384}[alias]
+        assert arg("--reasoning") == {"qwen4-tuned": "off", "qwen4-q8-code": "on"}[alias]
         assert arg("--spec-draft-n-max") == "2"
         print(f"loading draft model '{arg('--spec-draft-model')}'")
         assert Path(arg("--spec-draft-model")).is_file()
@@ -484,13 +530,13 @@ class LifecycleTests(unittest.TestCase):
 
             shutil.copytree(ROOT / "data/qwen4_wizard", root / "data/qwen4_wizard")
             data = json.loads((ROOT / "data/qwen4_recipes.json").read_text())
-            profile = data["recipes"][1]
-            for name in profile["artifacts"]:
-                directory = elected / profile["artifact_dirs"][name]
-                directory.mkdir(mode=0o700, exist_ok=True)
-                contents = name.encode()
-                (directory / name).write_bytes(contents)
-                data["artifacts"][name].update(bytes=len(contents), sha256=hashlib.sha256(contents).hexdigest())
+            for profile in data["recipes"][1:]:
+                for name in profile["artifacts"]:
+                    directory = elected / profile["artifact_dirs"][name]
+                    directory.mkdir(mode=0o700, exist_ok=True)
+                    contents = name.encode()
+                    (directory / name).write_bytes(contents)
+                    data["artifacts"][name].update(bytes=len(contents), sha256=hashlib.sha256(contents).hexdigest())
             for key in ("self_test_runtime", "daily_runtime"):
                 pin = data[key]
                 archive = elected / pin["name"]
@@ -498,15 +544,25 @@ class LifecycleTests(unittest.TestCase):
                 pin.update(bytes=archive.stat().st_size, sha256=hashlib.sha256(archive.read_bytes()).hexdigest())
             (root / "data/qwen4_recipes.json").write_text(json.dumps(data))
             (root / "scripts").mkdir()
-            shutil.copy(ROOT / "scripts/qwen4_wizard.py", root / "scripts")
-            # Substitute only host memory and the local fixture's payload pins.
-            fixture = {name: data["artifacts"][name] for name in profile["artifacts"]}
+            self.assertEqual(wizard.DAILY_PORT, 8080)
+            with socket.socket() as listener:
+                listener.bind(("127.0.0.1", 0))
+                daily_port = listener.getsockname()[1]
+                launcher = (ROOT / "scripts/qwen4_wizard.py").read_text()
+                (root / "scripts/qwen4_wizard.py").write_text(
+                    launcher.replace("DAILY_PORT = 8080", f"DAILY_PORT = {daily_port}", 1))
+            names = [item.name for item in (*wizard.check.TEXT, wizard.check.MTP)]
+            fixture = {name: data["artifacts"][name] for name in names}
             source = (ROOT / "scripts/check_qwen4.py").read_text()
             (root / "scripts/check_qwen4.py").write_text(source + (
                 "\nmeminfo = lambda: {'MemTotal': 120 * GIB, 'MemAvailable': 110 * GIB}\n"
                 f"pins = {fixture!r}\n"
                 "TEXT = tuple(Artifact(a.name, pins[a.name]['bytes'], pins[a.name]['sha256']) for a in TEXT)\n"
                 "MTP = Artifact(MTP.name, pins[MTP.name]['bytes'], pins[MTP.name]['sha256'])\n"
+                f"\n{inspect.getsource(fixture_lstat)}\n"
+                f"ancestors = {set(map(str, root.parents))!r}\n"
+                "original_lstat = Path.lstat\n"
+                "Path.lstat = lambda path: fixture_lstat(path, original_lstat, ancestors)\n"
             ))
             env = {**os.environ, "PATH": f"{root}:{os.environ['PATH']}",
                    "SSLKEYLOGFILE": str(outside_cache / "tls.log")}
@@ -534,20 +590,28 @@ class LifecycleTests(unittest.TestCase):
                 parsed = urlsplit(origin_and_token)
                 origin = f"http://{parsed.netloc}"
 
-                def invoke(route, post=False, goal="documents"):
+                def invoke(route, post=False, goal="documents", conflict=False):
                     body = json.dumps({"ram": "128", "goal": goal}).encode() if post else None
                     client = build_opener(ProxyHandler({}))
-                    with client.open(Request(origin_and_token + route, data=body,
-                                             headers={"Origin": origin, "Content-Type": "application/json"}), timeout=5) as response:
+                    request = Request(origin_and_token + route, data=body,
+                                      headers={"Origin": origin, "Content-Type": "application/json"})
+                    if conflict:
+                        with self.assertRaises(HTTPError) as caught:
+                            client.open(request, timeout=5)
+                        with caught.exception as response:
+                            self.assertEqual(response.code, 409)
+                            return json.load(response)
+                    with client.open(request, timeout=5) as response:
                         return json.load(response)
 
                 def until_phase(phase):
                     end = time.monotonic() + 8
                     while time.monotonic() < end:
                         state = invoke("state")
-                        if state["phase"] == phase and not state["busy"]:
+                        if state["phase"] == phase and state["busy"] == (phase == "running"):
                             return state
-                        self.assertNotEqual(state["phase"], "error", state)
+                        if phase != "error":
+                            self.assertNotEqual(state["phase"], "error", state)
                         time.sleep(0.03)
                     self.fail(f"Timed out waiting for {phase}")
 
@@ -567,6 +631,18 @@ class LifecycleTests(unittest.TestCase):
                         time.sleep(0.02)
                     self.assertTrue(runtime_mark.exists())
 
+                archive = elected / data["daily_runtime"]["name"]
+                part = archive.with_name(archive.name + ".part")
+                good_archive = archive.read_bytes()
+                archive.unlink()
+                part.write_bytes(bytes(len(good_archive)))
+                invoke("download", True)
+                self.assertEqual(until_phase("error")["file"], part.name)
+                self.assertTrue(part.exists())
+                self.assertFalse(archive.exists())
+                part.unlink()
+                archive.write_bytes(good_archive)
+
                 invoke("download", True)
                 until_phase("verified")
                 invoke("start", True)
@@ -581,22 +657,47 @@ class LifecycleTests(unittest.TestCase):
                 assert_runtime_closed()
 
                 runtime_mark.unlink()
-                invoke("daily", True)
-                daily = until_phase("answered")
-                self.assertEqual(daily["answer"], "LIMOEN-47")
-                self.assertEqual(daily["gpu"]["mtp_draft"]["offloaded"], 41)
-                assert_runtime_closed()
+                with socket.socket() as occupied:
+                    occupied.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+                    occupied.bind(("127.0.0.1", daily_port))
+                    occupied.listen()
+                    invoke("daily", True)
+                    self.assertEqual(until_phase("error")["code"], "daily-port")
+                    self.assertFalse(runtime_mark.exists())
+
+                for goal, alias in (("documents", "qwen4-tuned"), ("code", "qwen4-q8-code")):
+                    with self.subTest(goal=goal):
+                        invoke("daily", True, goal=goal)
+                        daily = until_phase("running")
+                        self.assertEqual(daily["answer"], "LIMOEN-47")
+                        self.assertEqual(daily["gpu"]["mtp_draft"]["offloaded"], 41)
+                        self.assertEqual(daily["port"], daily_port)
+                        self.assertEqual(daily["url"], f"http://127.0.0.1:{daily_port}")
+                        key_file = Path(daily["api_key_file"])
+                        self.assertTrue(key_file.is_relative_to(elected))
+                        self.assertEqual(stat.S_IMODE(key_file.stat().st_mode), 0o600)
+                        self.assertNotIn(key_file.read_text(), json.dumps(daily))
+                        reply = wizard.check.chat(("127.0.0.1", daily_port), "llamacpp", "Another request",
+                                                  128, key_file.read_text(), llama_alias=alias,
+                                                  chat_template_kwargs={"enable_thinking": False})
+                        self.assertEqual(reply.text, "A repeated sample.")
+                        duplicate = invoke("daily", True, goal=goal, conflict=True)
+                        self.assertEqual((duplicate["phase"], duplicate["notice"]), ("running", "daily-busy"))
+                        self.assertEqual(invoke("stop", True)["phase"], "stopped")
+                        assert_runtime_closed()
+                        self.assertFalse(key_file.exists())
+                        runtime_mark.unlink()
 
                 hold.touch()
-                runtime_mark.unlink()
                 invoke("start", True)
                 wait_for_runtime()
                 self.assertEqual(invoke("stop", True)["phase"], "stopped")
                 assert_runtime_closed()
 
+                hold.unlink()
                 runtime_mark.unlink()
                 invoke("daily", True)
-                wait_for_runtime()
+                until_phase("running")
                 info = json.loads(runtime_mark.read_text())
                 os.kill(info["worker"], signal.SIGSTOP)
                 proc.send_signal(signal.SIGINT)
@@ -610,7 +711,8 @@ class LifecycleTests(unittest.TestCase):
             finally:
                 if proc.poll() is None:
                     proc.terminate()
-                proc.communicate(timeout=8)
+                _, terminal = proc.communicate(timeout=8)
+            self.assertIn(f"File: {part.name}\n", terminal.decode())
 
 
 MANUAL_FIXTURE = r"""#!/usr/bin/env python3

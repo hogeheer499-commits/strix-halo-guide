@@ -97,9 +97,10 @@ SPEED_PROMPT = (
 class CheckError(Exception):
     """A failure with an actionable diagnostic and a safe result code."""
 
-    def __init__(self, code: str, message: str):
+    def __init__(self, code: str, message: str, *, filename: str | None = None):
         super().__init__(message)
         self.code = code
+        self.filename = filename
 
 
 class ApiError(CheckError):
@@ -159,8 +160,8 @@ def memory_gate(host: dict, model_bytes: int, resident: bool = False) -> None:
 
 
 @contextmanager
-def model_lock(folder: Path, prepare: bool):
-    if prepare:
+def model_lock(folder: Path, prepare: bool, *, create: bool = True):
+    if prepare and create:
         folder.mkdir(parents=True, exist_ok=True)
     if not folder.is_dir():
         raise CheckError("missing-part", f"Missing {TEXT[0].name} in the model directory. Run --prepare first.")
@@ -192,7 +193,8 @@ def verify_file(path: Path, artifact: Artifact) -> None:
         for block in iter(lambda: handle.read(4 * CHUNK), b""):
             digest.update(block)
     if digest.hexdigest() != artifact.sha256:
-        raise CheckError("part-hash", f"SHA-256 mismatch for {path.name}. Move that file aside and run --prepare again.")
+        raise CheckError("part-hash", f"SHA-256 mismatch for {path.name}. Move that file aside and run --prepare again.",
+                         filename=path.name)
 
 
 class HttpsRedirect(HTTPRedirectHandler):
@@ -420,14 +422,14 @@ def llama_model_gpu(log: str, role: str) -> dict:
     return result
 
 
-def llama_gpu(log: str, mtp_folder: Path | None = None) -> dict:
+def llama_gpu(log: str, mtp_folder: Path | None = None, *, target_name: str = TEXT[0].name) -> dict:
     if failure := llama_failure(log):
         raise failure
     scope = "Full GPU layer offload reported by llama-server for Radeon 8060S RADV"
     if mtp_folder is None:
         return {"scope": scope, **llama_model_gpu(log, "target")}
     loads = list(re.finditer(r"\bloading (model|draft model) '([^\r\n]+)'\s*$", log, re.M))
-    expected = [("model", str(mtp_folder / TEXT[0].name)), ("draft model", str(mtp_folder / MTP.name))]
+    expected = [("model", str(mtp_folder / target_name)), ("draft model", str(mtp_folder / MTP.name))]
     if [load.groups() for load in loads] != expected:
         raise CheckError("mtp", "The log does not identify separate loads of the verified target and MTP draft files.")
     target, draft = loads

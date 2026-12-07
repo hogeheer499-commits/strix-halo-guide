@@ -70,6 +70,7 @@
         <p data-copy="download_existing"></p>
         <p id="download-models"></p>
         <ul id="download-runtimes"></ul>
+        <p id="private-copy"></p>
         <p id="q8-check" data-copy="q8_check" hidden></p>
         <div class="actions">
           <button type="button" id="download-start" data-copy="download_start"></button>
@@ -78,20 +79,17 @@
       </section>
       <section id="server" hidden>
         <h2 data-copy="server_title"></h2>
-        <p id="private-copy"></p>
         <div id="radeon-run" hidden>
           <p data-copy="test_runtime"></p>
           <button type="button" id="start" aria-describedby="check-hint"></button>
           <p id="check-hint"></p>
         </div>
         <div id="daily-run" hidden>
-          <h3 data-copy="docs_title"></h3>
-          <p data-copy="daily_hint"></p>
           <button type="button" id="daily-start" data-copy="daily_button"></button>
         </div>
+        <p id="job-status" class="status" role="status" aria-atomic="true"></p>
         <button type="button" id="stop" data-copy="server_stop"></button>
       </section>
-      <p id="job-status" class="status" role="status" aria-atomic="true"></p>
       <section id="daily" hidden>
         <h2 data-copy="manual_title"></h2>
         <p data-copy="manual_workdir"></p>
@@ -110,7 +108,8 @@
       </section>
       <section id="connect" hidden>
         <h2 data-copy="connect_title"></h2>
-        <p data-copy="connect_intro"></p>
+        <p id="connect-intro"></p>
+        <p id="connect-restart" data-copy="connect_restart" hidden></p>
         <pre id="config"><code></code></pre>
         <button type="button" id="copy-config" data-copy="connect_copy"></button>
         <p id="config-status" role="status"></p>

@@ -17,6 +17,7 @@ import secrets
 import shlex
 import shutil
 import signal
+import socket
 import stat
 import subprocess
 import sys
@@ -45,6 +46,7 @@ STATIC = {
     "style.css": ("style.css", "text/css; charset=utf-8"),
 }
 LOOPBACK = "127.0.0.1"
+DAILY_PORT = 8080
 JOB_PREFIX = ".qwen4-job-"
 FICLONE = 0x40049409
 PR_SET_CHILD_SUBREAPER = 36
@@ -90,9 +92,10 @@ def plan(ram, goal):
 def safe_folder(folder, *, create=False):
     """Require a private work directory and ancestors other users cannot replace."""
     for parent in reversed(folder.parents):
-        if create:
-            parent.mkdir(mode=0o700, exist_ok=True)
-        mode = parent.lstat()
+        try:
+            mode = parent.lstat()
+        except FileNotFoundError as exc:
+            raise problem("folder-parent-missing") from exc
         if (not stat.S_ISDIR(mode.st_mode) or mode.st_uid not in {0, os.getuid()}
                 or (mode.st_mode & 0o022 and not mode.st_mode & stat.S_ISVTX)):
             raise problem("folder-ancestor")
@@ -189,7 +192,7 @@ def download(folder, profile):
     files = list(download_files(folder, profile, create=True))
     with ExitStack() as locks:
         for directory in sorted({directory for directory, *_ in files} - {folder}):
-            locks.enter_context(check.model_lock(directory, True))
+            locks.enter_context(check.model_lock(directory, True, create=False))
         remaining = 0
         for directory, artifact, _, _ in files:
             target = directory / artifact.name
@@ -198,10 +201,11 @@ def download(folder, profile):
                 if check.file_size(target) is None:
                     part = target.with_name(target.name + ".part")
                     remaining += max(0, artifact.size - (check.file_size(part) or 0))
-            except check.CheckError:
-                print(COPY["terminal"]["file"].format(file=artifact.name), file=sys.stderr, flush=True)
+            except check.CheckError as exc:
+                print(COPY["terminal"]["file"].format(file=exc.filename or artifact.name),
+                      file=sys.stderr, flush=True)
                 raise
-        required = remaining + 2 * check.GIB
+        required = remaining + DATA["disk_headroom_bytes"]
         if remaining and shutil.disk_usage(folder).free < required:
             raise problem("disk-space", size=f"{required / 1e9:.2f}")
         for directory, artifact, url, kind in files:
@@ -210,8 +214,9 @@ def download(folder, profile):
                 with redirect_stderr(io.StringIO()):
                     check.fetch_file(directory, artifact, PinnedDownload(url, DATA["download_hosts"][kind]),
                                      private_partial=True)
-            except check.CheckError:
-                print(COPY["terminal"]["file"].format(file=artifact.name), file=sys.stderr, flush=True)
+            except check.CheckError as exc:
+                print(COPY["terminal"]["file"].format(file=exc.filename or artifact.name),
+                      file=sys.stderr, flush=True)
                 raise
 
 
@@ -351,6 +356,15 @@ def self_test(folder, profile, staging):
 
 
 def daily_run(folder, profile, staging):
+    try:
+        with socket.socket() as listener:
+            listener.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+            listener.bind((LOOPBACK, DAILY_PORT))
+    except OSError as exc:
+        if exc.errno == errno.EADDRINUSE:
+            raise problem("daily-port") from exc
+        raise
+
     settings = profile["daily_run"]
     key = settings["runtime"]
     runtime = prepare_runtime(folder, staging, key)
@@ -380,6 +394,7 @@ def daily_run(folder, profile, staging):
     alias = command[command.index("--alias") + 1]
     ctx = profile["context_tokens"]["value"]
     port_index = command.index("--port") + 1
+    target_name = Path(command[command.index("-m") + 1]).name
 
     def for_port(port):
         args = command.copy()
@@ -387,24 +402,37 @@ def daily_run(folder, profile, staging):
         return [*args, "--verbosity", "4"]
 
     emit("starting")
-    with check.deadline(900) as done:
-        with check.ready_llama(str(runtime), staging, 0, True, env,
-                               server_owner=worker_server, command_for_port=for_port) as (port, log, logs, _, process):
-            check.llama_gpu(log, staging)
-            address = LOOPBACK, port
-            props = check.api_json(address, "/props", api_key=api_key)
-            if (props.get("model_alias") != alias or props.get("total_slots") != 1
-                    or check.field(props, "default_generation_settings").get("n_ctx") != ctx):
-                raise problem("context")
-            if check.meminfo().get("MemAvailable", 0) < 8 * check.GIB:
-                raise problem("memory")
-            reply = check.chat(address, "llamacpp", settings["prompt"], check.OUTPUT_TOKENS,
-                               api_key, llama_alias=alias, chat_template_kwargs={"enable_thinking": False})
-            gpu = check.llama_gpu(check.read_log(logs), staging)
-            if process.poll() is not None or reply.text.strip() != settings["expected_answer"]:
-                raise problem("first-answer")
-        done()
-    emit("answered", answer=reply.text, gpu=gpu)
+    try:
+        with ExitStack() as server:
+            with check.deadline(900) as done:
+                port, log, logs, _, process = server.enter_context(
+                    check.ready_llama(str(runtime), staging, DAILY_PORT, True, env,
+                                      server_owner=worker_server, command_for_port=for_port))
+                check.llama_gpu(log, staging, target_name=target_name)
+                address = LOOPBACK, port
+                props = check.api_json(address, "/props", api_key=api_key)
+                if (props.get("model_alias") != alias or props.get("total_slots") != 1
+                        or check.field(props, "default_generation_settings").get("n_ctx") != ctx):
+                    raise problem("context")
+                if check.meminfo().get("MemAvailable", 0) < 8 * check.GIB:
+                    raise problem("memory")
+                reply = check.chat(address, "llamacpp", settings["prompt"], check.OUTPUT_TOKENS,
+                                   api_key, llama_alias=alias, chat_template_kwargs={"enable_thinking": False})
+                gpu = check.llama_gpu(check.read_log(logs), staging, target_name=target_name)
+                if process.poll() is not None or reply.text.strip() != settings["expected_answer"]:
+                    raise problem("first-answer")
+                key_file = staging / "api-key"
+                with os.fdopen(os.open(key_file, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), "w") as key:
+                    key.write(api_key)
+                done()
+            emit("running", url=f"http://{LOOPBACK}:{port}", port=port,
+                 api_key_file=str(key_file), answer=reply.text, gpu=gpu)
+            process.wait()
+            raise problem("daily-exit")
+    except check.CheckError as exc:
+        if exc.code == "port":
+            raise problem("daily-port") from exc
+        raise
 
 
 def emit(phase, **details):
@@ -416,7 +444,7 @@ def run_worker(action, folder, profile, staging):
         safe_folder(folder)
         safe_folder(staging)
         emit("downloading" if action == "download" else "verifying-start")
-        with check.model_lock(folder, True):
+        with check.model_lock(folder, True, create=False):
             if action == "download":
                 download(folder, profile)
                 emit("verified")
@@ -426,7 +454,8 @@ def run_worker(action, folder, profile, staging):
                 daily_run(folder, profile, staging)
     except check.CheckError as exc:
         print(terminal_error(exc), file=sys.stderr, flush=True)
-        emit("error", code=exc.code)
+        details = {"file": exc.filename} if exc.filename else {}
+        emit("error", code=exc.code, **details)
         return 1
     except (OSError, ValueError, RuntimeError, tarfile.TarError, subprocess.SubprocessError):
         print(problem("operation"), file=sys.stderr, flush=True)
@@ -474,7 +503,7 @@ class Job:
         events = data[:data.rfind("\n") + 1].splitlines()
         default_phase = "downloading" if self.action == "download" else "verifying-start"
         update = json.loads(events[-1]) if events else {"phase": default_phase}
-        if exited and update.get("phase") not in {"verified", "passed", "answered", "error"}:
+        if exited and update.get("phase") not in {"verified", "passed", "error"}:
             update = {"phase": "error", "code": "operation"}
         return {"busy": not exited, "profile": self.profile, "ram": self.ram, "goal": self.goal, **update}
 
@@ -559,7 +588,7 @@ class Wizard:
             if action in START_ACTIONS and not PROFILES[profile].get(START_ACTIONS[action]):
                 return 422, {"phase": "error", "code": "unsupported"}
             if current["busy"]:
-                return 409, current
+                return 409, {**current, "notice": "daily-busy"} if action == "daily" else current
             self.job = Job(action, self.folder, profile, body["ram"], body["goal"])
             return 202, self.state()
 
