@@ -495,12 +495,12 @@ def llama_command(runtime: str, folder: Path, port: int, mtp: bool) -> list[str]
         "--ctx-size", str(CTX), "--parallel", "1", "--batch-size", "256", "--ubatch-size", "128",
         "--load-mode", "mmap", "--lazy-mode", "auto", "--cache-ram", "0",
         "--no-mmproj", "--no-webui", "--no-warmup", "--no-context-shift", "--reasoning", "off",
+        "--verbosity", "4",
         "--spec-type", "draft-mtp" if mtp else "none",
     ]
     if mtp:
         command += ["--spec-draft-model", str(folder / MTP.name),
-                    "--spec-draft-device", "Vulkan0", "--spec-draft-ngl", "all",
-                    "--verbosity", "4"]
+                    "--spec-draft-device", "Vulkan0", "--spec-draft-ngl", "all"]
     return command
 
 

@@ -283,6 +283,13 @@ class ModelFilesTests(unittest.TestCase):
 
 
 class GpuTests(unittest.TestCase):
+    def test_llama_command_requests_gpu_evidence_logging_with_or_without_mtp(self):
+        for mtp in (False, True):
+            with self.subTest(mtp=mtp):
+                command = check.llama_command("llama-server", Path("models"), 52719, mtp=mtp)
+                self.assertEqual(command.count("--verbosity"), 1)
+                self.assertEqual(command[command.index("--verbosity") + 1], "4")
+
     def test_vulkan_preflight_detects_radv_and_rejects_amdvlk(self):
         with patch.object(check.shutil, "which", return_value="/usr/bin/vulkaninfo"), \
                 patch.object(check, "run_probe", return_value=VULKAN_SUMMARY):
