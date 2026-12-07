@@ -62,15 +62,18 @@ async function setup() {
     show("result", Boolean(advice));
     show("smaller-link", Boolean(advice && !profile));
     show("recipe-link", Boolean(profile));
-    show("command", Boolean(profile));
     show("model-files", Boolean(profile));
     show("discussions", Boolean(profile && !measured));
-    show("copy-command", Boolean(profile));
     show("download", automatic);
-    show("server", automatic);
-    show("connect", automatic && data.opencode.includes(profile?.id));
-    text("copy-status", "");
+    const radeonCheck = automatic && Boolean(profile?.radeon_check);
+    const config = data.opencode?.[profile?.id]?.config;
+    show("server", radeonCheck);
+    show("download-runtime", radeonCheck);
+    show("q8-check", automatic && !radeonCheck);
+    show("daily", Boolean(profile));
+    show("connect", Boolean(config));
     text("config-status", "");
+    if (config) byId("config").firstElementChild.textContent = JSON.stringify(config, null, 2);
     if (advice) {
       text("evidence", measured ? data.labels.measured : data.labels.starting_point);
       text("advice", advice.text + (goal.value === "code" && advice.code_note ? " " + advice.code_note : ""));
@@ -85,38 +88,43 @@ async function setup() {
       byId("recipe-facts").replaceChildren(...details);
       const files = (profile?.artifacts || []).map((name) => {
         const item = document.createElement("li");
-        item.textContent = name;
+        const directory = profile.artifact_dirs?.[name];
+        item.textContent = directory ? `${directory}/${name}` : name;
         return item;
       });
       byId("file-list").replaceChildren(...files);
-      text("recipe-note", profile?.backend === "ollama"
-        ? [profile.result_text, copy.ollama_manual].join(" ") : (profile?.result_text || ""));
-      byId("command").firstElementChild.textContent = profile?.command || "";
+      text("recipe-note", profile?.result_text || "");
+      if (profile) {
+        const gguf = profile.backend === "llamacpp";
+        text("workdir", machine.folder);
+        text("manual-note", gguf ? copy.manual_gguf : copy.manual_ollama);
+        show("runtime-link", gguf);
+        if (gguf) byId("runtime-link").href = profile.runtime_source;
+        byId("preparation").replaceChildren(...(profile.preparation || []).map(commandBlock));
+        byId("command").replaceChildren(commandBlock({ command: profile.command }));
+        byId("first-request").replaceChildren(commandBlock(profile.first_request));
+      }
       if (automatic) {
-        const bytes = profile.artifacts.reduce((sum, name) => sum + data.artifacts[name].bytes, 0);
+        let bytes = profile.artifacts.reduce((sum, name) => sum + data.artifacts[name].bytes, 0);
+        if (radeonCheck) bytes += data.self_test_runtime.bytes;
         text("download-size", format(copy.download_intro, {
-          size: fileSize(profile.download_gb.value), minutes: Math.round(bytes * 8 / 100_000_000 / 60),
+          size: fileSize(bytes / 1e9), minutes: Math.round(bytes * 8 / 100_000_000 / 60),
         }));
-        byId("runtime-link").href = profile.runtime_source;
       }
     }
     renderStatus();
   }
 
   function renderStatus() {
-    const { phase, code, busy, opencode, tok_s } = current;
+    const { phase, code, busy, tok_s } = current;
     const same = current.profile === profile?.id || !current.profile;
     const waiting = changing || busy === true;
-    const copyable = same && Boolean(opencode);
     ram.disabled = waiting;
     goal.disabled = waiting;
     byId("download-start").disabled = waiting;
     byId("start").disabled = waiting;
     byId("pause").disabled = changing || !same || !["downloading", "checking"].includes(phase);
-    byId("stop").disabled = changing || !same || !["starting", "running", "verifying-start"].includes(phase);
-    byId("copy-config").disabled = !copyable;
-    show("config", copyable);
-    byId("config").firstElementChild.textContent = copyable ? JSON.stringify(opencode, null, 2) : "";
+    byId("stop").disabled = changing || !same || !["starting", "verifying-start"].includes(phase);
     const message = phase === "error" ? (copy.errors[code] || copy.errors.operation)
       : format(copy.phases[phase] || "", { tok_s });
     if (byId("job-status").textContent !== (same ? message : "")) text("job-status", same ? message : "");
@@ -169,10 +177,37 @@ async function setup() {
   async function copyToClipboard(value, status) {
     try {
       await navigator.clipboard.writeText(value);
-      text(status, copy.copied);
+      status.textContent = copy.copied;
     } catch {
-      text(status, copy.copy_failed);
+      status.textContent = copy.copy_failed;
     }
+  }
+
+  function commandBlock(step) {
+    const block = document.createElement("div");
+    if (step.text) {
+      const instructions = document.createElement("p");
+      instructions.textContent = step.text;
+      block.append(instructions);
+    }
+    const pre = document.createElement("pre");
+    const code = document.createElement("code");
+    code.textContent = step.command;
+    pre.append(code);
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = copy.copy_command;
+    const status = document.createElement("p");
+    status.setAttribute("role", "status");
+    button.addEventListener("click", () => copyToClipboard(step.command, status));
+    block.append(pre, button, status);
+    if (step.source) {
+      const link = document.createElement("a");
+      link.href = data.links.guide + "#" + step.source.split("#")[1];
+      link.textContent = copy.manual_source;
+      block.append(link);
+    }
+    return block;
   }
 
   ram.addEventListener("change", select);
@@ -181,8 +216,8 @@ async function setup() {
   byId("pause").addEventListener("click", () => act("pause"));
   byId("start").addEventListener("click", () => act("start"));
   byId("stop").addEventListener("click", () => act("stop"));
-  byId("copy-command").addEventListener("click", () => copyToClipboard(profile.command, "copy-status"));
-  byId("copy-config").addEventListener("click", () => copyToClipboard(byId("config").textContent, "config-status"));
+  byId("copy-config").addEventListener("click", () => copyToClipboard(
+    byId("config").textContent, byId("config-status")));
   select();
   show("setup", true);
   show("load-status", false);

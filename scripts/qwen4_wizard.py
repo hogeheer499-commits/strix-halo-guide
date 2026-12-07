@@ -4,23 +4,23 @@
 from __future__ import annotations
 
 import argparse
-from contextlib import suppress
-from copy import deepcopy
+from contextlib import nullcontext, redirect_stdout, suppress
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
 import os
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 import re
 import secrets
-import shlex
 import shutil
 import signal
-import socket
+import stat
 import subprocess
 import sys
+import tarfile
 import tempfile
 from threading import Lock
-import time
+from urllib.parse import urlsplit
+from urllib.request import ProxyHandler, Request, build_opener
 
 import check_qwen4 as check
 
@@ -36,7 +36,6 @@ STATIC = {
     "style.css": ("style.css", "text/css; charset=utf-8"),
 }
 LOOPBACK = "127.0.0.1"
-LOAD_PATTERN = re.compile(r"\bloading (model|draft model) '([^\r\n]+)'\s*$", re.M)
 
 
 def plan(ram, goal):
@@ -50,179 +49,210 @@ def plan(ram, goal):
     return profile
 
 
+def safe_folder(folder, *, create=False):
+    """Require a private work directory and ancestors other users cannot replace."""
+    for parent in reversed(folder.parents):
+        if create:
+            parent.mkdir(mode=0o700, exist_ok=True)
+        mode = parent.lstat()
+        if (not stat.S_ISDIR(mode.st_mode) or mode.st_uid not in {0, os.getuid()}
+                or (mode.st_mode & 0o022 and not mode.st_mode & stat.S_ISVTX)):
+            raise check.CheckError("folder", "Choose a directory below ancestors you can trust.")
+    if create:
+        folder.mkdir(mode=0o700, exist_ok=True)
+    mode = folder.lstat()
+    if not stat.S_ISDIR(mode.st_mode) or mode.st_uid != os.getuid() or mode.st_mode & 0o077:
+        raise check.CheckError("folder", "Use a new folder or an existing folder you own with mode 0700.")
+    return folder
+
+
+def model_folder(folder, name, *, create=False):
+    if not re.fullmatch(r"[a-z0-9][a-z0-9-]*", name):
+        raise check.CheckError("artifact", "The recipe must use a plain model subdirectory name.")
+    return safe_folder(folder / name, create=create)
+
+
+def pinned_artifact(entry):
+    if (not re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9_.-]*", entry["name"])
+            or not re.fullmatch(r"[0-9a-f]{64}", entry["sha256"])
+            or type(entry["bytes"]) is not int or entry["bytes"] <= 0):
+        raise check.CheckError("artifact", "The recipe does not contain a valid artifact pin.")
+    return check.Artifact(entry["name"], entry["bytes"], entry["sha256"])
+
+
 def local_artifacts(profile):
-    artifacts = []
     for name in profile["artifacts"]:
         entry = DATA["artifacts"][name]
-        expected_url = f"https://huggingface.co/{check.REPO}/resolve/{check.REVISION}/{name}"
-        if (entry["name"] != name or entry["url"] != expected_url
-                or not re.fullmatch(r"[a-zA-Z0-9_.-]+\.gguf", name)
-                or not re.fullmatch(r"[0-9a-f]{64}", entry["sha256"])
-                or type(entry["bytes"]) is not int or entry["bytes"] <= 0):
+        artifact = pinned_artifact(entry)
+        expected = f"https://huggingface.co/{check.REPO}/resolve/{check.REVISION}/{name}"
+        if artifact.name != name or entry["url"] != expected or not name.endswith(".gguf"):
             raise check.CheckError("artifact", "The recipe does not contain a pinned GGUF artifact.")
-        artifacts.append(check.Artifact(name, entry["bytes"], entry["sha256"]))
-    return tuple(artifacts)
+        yield profile["artifact_dirs"][name], artifact, entry["url"], "gguf"
+
+
+def runtime_artifact():
+    entry = DATA["self_test_runtime"]
+    artifact = pinned_artifact(entry)
+    release = check.LLAMA_BUILD.split("-", 1)[0]
+    expected = f"https://github.com/ggml-org/llama.cpp/releases/download/{release}/{artifact.name}"
+    if artifact.name != f"llama-{release}-bin-ubuntu-vulkan-x64.tar.gz" or entry["url"] != expected:
+        raise check.CheckError("artifact", "The self-test must use the official pinned Vulkan archive.")
+    return artifact, expected, "self_test_runtime"
+
+
+def allow_download(url, hosts):
+    parsed = urlsplit(url)
+    if (parsed.scheme != "https" or parsed.hostname not in hosts
+            or parsed.netloc != parsed.hostname):
+        raise check.CheckError("download-host", "The download URL is outside the configured HTTPS hosts.")
+
+
+class PinnedDownload(check.HttpsRedirect):
+    """Supply the fixed artifact URL while retaining the checker's resume and SHA-256 handling."""
+
+    def __init__(self, url, hosts):
+        self.url = url
+        self.hosts = hosts
+        allow_download(url, hosts)
+        self.opener = build_opener(ProxyHandler({}), self)
+
+    def open(self, request, timeout):
+        return self.opener.open(Request(self.url, headers=dict(request.header_items())), timeout=timeout)
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        allow_download(newurl, self.hosts)
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
+def check_partial(path):
+    if check.file_size(path) is not None and path.lstat().st_nlink != 1:
+        raise check.CheckError("partial-link", f"{path.name} must not be a hard link.")
+
+
+def download(folder, profile):
+    files = [(model_folder(folder, name, create=True), artifact, url, kind)
+             for name, artifact, url, kind in local_artifacts(profile)]
+    if profile.get("radeon_check"):
+        files.append((folder, *runtime_artifact()))
+    remaining = 0
+    for directory, artifact, _, _ in files:
+        target = directory / artifact.name
+        partial = target.with_name(target.name + ".part")
+        check_partial(partial)
+        if check.file_size(target) is None:
+            remaining += max(0, artifact.size - (check.file_size(partial) or 0))
+    if remaining and shutil.disk_usage(folder).free < remaining + 2 * check.GIB:
+        raise check.CheckError("disk", "Allow space for the remaining downloads plus 2 GiB spare.")
+    for directory, artifact, url, kind in files:
+        with check.model_lock(directory, True) if directory != folder else nullcontext():
+            check_partial(directory / (artifact.name + ".part"))
+            check.progress(f"Checking SHA-256: {artifact.name}")
+            check.fetch_file(directory, artifact, PinnedDownload(url, DATA["download_hosts"][kind]))
+
+
+def unpack_runtime(archive, staging, dirname):
+    """Accept the release's flat directory, regular files and internal library symlinks."""
+    root = staging / dirname
+    root.mkdir(mode=0o700)
+    with tarfile.open(archive, "r:gz") as package:
+        members = {}
+        for member in package:
+            parts = PurePosixPath(member.name).parts
+            if (parts == (dirname,) and member.isdir() and member.name == dirname):
+                continue
+            if (len(parts) != 2 or parts[0] != dirname or member.name != "/".join(parts)
+                    or not re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9_.-]*", parts[1])
+                    or parts[1] in members or not (member.isfile() or member.issym())
+                    or (member.issym() and not re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9_.-]*", member.linkname))):
+                raise check.CheckError("runtime-archive", "The Vulkan archive contains an unsafe entry.")
+            members[parts[1]] = member
+        for required in ("llama-server", "libggml-vulkan.so"):
+            if required not in members or not members[required].isfile():
+                raise check.CheckError("runtime-archive", "The archive is missing the executable or Vulkan library.")
+        for name, member in members.items():
+            dest = root / name
+            if member.issym():
+                dest.symlink_to(member.linkname)
+            else:
+                with package.extractfile(member) as original, dest.open("xb") as extracted:
+                    shutil.copyfileobj(original, extracted)
+                dest.chmod(0o700 if member.mode & 0o111 else 0o600)
+        for link in root.iterdir():
+            if link.is_symlink() and (link.resolve(strict=True).parent != root or not link.is_file()):
+                raise check.CheckError("runtime-archive", "The Vulkan archive contains an invalid library link.")
+    return root / "llama-server"
+
+
+def stage_model(source, destination):
+    # A replacement of the original path cannot change this job's private name.
+    before = source.lstat()
+    if not stat.S_ISREG(before.st_mode):
+        raise check.CheckError("model-file", f"{source.name} must be a regular file.")
+    os.link(source, destination, follow_symlinks=False)
+    if not os.path.samestat(before, destination.lstat()):
+        raise check.CheckError("model-file", f"{source.name} changed while preparing the model.")
+
+
+def self_test(folder, profile):
+    model = model_folder(folder, profile["radeon_check"]["model_dir"])
+    for item in check.TEXT:
+        if check.file_size(model / item.name) is None:
+            raise check.CheckError("missing-part", f"Missing {item.name}.")
+    artifact, _, _ = runtime_artifact()
+    cached = folder / artifact.name
+    size = check.file_size(cached)
+    if size is None:
+        raise check.CheckError("missing-part", f"Missing {artifact.name}.")
+    if size != artifact.size:
+        raise check.CheckError("part-size", f"Wrong size for {artifact.name}.")
+    with check.model_lock(model, False), tempfile.TemporaryDirectory(prefix=".qwen4-check-", dir=folder) as temp:
+        staging = Path(temp)
+        archive = staging / artifact.name
+        with os.fdopen(os.open(cached, os.O_RDONLY | os.O_NONBLOCK | os.O_NOFOLLOW), "rb") as download_file:
+            if not stat.S_ISREG(os.fstat(download_file.fileno()).st_mode):
+                raise check.CheckError("runtime-archive", "The Vulkan archive must be a regular file.")
+            with archive.open("xb") as output:
+                shutil.copyfileobj(download_file, output)
+        check.verify_file(archive, artifact)
+        runtime = unpack_runtime(archive, staging, artifact.name.split("-bin-", 1)[0])
+        for item in check.TEXT:
+            stage_model(model / item.name, staging / item.name)
+        report_file = folder / f"qwen4-self-test-{secrets.token_hex(8)}.json"
+        emit("starting")
+        with redirect_stdout(sys.stderr):
+            status = check.main(["--self-test", "--llama-server", str(runtime),
+                                 "--model-dir", str(staging), "--json", str(report_file)])
+        if not report_file.is_file():
+            raise check.CheckError("operation", "The Radeon check did not leave a report.")
+        report = json.loads(report_file.read_text())
+        if status != 0 or report["status"] != "PASS":
+            raise check.CheckError(report.get("reason", "operation"), "The Radeon check failed. See the terminal.")
+        emit("passed", gpu=report["gpu"], tok_s=round(report["warm"]["decode_tps"], 2))
 
 
 def emit(phase, **details):
     print(json.dumps({"phase": phase, **details}), flush=True)
 
 
-def loopback_port():
-    while True:
-        with socket.socket() as sock:
-            sock.bind((LOOPBACK, 0))
-            port = sock.getsockname()[1]
-        if port not in check.EXCLUDED_LLAMA_PORTS:
-            return port
-
-
-def server_command(folder, profile, port, env):
-    command = shlex.split(profile["command"].replace("\\\n", ""))
-    runtime = folder / command[0]
-    version = check.run_probe([str(runtime), "--version"], env)
-    if not re.search(r"\bbuild\s+13023,\s+commit\s+7258196bf\b", version, re.I):
-        raise check.CheckError("runtime-version", "The recipe requires the pinned Vulkan build.")
-    if not runtime.resolve().with_name("libggml-vulkan.so").is_file():
-        raise check.CheckError("runtime-version", "The runtime is missing the Vulkan library beside it.")
-
-    command[0] = str(runtime)
-    for option in ("-m", "--spec-draft-model"):
-        if option in command:
-            index = command.index(option) + 1
-            model_name = Path(command[index]).name
-            if model_name not in profile["artifacts"]:
-                raise check.CheckError("artifact", "The command does not use a pinned model.")
-            command[index] = str(folder / model_name)
-    command[command.index("--port") + 1] = str(port)
-    if command[command.index("--host") + 1] != LOOPBACK or "--offline" not in command:
-        raise check.CheckError("server-listener", "The recipe must use the offline loopback server.")
-    return [*command, "--verbosity", "4"]
-
-
-def gpu_proof(log, command):
-    primary = command[command.index("-m") + 1]
-    expected = [("model", primary)]
-    if "--spec-draft-model" in command:
-        expected.append(("draft model", command[command.index("--spec-draft-model") + 1]))
-    loads = list(LOAD_PATTERN.finditer(log))
-    if [match.groups() for match in loads] != expected:
-        raise check.CheckError("gpu-device", "The server log did not identify the verified model files.")
-    if len(loads) == 1:
-        return check.llama_model_gpu(log[loads[0].end():], "target")
-    target = check.llama_model_gpu(log[loads[0].end():loads[1].start()], "target")
-    draft = check.llama_model_gpu(log[loads[1].end():], "MTP draft")
-    if "adding speculative implementation 'draft-mtp'" not in log[loads[1].end():]:
-        raise check.CheckError("mtp", "The server did not start the requested draft mode.")
-    return {**target, "mtp_draft": draft}
-
-
-def inference_check(address, key, command):
-    alias = command[command.index("--alias") + 1]
-    props = check.api_json(address, "/props", api_key=key)
-    ctx = int(command[command.index("--ctx-size") + 1])
-    if (props.get("model_alias") != alias or props.get("total_slots") != 1
-            or check.field(props, "default_generation_settings").get("n_ctx") != ctx):
-        raise check.CheckError("model-identity", "The server did not confirm the expected model and context.")
-
-    body = {
-        "model": alias,
-        "messages": [{"role": "user", "content": check.CODE_PROMPT}],
-        "max_tokens": 128,
-        "temperature": 0,
-        "seed": 47,
-        "stream": False,
-        "cache_prompt": False,
-        "chat_template_kwargs": {"enable_thinking": False},
-    }
-    with check.local_response(address, "/v1/chat/completions", body, key, timeout=120) as response:
-        raw = response.read(4 * check.CHUNK + 1)
-    if len(raw) > 4 * check.CHUNK:
-        raise check.CheckError("api-response", "The response exceeded the self-test limit.")
-    reply = check.json_object(raw)
-    choices = reply.get("choices")
-    if reply.get("model") != alias or not isinstance(choices, list) or len(choices) != 1:
-        raise check.CheckError("model-identity", "The response did not identify the expected model.")
-    choice = choices[0]
-    if not isinstance(choice, dict):
-        raise check.CheckError("api-response", "The response did not contain a valid answer.")
-    message = check.field(choice, "message")
-    answer = message.get("content")
-    if (choice.get("finish_reason") != "stop" or not isinstance(answer, str)
-            or answer.strip() != "LIMOEN-47" or message.get("tool_calls")):
-        raise check.CheckError("inference", "The model did not return the expected text.")
-    tokens = check.positive_int(check.field(reply, "usage").get("completion_tokens"), "output token count")
-    decode = check.seconds(check.field(reply, "timings").get("predicted_ms"), 1000, "decode duration")
-    return round(tokens / decode, 2)
-
-
-def serve_model(folder, profile, env):
-    key = secrets.token_urlsafe(32)
-    env["LLAMA_API_KEY"] = key
-    port = loopback_port()
-    command = server_command(folder, profile, port, env)
-    emit("starting")
-    with tempfile.NamedTemporaryFile(prefix="qwen4-server-", suffix=".log", dir=folder, delete=False) as log:
-        # Keep the runtime in the worker's process group so Pause/Stop and Ctrl+C
-        # can terminate the entire group, even during startup or inference.
-        process = None
-        try:
-            with check.deadline(300):
-                process = subprocess.Popen(command, cwd=folder, env=env, stdin=subprocess.DEVNULL,
-                                           stdout=log, stderr=subprocess.STDOUT)
-                startup = check.wait_llama(process, log, port)
-                proof = gpu_proof(startup, command)
-                rate = inference_check((LOOPBACK, port), key, command)
-                if failure := check.llama_failure(check.read_log(log)):
-                    raise failure
-            if process.poll() is not None:
-                raise check.CheckError("server-exit", "The runtime exited after the response.")
-            emit("running", tok_s=rate, gpu=proof, port=port, key=key)
-            while process.poll() is None:
-                if failure := check.llama_failure(check.read_log(log)):
-                    raise failure
-                time.sleep(0.5)
-            raise check.CheckError("server-exit", "The runtime exited.")
-        finally:
-            if process is not None:
-                stop_model(process)
-
-
-def stop_model(process):
-    if process.poll() is None:
-        process.terminate()
-        try:
-            process.wait(timeout=1)
-        except subprocess.TimeoutExpired:
-            process.kill()
-            process.wait(timeout=1)
-
-
 def run_worker(action, folder, profile):
     try:
-        artifacts = local_artifacts(profile)
-        env = check.child_env()
-        check.vulkan_preflight(env)
-        host = check.host_info()
-        size = sum(item.size for item in artifacts)
-        check.memory_gate(host, size)
-        prepare = action == "download"
-        emit("downloading" if prepare else "verifying-start")
-        # Hold an exclusive folder lock across downloads, verification and loading.
+        safe_folder(folder)
+        emit("downloading" if action == "download" else "verifying-start")
         with check.model_lock(folder, True):
-            check.verify_models(folder, artifacts, prepare, {})
-            if prepare:
+            if action == "download":
+                download(folder, profile)
                 emit("verified")
             else:
-                check.memory_gate(host, size)
-                serve_model(folder, profile, env)
+                self_test(folder, profile)
     except check.CheckError as exc:
         print(str(exc), file=sys.stderr, flush=True)
         emit("error", code=exc.code)
         return 1
-    except (OSError, ValueError, subprocess.SubprocessError) as exc:
+    except (OSError, ValueError, RuntimeError, tarfile.TarError, subprocess.SubprocessError) as exc:
         print(str(exc), file=sys.stderr, flush=True)
         emit("error", code="operation")
+        return 1
+    except KeyboardInterrupt:
         return 1
     return 0
 
@@ -238,6 +268,7 @@ class Job:
             self.process = subprocess.Popen(
                 [sys.executable, __file__, "--folder", str(folder), "--worker", action, profile],
                 stdin=subprocess.DEVNULL, stdout=self.events, start_new_session=True,
+                env={key: value for key, value in os.environ.items() if not key.startswith("LD_")},
             )
         except BaseException:
             self.events.close()
@@ -249,28 +280,20 @@ class Job:
         events = data[:data.rfind("\n") + 1].splitlines()
         default_phase = "downloading" if self.action == "download" else "verifying-start"
         update = json.loads(events[-1]) if events else {"phase": default_phase}
-        if exited and update.get("phase") not in {"verified", "error"}:
+        if exited and update.get("phase") not in {"verified", "passed", "error"}:
             update = {"phase": "error", "code": "operation"}
         return {"busy": not exited, "profile": self.profile, "ram": self.ram, "goal": self.goal, **update}
 
     def close(self):
         try:
-            check.terminate_group(self.process)
+            self.process.terminate()
+            try:
+                # The checker owns a separate server group and handles SIGTERM itself.
+                self.process.wait(timeout=5)
+            except subprocess.TimeoutExpired:
+                check.terminate_group(self.process)
         finally:
             self.events.close()
-
-
-def opencode_config(profile, update):
-    entry = (DATA["opencode"] or {}).get(profile)
-    if not entry or update.get("phase") != "running":
-        return None
-    config = deepcopy(entry["config"])
-    # Point the verified config at this session's owned, authenticated API.
-    for provider in config.get("provider", {}).values():
-        options = provider.get("options", {})
-        if re.fullmatch(r"http://127\.0\.0\.1:\d+/v1/?", options.get("baseURL", "")):
-            options.update(baseURL=f"http://{LOOPBACK}:{update['port']}/v1", apiKey=update["key"])
-    return config
 
 
 class Wizard:
@@ -286,11 +309,6 @@ class Wizard:
         if self.job is None:
             return self.last
         update = self.job.snapshot()
-        config = opencode_config(self.job.profile, update)
-        if config is not None:
-            update["opencode"] = config
-        update.pop("key", None)
-        update.pop("port", None)
         if not update["busy"]:
             self.job.close()
             self.job = None
@@ -300,13 +318,17 @@ class Wizard:
         return update
 
     def download_complete(self):
-        for artifact in local_artifacts(PROFILES[self.job.profile]):
-            paths = [self.folder / artifact.name, self.folder / (artifact.name + ".part")]
-            try:
+        profile = PROFILES[self.job.profile]
+        files = [(self.folder / name, artifact) for name, artifact, _, _ in local_artifacts(profile)]
+        if profile.get("radeon_check"):
+            files.append((self.folder, runtime_artifact()[0]))
+        try:
+            for folder, artifact in files:
+                paths = [folder / artifact.name, folder / (artifact.name + ".part")]
                 if all(check.file_size(path) != artifact.size for path in paths):
                     return False
-            except check.CheckError:
-                return False
+        except check.CheckError:
+            return False
         return True
 
     def action(self, action, body):
@@ -326,6 +348,8 @@ class Wizard:
                 return 200, self.last
             profile = plan(body.get("ram"), body.get("goal"))
             if not self.machine["gpu"] or profile is None or PROFILES[profile]["backend"] != "llamacpp":
+                return 422, {"phase": "error", "code": "unsupported"}
+            if action == "start" and not PROFILES[profile].get("radeon_check"):
                 return 422, {"phase": "error", "code": "unsupported"}
             if current["busy"]:
                 return 409, current
@@ -392,8 +416,7 @@ class Handler(BaseHTTPRequestHandler):
             file, mime = STATIC[route]
             self.send(200, (ASSETS / file).read_bytes(), mime)
         elif route == "setup":
-            data = {**DATA, "opencode": list((DATA["opencode"] or {}).keys())}
-            self.json(200, {"data": data, "copy": COPY, "machine": self.server.wizard.machine})
+            self.json(200, {"data": DATA, "copy": COPY, "machine": self.server.wizard.machine})
         elif route == "state":
             with self.server.wizard.guard:
                 result = self.server.wizard.state()
@@ -443,7 +466,7 @@ def machine_info(folder):
     except check.CheckError:
         gpu = None
     return {"gpu": gpu, "ram_gib": host["ram_gib"], "os": host["os"],
-            "free_gb": round(shutil.disk_usage(folder).free / 1e9, 1)}
+            "free_gb": round(shutil.disk_usage(folder).free / 1e9, 1), "folder": str(folder)}
 
 
 def main():
@@ -453,15 +476,22 @@ def main():
     args = parser.parse_args()
     if sys.platform != "linux" or sys.version_info < (3, 10):
         parser.error(COPY["linux_only"])
-    folder = args.folder.expanduser().resolve()
+    folder = args.folder.expanduser().absolute()
+    if ".." in folder.parts:
+        parser.error(COPY["cli_folder"])
     if args.worker:
         action, profile_id = args.worker
         profile = PROFILES.get(profile_id)
-        if action in {"download", "start"} and profile and profile["backend"] == "llamacpp":
+        if (profile and profile["backend"] == "llamacpp"
+                and (action == "download" or action == "start" and profile.get("radeon_check"))):
+            def interrupt(*_):
+                raise KeyboardInterrupt
+
+            signal.signal(signal.SIGTERM, interrupt)
             return run_worker(action, folder, profile)
         return 2
     try:
-        folder.mkdir(parents=True, exist_ok=True)
+        safe_folder(folder, create=True)
         wizard = Wizard(folder, machine_info(folder))
         with LocalServer(wizard) as server:
             print(COPY["cli_open"].format(url=server.url), flush=True)

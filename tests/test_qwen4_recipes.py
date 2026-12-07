@@ -107,5 +107,27 @@ class RecipeDataTests(unittest.TestCase):
                     self.assertTrue(source.startswith("https://"))
 
 
+    def test_document_recipe_scopes_the_32k_claim_and_links_open_code_evidence(self):
+        docs = RECIPES[1]
+        context = docs["context_tokens"]
+        self.assertIn(context["citation"], docs["command"])
+        self.assertIn(f"{context['value']:,}", docs["result_text"])
+        self.assertIn("0 of 6", docs["result_text"])
+        self.assertIn("0/6", PAGE)
+        self.assertIn("30.64 GiB", DATA["ram"]["32"]["text"])
+        self.assertIn("when fully loaded", DATA["ram"]["32"]["text"])
+        for entry in DATA["opencode"].values():
+            path = Path(entry["source"])
+            self.assertFalse(path.is_absolute())
+            self.assertNotIn("..", path.parts)
+            self.assertTrue((ROOT / path).is_file())
+
+    def test_self_test_uses_the_archive_documented_in_the_guide(self):
+        pin = DATA["self_test_runtime"]
+        self.assertIn(pin["name"], pin["url"])
+        self.assertIn(check.LLAMA_BUILD.split("-")[0], pin["url"])
+        self.assertIn(pin["sha256"], PAGE)
+
+
 if __name__ == "__main__":
     unittest.main()

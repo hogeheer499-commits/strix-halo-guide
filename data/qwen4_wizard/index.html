@@ -46,13 +46,10 @@
           <p id="recipe-note"></p>
           <dl id="recipe-facts" class="facts"></dl>
           <details id="model-files" hidden><summary data-copy="model_files"></summary><ul id="file-list"></ul></details>
-          <pre id="command" hidden><code></code></pre>
           <div class="actions">
-            <button type="button" id="copy-command" data-copy="copy_command" hidden></button>
             <a id="recipe-link" data-copy="open_recipe" hidden></a>
             <a id="smaller-link" data-copy="smaller_model" hidden></a>
           </div>
-          <p id="copy-status" role="status"></p>
           <p id="discussions" hidden><span data-copy="discussion_prefix"></span> <a id="discussion-link" data-copy="discussion_link"></a>. <span data-copy="discussion_suffix"></span></p>
         </div>
       </section>
@@ -60,6 +57,8 @@
         <h2 data-copy="download_title"></h2>
         <p id="download-size"></p>
         <p data-copy="download_existing"></p>
+        <p id="download-runtime" data-copy="download_runtime" hidden></p>
+        <p id="q8-check" data-copy="q8_check" hidden></p>
         <div class="actions">
           <button type="button" id="download-start" data-copy="download_start"></button>
           <button type="button" id="pause" data-copy="pause"></button>
@@ -67,18 +66,30 @@
       </section>
       <section id="server" hidden>
         <h2 data-copy="server_title"></h2>
-        <p><span data-copy="runtime_setup"></span> <a id="runtime-link" data-copy="runtime_link"></a></p>
+        <p data-copy="test_runtime"></p>
         <div class="actions">
           <button type="button" id="start" data-copy="server_start"></button>
           <button type="button" id="stop" data-copy="server_stop"></button>
         </div>
       </section>
       <p id="job-status" class="status" role="status" aria-atomic="true"></p>
+      <section id="daily" hidden>
+        <h2 data-copy="manual_title"></h2>
+        <p data-copy="manual_workdir"></p>
+        <p><code id="workdir"></code></p>
+        <p id="manual-note"></p>
+        <a id="runtime-link" data-copy="runtime_link" hidden></a>
+        <div id="preparation"></div>
+        <h3 data-copy="manual_start"></h3>
+        <div id="command"></div>
+        <h3 data-copy="first_reply"></h3>
+        <div id="first-request"></div>
+      </section>
       <section id="connect" hidden>
         <h2 data-copy="connect_title"></h2>
         <p data-copy="connect_intro"></p>
-        <pre id="config" hidden><code></code></pre>
-        <button type="button" id="copy-config" data-copy="connect_copy" disabled></button>
+        <pre id="config"><code></code></pre>
+        <button type="button" id="copy-config" data-copy="connect_copy"></button>
         <p id="config-status" role="status"></p>
       </section>
       <footer>

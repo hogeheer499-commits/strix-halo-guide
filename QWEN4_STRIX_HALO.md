@@ -7,19 +7,19 @@
 | You want… | Use this | What we measured |
 | --- | --- | --- |
 | **Everyday chat and code, least effort** | Ollama + a 3-line settings file (~36.98 GB download) → [Recipe 1](#recommended-strix-halo-recipes) | **92.2 tok/s** code · **80.9** short answers · **64.8** prose (stock default gave 70.8 / 56.1 / 50.0) |
-| **Long documents (32K and up)** | `llama.cpp` with larger read batches (32.90 GB + 2.01 GB) → [Recipe 2](#recommended-strix-halo-recipes) | Fresh 32K document: first words after **30.7 s** instead of 46.0 s · **74.0 tok/s** code |
+| **Documents around 32K tokens** | `llama.cpp` with larger read batches (32.90 GB + 2.01 GB) → [Recipe 2](#recommended-strix-halo-recipes) | 33,792-token slot · fresh 32K first text in **30.7 s** instead of 46.0 s · exact lookups **0/6** |
 | **The best code results we measured** | `llama.cpp` + the larger `Q8_0` file + thinking (49.00 GB + 2.01 GB) → [Recipe 3](#recommended-strix-halo-recipes) | Python repair **3/3** (smaller Q4 file: 1/3), **45.45 s** median · coding agent **4/4** tests in **22.6 s** |
 
 All three were measured on one 128 GB machine. Other RAM size? Start at [Which quant fits my RAM?](#which-quant-fits-my-ram).
 
-**Want help picking and running a recipe?** From the guide folder on Linux, run [the local setup helper](scripts/qwen4_wizard.py) with `python3 scripts/qwen4_wizard.py --folder ./qwen4-setup` and open the address it prints. It can verify the pinned GGUF files and test the llama.cpp recipes with the Vulkan runtime in that folder. For Ollama it shows the guide recipe and its command. You can also [compare setups with the online recipe picker](https://strixhaloguide.com/qwen4-strix-halo/#config-builder).
+**Want help picking and running a recipe?** From the guide folder on Linux, run [the local setup helper](scripts/qwen4_wizard.py) with `python3 scripts/qwen4_wizard.py --folder ./qwen4-setup` and open the address it prints. The helper downloads and verifies the pinned GGUF files. Its offline Radeon check uses b12992 with the Q4 text weights at 2K and stops when the check finishes. It gives you copyable steps for the daily b13023 and Ollama recipes. You can also [compare setups with the online recipe picker](https://strixhaloguide.com/qwen4-strix-halo/#config-builder).
 
 **Need a hand?** The guide stays free. If you would rather have someone get it running with you, [Setup Rescue](SERVICES.md#setup-rescue) is one remote session at a fixed price. For a team setup, see the [custom proof of concept](SERVICES.md#custom-local-ai-proof-of-concept).
 
 **Three things we learned:**
 
 - **Ollama's default was slower than off.** `qwen4:35b-a3b` ships with a draft-ahead setting of 4. For prose that ran at 50.0 tok/s, against 63.6 with drafting switched off. Setting it to 2 is the fix. <sub>(`draft_num_predict 2`; use `1` for long prose: 72.9 tok/s)</sub>
-- **128K fits, and one cache option does not survive.** A fresh 128K document (`131,072` tokens) reached its first words in **151.9 s** at 25.5 GiB peak graphics memory and found the planted code. The compressed `q8_0` cache produced only `////` on 1 of 3 seeds at 64K, so keep the default. <sub>(`-b 2048 -ub 2048`, `f16` KV; 32K wait 27.6 s with MTP off)</sub>
+- **A separate 128K setup found one code.** In B4, a fresh synthetic document (`131,072` tokens in a `132,096`-token slot, MTP off) reached its first words in **151.9 s** at 25.5 GiB peak graphics memory and found the planted code. The cached follow-up returned a heading instead of the second code. The compressed `q8_0` cache produced only `////` on 1 of 3 seeds at 64K, so keep the default. <sub>(`-b 2048 -ub 2048`, `f16` KV; 32K wait 27.6 s with MTP off)</sub>
 - **The bigger file plus thinking is what fixed code reliably.** `Q8_0` with thinking and `MTP 2` finished the Python repair in **45.45 s** median (`-34.4%` vs 69.28 s without MTP) and completed a multi-file coding-agent loop in 6 turns with `0` tool errors (including literal empty `new_text: ""`).
 
 **Curious how far it can go?** Two community builders gave permission to share their own results, which we have not reproduced. **Ciru.ai (`@ciruai`)** reached **93.8 tok/s** single-stream (**207.2 tok/s** across 4 streams) on a 128 GB Strix Halo with a custom runtime (`hrx-loom 0.3.0`). **Box Wrench (`@boxwrenchx`)** let Qwen4 build playable games, CAD engines and the 8-World Voxel benchmark unattended across **76 runs**—on two Radeon AI PRO R9700 GPUs rather than a Strix Halo. [See community builds & demos →](#external-results-you-may-have-seen)
@@ -170,7 +170,7 @@ The Qwen4 catalog entry supports thinking, image input and tools. The **LM Studi
 
 ### Recommended Strix Halo recipes
 
-Use the [online recipe picker](https://strixhaloguide.com/qwen4-strix-halo/#config-builder) to compare these recipes by RAM and goal. For the Linux setup helper in this guide, run `python3 scripts/qwen4_wizard.py --folder ./qwen4-setup`.
+Use the [online recipe picker](https://strixhaloguide.com/qwen4-strix-halo/#config-builder) to compare these recipes by RAM and goal. For the Linux setup helper in this guide, run `python3 scripts/qwen4_wizard.py --folder ./qwen4-setup`. Run the daily llama.cpp commands from that work folder after extracting b13023 alongside the model directories.
 
 These three copyable recipes come directly from our December 6 tuning and combined-setting checks on the 128 GB Beelink GTR9 Pro (`b13023` Vulkan/RADV and Ollama `0.40.21`, `balanced`). Keep `b12992` only for the pinned self-test above; use **`b13023`** (or newer, including the `#33701` named-tool fix, `#33702`/`#33778` MTP fixes and `#33800` RDNA3/4 Vulkan vision speedup) for daily work. [llama.cpp b13023 release][b13023] · [Full knob map](#which-settings-are-worth-changing)
 
@@ -187,7 +187,7 @@ EOF
 ollama create qwen4-tuned -f Modelfile.qwen4-tuned
 ```
 
-**2. Long documents + fast code on `llama.cpp` (`b13023`, `-b 2048 -ub 2048`, `f16` KV, `MTP 2`):**
+**2. Documents around 32K tokens + fast code on `llama.cpp` (`b13023`, `-b 2048 -ub 2048`, `f16` KV, `MTP 2`):**
 
 Requires the three pinned ggml-org `Q4_K_M` shards (`32.90 GB`) plus `mtp-Qwen4-35B-A3B-Q8_0.gguf` (`2.01 GB`) from revision `06c1bf24`. Tested combined (`X1`, `balanced`): **74.0 tok/s** code (82.4% draft acceptance), fresh 32K document first text in **30.7 s** (down from 46.0 s at default batch 256/128, `balanced`), peak GTT **24.3 GiB** (note: exact 32K lookups remained `0/6` because replies continued past the code). Keep `--cache-type-k f16 --cache-type-v f16`: `q8_0` KV cache produced only `////` on 1 of 3 seeds at 64K. Drop `--spec-type draft-mtp` (use `--spec-type none`) if you want the fastest measured 32K first-token wait (**27.6 s**, second set), or drop back to `-b 256 -ub 128` if your workflow sends many tiny cached follow-ups (`0.29 s` vs `2.08–2.28 s`).
 

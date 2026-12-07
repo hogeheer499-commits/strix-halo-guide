@@ -4,7 +4,7 @@
   "measured_ram_gb": 128,
   "goals": {
     "chat": "Chat and code with the least effort",
-    "documents": "Long documents",
+    "documents": "Read documents around 32K tokens",
     "code": "The best code results we measured"
   },
   "links": {
@@ -23,7 +23,7 @@
   "ram": {
     "32": {
       "profile": null,
-      "text": "Qwen4 is too large for 32 GB. The model files alone take 30.64 GiB. Start with a smaller chat model.",
+      "text": "The pinned Q4 uses 30.64 GiB of files and leaves too little room when fully loaded on 32 GB. Start with a smaller chat model. Lower-bit Qwen4 is untested here.",
       "source": "QWEN4_STRIX_HALO.md#which-quant-fits-my-ram"
     },
     "64": {
@@ -185,7 +185,24 @@
       },
       "command": "cat <<'EOF' > Modelfile.qwen4-tuned\nFROM qwen4:35b-a3b\nPARAMETER num_ctx 4096\nPARAMETER draft_num_predict 2\nEOF\nollama create qwen4-tuned -f Modelfile.qwen4-tuned",
       "command_source": "QWEN4_STRIX_HALO.md#recommended-strix-halo-recipes",
-      "result_text": "Use the tuned Ollama model for everyday chat and code. Use one draft token if you write mostly long prose."
+      "result_text": "Use the tuned Ollama model for everyday chat and code. Use one draft token if you write mostly long prose.",
+      "preparation": [
+        {
+          "text": "Use a working local Ollama 0.40.21 or newer with Vulkan. Disable cloud features in the server configuration. Choose its loopback address and check the version.",
+          "command": "export OLLAMA_HOST=127.0.0.1:11434\ncurl --noproxy '*' -fsS \"http://$OLLAMA_HOST/api/version\"",
+          "source": "QWEN4_STRIX_HALO.md#ollama-on-linux"
+        },
+        {
+          "text": "In the same terminal, pull the official tag and inspect the manifest and model settings.",
+          "command": "ollama pull qwen4:35b-a3b &&\n  ollama list &&\n  curl --noproxy '*' -fsS \"http://$OLLAMA_HOST/api/tags\" &&\n  ollama show --modelfile qwen4:35b-a3b",
+          "source": "QWEN4_STRIX_HALO.md#ollama-on-linux"
+        }
+      ],
+      "first_request": {
+        "text": "Send the first request to the tuned alias. Look for LIMOEN-47 in the reply and 100% GPU in ollama ps. Check the runner log for Radeon Vulkan.",
+        "command": "curl --noproxy '*' -fsS --max-time 180 \"http://$OLLAMA_HOST/api/chat\" \\\n  -H 'Content-Type: application/json' --data-binary @- <<'JSON' && ollama ps\n{\n  \"model\": \"qwen4-tuned\",\n  \"messages\": [\n    {\n      \"role\": \"user\",\n      \"content\": \"Test note: delivery on Tuesday, 18 boxes, code LIMOEN-47. Reply with the code only.\"\n    }\n  ],\n  \"think\": false,\n  \"stream\": false,\n  \"keep_alive\": \"5m\"\n}\nJSON",
+        "source": "QWEN4_STRIX_HALO.md#ollama-on-linux"
+      }
     },
     {
       "id": "llama-long-docs",
@@ -229,7 +246,26 @@
       },
       "command": "./llama-b13023/llama-server \\\n  -m qwen4-35b-a3b-gguf/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf \\\n  --alias qwen4-tuned --offline --host 127.0.0.1 --port 8080 \\\n  --device Vulkan0 --gpu-layers all --fit off --ctx-size 33792 --parallel 1 \\\n  --batch-size 2048 --ubatch-size 2048 --flash-attn on \\\n  --cache-type-k f16 --cache-type-v f16 --load-mode mmap --lazy-mode auto \\\n  --cache-ram 0 --no-mmproj --no-webui --jinja \\\n  --spec-type draft-mtp --spec-draft-model qwen4-35b-a3b-gguf/mtp-Qwen4-35B-A3B-Q8_0.gguf \\\n  --spec-draft-device Vulkan0 --spec-draft-ngl all --spec-draft-n-max 2 \\\n  --reasoning off --temp 0.7 --top-p 0.80 --top-k 20 --min-p 0 \\\n  --presence-penalty 1.5 --repeat-penalty 1.0",
       "command_source": "QWEN4_STRIX_HALO.md#recommended-strix-halo-recipes",
-      "result_text": "Use larger read batches and keep the default f16 cache. The test read a fresh document faster, but its exact 32K lookups did not pass."
+      "result_text": "This recipe allows 33,792 tokens per slot. A fresh 32K document reached its first text faster. Exact 32K lookups passed 0 of 6 times.",
+      "context_tokens": {
+        "value": 33792,
+        "source": "QWEN4_STRIX_HALO.md#recommended-strix-halo-recipes",
+        "citation": "--ctx-size 33792"
+      },
+      "artifact_dirs": {
+        "Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf": "qwen4-35b-a3b-gguf",
+        "Qwen4-35B-A3B-Q4_K_M-00002-of-00003.gguf": "qwen4-35b-a3b-gguf",
+        "Qwen4-35B-A3B-Q4_K_M-00003-of-00003.gguf": "qwen4-35b-a3b-gguf",
+        "mtp-Qwen4-35B-A3B-Q8_0.gguf": "qwen4-35b-a3b-gguf"
+      },
+      "radeon_check": {
+        "model_dir": "qwen4-35b-a3b-gguf"
+      },
+      "first_request": {
+        "text": "Wait until the server is listening, then send this request from a second terminal and look for LIMOEN-47 in the reply.",
+        "command": "curl --noproxy '*' -fsS --max-time 180 http://127.0.0.1:8080/v1/chat/completions \\\n  -H 'Content-Type: application/json' --data-binary @- <<'JSON'\n{\n  \"model\": \"qwen4-tuned\",\n  \"messages\": [\n    {\n      \"role\": \"user\",\n      \"content\": \"Test note: delivery on Tuesday, 18 boxes, code LIMOEN-47. Reply with the code only.\"\n    }\n  ],\n  \"max_tokens\": 128,\n  \"stream\": false,\n  \"chat_template_kwargs\": {\n    \"enable_thinking\": false\n  }\n}\nJSON",
+        "source": "QWEN4_STRIX_HALO.md#recommended-strix-halo-recipes"
+      }
     },
     {
       "id": "llama-best-code",
@@ -283,7 +319,18 @@
       },
       "command": "./llama-b13023/llama-server \\\n  -m qwen4-35b-a3b-ggml-q8/Qwen4-35B-A3B-Q8_0-00001-of-00003.gguf \\\n  --alias qwen4-q8-code --offline --host 127.0.0.1 --port 8080 \\\n  --device Vulkan0 --gpu-layers all --fit off --ctx-size 16384 --parallel 1 \\\n  --batch-size 256 --ubatch-size 128 --flash-attn on \\\n  --cache-type-k f16 --cache-type-v f16 --load-mode mmap --lazy-mode auto \\\n  --cache-ram 0 --no-mmproj --no-webui --jinja \\\n  --spec-type draft-mtp --spec-draft-model qwen4-35b-a3b-gguf/mtp-Qwen4-35B-A3B-Q8_0.gguf \\\n  --spec-draft-device Vulkan0 --spec-draft-ngl all --spec-draft-n-max 2 \\\n  --reasoning on --reasoning-format deepseek \\\n  --temp 1.0 --top-p 0.95 --top-k 20 --min-p 0 \\\n  --presence-penalty 0 --repeat-penalty 1.0",
       "command_source": "QWEN4_STRIX_HALO.md#recommended-strix-halo-recipes",
-      "result_text": "Use the larger Q8_0 file with thinking and leave room for the visible reply. The result comes from one Python repair task and one small coding-agent run."
+      "result_text": "Use the larger Q8_0 file with thinking and leave room for the visible reply. The result comes from one Python repair task and one small coding-agent run.",
+      "artifact_dirs": {
+        "Qwen4-35B-A3B-Q8_0-00001-of-00003.gguf": "qwen4-35b-a3b-ggml-q8",
+        "Qwen4-35B-A3B-Q8_0-00002-of-00003.gguf": "qwen4-35b-a3b-ggml-q8",
+        "Qwen4-35B-A3B-Q8_0-00003-of-00003.gguf": "qwen4-35b-a3b-ggml-q8",
+        "mtp-Qwen4-35B-A3B-Q8_0.gguf": "qwen4-35b-a3b-gguf"
+      },
+      "first_request": {
+        "text": "Wait until the server is listening, then send this request from a second terminal and look for LIMOEN-47 in the reply.",
+        "command": "curl --noproxy '*' -fsS --max-time 180 http://127.0.0.1:8080/v1/chat/completions \\\n  -H 'Content-Type: application/json' --data-binary @- <<'JSON'\n{\n  \"model\": \"qwen4-q8-code\",\n  \"messages\": [\n    {\n      \"role\": \"user\",\n      \"content\": \"Test note: delivery on Tuesday, 18 boxes, code LIMOEN-47. Reply with the code only.\"\n    }\n  ],\n  \"max_tokens\": 6144,\n  \"stream\": false,\n  \"chat_template_kwargs\": {\n    \"enable_thinking\": true,\n    \"reasoning_effort\": \"high\"\n  }\n}\nJSON",
+        "source": "QWEN4_STRIX_HALO.md#recommended-strix-halo-recipes"
+      }
     }
   ],
   "starting_profile": {
@@ -309,7 +356,20 @@
     },
     "command": "./llama-b13023/llama-server \\\n  -m qwen4-35b-a3b-gguf/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf \\\n  --alias qwen4-check --offline --host 127.0.0.1 --port 8080 \\\n  --device Vulkan0 --gpu-layers all --fit off --ctx-size 2048 --parallel 1 \\\n  --batch-size 256 --ubatch-size 128 --jinja --load-mode mmap --lazy-mode on -ot per_layer_token_embd=CPU \\\n  --cache-ram 0 --no-mmproj --no-webui --spec-type none \\\n  --reasoning off --temp 0.7 --top-p 0.80 --top-k 20 --min-p 0 \\\n  --presence-penalty 1.5 --repeat-penalty 1.0",
     "command_source": "QWEN4_STRIX_HALO.md#thinking-and-sampling",
-    "adjustments_source": "QWEN4_STRIX_HALO.md#which-quant-fits-my-ram"
+    "adjustments_source": "QWEN4_STRIX_HALO.md#which-quant-fits-my-ram",
+    "artifact_dirs": {
+      "Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf": "qwen4-35b-a3b-gguf",
+      "Qwen4-35B-A3B-Q4_K_M-00002-of-00003.gguf": "qwen4-35b-a3b-gguf",
+      "Qwen4-35B-A3B-Q4_K_M-00003-of-00003.gguf": "qwen4-35b-a3b-gguf"
+    },
+    "radeon_check": {
+      "model_dir": "qwen4-35b-a3b-gguf"
+    },
+    "first_request": {
+      "text": "Wait until the server is listening, then send this request from a second terminal and look for LIMOEN-47 in the reply.",
+      "command": "curl --noproxy '*' -fsS --max-time 180 http://127.0.0.1:8080/v1/chat/completions \\\n  -H 'Content-Type: application/json' --data-binary @- <<'JSON'\n{\n  \"model\": \"qwen4-check\",\n  \"messages\": [\n    {\n      \"role\": \"user\",\n      \"content\": \"Test note: delivery on Tuesday, 18 boxes, code LIMOEN-47. Reply with the code only.\"\n    }\n  ],\n  \"max_tokens\": 128,\n  \"stream\": false,\n  \"chat_template_kwargs\": {\n    \"enable_thinking\": false\n  }\n}\nJSON",
+      "source": "QWEN4_STRIX_HALO.md#thinking-and-sampling"
+    }
   },
   "opencode": {
     "llama-best-code": {
@@ -349,7 +409,7 @@
           "subagent": "deny"
         }
       },
-      "source": "https://github.com/hogeheer499-commits/strix-halo-guide/blob/main/data/raw/2026-12-07/qwen4-opencode.json"
+      "source": "data/raw/2026-12-07/qwen4-opencode.json"
     },
     "llama-long-docs": {
       "config": {
@@ -384,7 +444,24 @@
           "subagent": "deny"
         }
       },
-      "source": "https://github.com/hogeheer499-commits/strix-halo-guide/blob/main/data/raw/2026-12-07/qwen4-opencode.json"
+      "source": "data/raw/2026-12-07/qwen4-opencode.json"
     }
+  },
+  "self_test_runtime": {
+    "name": "llama-b12992-bin-ubuntu-vulkan-x64.tar.gz",
+    "url": "https://github.com/ggml-org/llama.cpp/releases/download/b12992/llama-b12992-bin-ubuntu-vulkan-x64.tar.gz",
+    "bytes": 36506784,
+    "sha256": "9ba95dc6ab2ee30011d1c7c640587c7be82bf4b94cd531cb363651a0f7e0d893",
+    "source": "https://github.com/ggml-org/llama.cpp/releases/tag/b12992"
+  },
+  "download_hosts": {
+    "gguf": [
+      "huggingface.co",
+      "us.aws.cdn.hf.co"
+    ],
+    "self_test_runtime": [
+      "github.com",
+      "release-assets.githubusercontent.com"
+    ]
   }
 }

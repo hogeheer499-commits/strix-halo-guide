@@ -12,6 +12,7 @@ import select
 import shutil
 import signal
 import subprocess
+import tarfile
 import sys
 import tempfile
 from threading import Thread
@@ -19,7 +20,7 @@ import time
 import unittest
 from unittest.mock import patch
 from urllib.parse import urlsplit
-from urllib.request import ProxyHandler, Request, build_opener
+from urllib.request import HTTPSHandler, ProxyHandler, Request, build_opener
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
@@ -69,7 +70,7 @@ class HttpTests(unittest.TestCase):
         for route in ("app.js", "style.css", "setup", "state"):
             self.assertEqual(self.request("GET", self.prefix + route)[0], 200)
         payload = json.loads(self.request("GET", self.prefix + "setup")[2])
-        self.assertEqual(payload["data"]["opencode"], list((wizard.DATA["opencode"] or {}).keys()))
+        self.assertEqual(payload["data"]["opencode"], wizard.DATA["opencode"])
 
     def test_host_origin_and_token_gate_precedes_actions(self):
         safe = {"Origin": self.server.origin, "Content-Type": "application/json"}
@@ -95,6 +96,7 @@ class HttpTests(unittest.TestCase):
         cases = [
             ("download", b'{"ram":"32","goal":"chat"}', 422),
             ("download", b'{"ram":"128","goal":"chat"}', 422),
+            ("start", b'{"ram":"128","goal":"code"}', 422),
             ("download", b'{"ram":"128","goal":["code"]}', 422),
             ("download", b'{"ram":"64","goal":"../code"}', 422),
             ("download", b'[]', 400),
@@ -111,18 +113,12 @@ class HttpTests(unittest.TestCase):
         self.assertEqual(wizard.plan("192", "documents"), "q4-start")
         self.assertIsNone(wizard.plan("32", "chat"))
 
-    def test_opencode_is_only_returned_for_a_verified_matching_recipe(self):
-        update = {"phase": "running", "port": 12345, "key": "fixture-key"}
-        self.assertIsNone(wizard.opencode_config("q4-start", update))
-        saved = {"provider": {"llama": {"options": {"baseURL": "http://127.0.0.1:8080/v1"}}}}
-        entries = {"llama-best-code": {"config": saved, "source": "fixture"}}
-        with patch.dict(wizard.DATA, {"opencode": entries}):
-            self.assertIsNone(wizard.opencode_config("llama-long-docs", update))
-            self.assertIsNone(wizard.opencode_config("llama-best-code", {"phase": "starting"}))
-            result = wizard.opencode_config("llama-best-code", update)
-        self.assertEqual(result["provider"]["llama"]["options"],
-                         {"baseURL": "http://127.0.0.1:12345/v1", "apiKey": "fixture-key"})
-        self.assertNotIn("apiKey", saved["provider"]["llama"]["options"])
+    def test_opencode_is_scoped_to_the_daily_recipe(self):
+        for profile, entry in wizard.DATA["opencode"].items():
+            model = wizard.PROFILES[profile]["command"].split("--alias ", 1)[1].split()[0]
+            options = entry["config"]["provider"]["qwen4"]["options"]
+            self.assertEqual(options["baseURL"], "http://127.0.0.1:8080/v1")
+            self.assertEqual(entry["config"]["model"], f"qwen4/{model}")
 
 
 class DownloadTests(unittest.TestCase):
@@ -179,15 +175,123 @@ class DownloadTests(unittest.TestCase):
                     self.assertFalse((folder / "fixture.gguf").exists())
         self.assertEqual(recorded_ranges, ["bytes=9-", None])
 
-    def test_worker_stops_at_existing_checker_refusal(self):
-        profile = wizard.PROFILES["llama-long-docs"]
-        with tempfile.TemporaryDirectory() as folder, redirect_stdout(io.StringIO()) as events:
-            with patch.object(wizard.check, "vulkan_preflight"), patch.object(wizard.check, "memory_gate"), \
-                 patch.object(wizard.check, "verify_models", side_effect=wizard.check.CheckError("part-hash", "test")), \
-                 patch.object(wizard, "serve_model") as start:
-                self.assertEqual(wizard.run_worker("start", Path(folder), profile), 1)
-            self.assertEqual(json.loads(events.getvalue().splitlines()[-1])["code"], "part-hash")
-            start.assert_not_called()
+    def test_transport_refuses_redirect_to_another_host(self):
+        hits = []
+
+        class FakeDownload(BaseHTTPRequestHandler):
+            def log_message(self, *_):
+                pass
+
+            def do_GET(self):
+                hits.append(self.headers["Host"])
+                if self.path == "/initial":
+                    self.send_response(302)
+                    self.send_header("Location", "https://unexpected.example/final")
+                    self.end_headers()
+                else:
+                    self.send_response(200)
+                    self.end_headers()
+
+        with serving(ThreadingHTTPServer(("127.0.0.1", 0), FakeDownload)) as server:
+            class FixtureTLS(HTTPSHandler):
+                def https_open(self, request):
+                    return self.do_open(lambda *_args, **_kwargs: HTTPConnection(
+                        "127.0.0.1", server.server_port, timeout=3), request)
+
+            def transport(*handlers):
+                return build_opener(*handlers, FixtureTLS())
+
+            with patch.object(wizard, "build_opener", side_effect=transport):
+                url = "https://huggingface.co/initial"
+                refused = wizard.PinnedDownload(url, ["huggingface.co"])
+                with self.assertRaises(wizard.check.CheckError) as caught:
+                    refused.open(Request(url), timeout=3)
+                self.assertEqual(caught.exception.code, "download-host")
+                allowed = wizard.PinnedDownload(url, ["huggingface.co", "unexpected.example"])
+                with allowed.open(Request(url), timeout=3) as response:
+                    self.assertEqual(response.status, 200)
+        self.assertEqual(hits, ["huggingface.co", "huggingface.co", "unexpected.example"])
+
+    def test_private_folder_and_partial_links(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            target = root / "outside"
+            target.mkdir(mode=0o700)
+            link = root / "link"
+            link.symlink_to(target)
+            with self.assertRaisesRegex(wizard.check.CheckError, "folder"):
+                wizard.safe_folder(link)
+            with self.assertRaisesRegex(wizard.check.CheckError, "directory"):
+                wizard.safe_folder(link / "below", create=True)
+            self.assertFalse((target / "below").exists())
+            open_dir = root / "shared"
+            open_dir.mkdir(mode=0o755)
+            with self.assertRaisesRegex(wizard.check.CheckError, "0700"):
+                wizard.safe_folder(open_dir)
+            profile = wizard.PROFILES["q4-start"]
+            model_dir = wizard.model_folder(root, profile["radeon_check"]["model_dir"], create=True)
+            name = wizard.check.TEXT[0].name
+            original = target / "original"
+            original.write_bytes(b"fixture")
+            part = model_dir / (name + ".part")
+            for make_link, error in ((os.symlink, "model-file"), (os.link, "partial-link")):
+                with self.subTest(error=error):
+                    make_link(original, part)
+                    with patch.object(wizard.check, "fetch_file") as fetch:
+                        with self.assertRaises(wizard.check.CheckError) as caught:
+                            wizard.download(root, profile)
+                        self.assertEqual(caught.exception.code, error)
+                        fetch.assert_not_called()
+                    part.unlink()
+            self.assertEqual(original.read_bytes(), b"fixture")
+
+    def test_rejected_runtime_never_reaches_version_probe(self):
+        profile = wizard.PROFILES["q4-start"]
+        for invalid in ("pin", "symlink", "absolute", "parent", "escape"):
+            with self.subTest(invalid=invalid), tempfile.TemporaryDirectory() as tmp:
+                folder = Path(tmp)
+                model = wizard.model_folder(folder, profile["radeon_check"]["model_dir"], create=True)
+                for artifact in wizard.check.TEXT:
+                    (model / artifact.name).write_bytes(b"fixture")
+                pin = dict(wizard.DATA["self_test_runtime"])
+                archive = folder / pin["name"]
+                references = {
+                    "absolute": ("/tmp/outside-fixture", b"x", False),
+                    "parent": ("llama-b12992/../outside-fixture", b"x", False),
+                    "escape": ("llama-b12992/libbad.so", "../outside-fixture", True),
+                }
+                bad = folder / "elsewhere" if invalid == "symlink" else archive
+                write_runtime(bad, references.get(invalid))
+                if invalid == "symlink":
+                    archive.symlink_to(bad)
+                pin.update(bytes=bad.stat().st_size, sha256=hashlib.sha256(bad.read_bytes()).hexdigest())
+                if invalid == "pin":
+                    pin["sha256"] = "0" * 64
+                with patch.dict(wizard.DATA, self_test_runtime=pin), patch.object(wizard.check, "run_probe") as probe:
+                    with self.assertRaises(wizard.check.CheckError):
+                        wizard.self_test(folder, profile)
+                    probe.assert_not_called()
+
+    def test_staged_weights_survive_replacement_of_the_original_name(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            source, staged, replacement = [folder / x for x in ("model", "staged", "replacement")]
+            data = b"good"
+            source.write_bytes(data)
+            wizard.stage_model(source, staged)
+            artifact = wizard.check.Artifact(source.name, len(data), hashlib.sha256(data).hexdigest())
+            wizard.check.verify_file(staged, artifact)
+            replacement.write_bytes(b"fake")
+            replacement.replace(source)
+            self.assertEqual(staged.read_bytes(), data)
+            self.assertEqual(source.read_bytes(), b"fake")
+            self.assertFalse(os.path.samefile(source, staged))
+            with self.assertRaises(wizard.check.CheckError):
+                wizard.check.verify_file(source, artifact)
+            link = folder / "link"
+            link.symlink_to(source)
+            with self.assertRaises(wizard.check.CheckError):
+                wizard.stage_model(link, replacement)
 
 
 FAKE_VULKAN = """#!/usr/bin/env python3
@@ -204,6 +308,7 @@ FAKE_RUNTIME = r"""#!/usr/bin/env python3
 import json
 import os
 import sys
+import time
 from pathlib import Path
 from http.server import BaseHTTPRequestHandler, HTTPServer
 
@@ -211,7 +316,7 @@ def arg(name):
     return sys.argv[sys.argv.index(name) + 1]
 
 if "--version" in sys.argv:
-    print("build 13023, commit 7258196bf")
+    print("build 12992, commit a274a3948")
     raise SystemExit(0)
 
 key = os.environ["LLAMA_API_KEY"]
@@ -240,21 +345,58 @@ class Handler(BaseHTTPRequestHandler):
     def do_POST(self):
         assert self.path == "/v1/chat/completions"
         request = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
-        assert request["model"] == alias and not request["stream"]
-        self.send({"model": alias, "choices": [{"message": {"content": "LIMOEN-47"}, "finish_reason": "stop"}],
-                   "usage": {"completion_tokens": 6}, "timings": {"predicted_ms": 120}})
+        assert request["model"] == alias and request["stream"]
+        while Path(os.environ["WIZARD_FIXTURE_HOLD"]).exists():
+            time.sleep(0.10)
+        prompt = request["messages"][0]["content"]
+        if "Fictional delivery note" in prompt:
+            answer = '{"date": "2031-07-14", "crates": 27, "carrier": null}'
+            tokens = 24
+        elif "LIMOEN-47" in prompt:
+            answer = "LIMOEN-47"
+            tokens = 6
+        else:
+            answer = "A repeated sample."
+            tokens = 100
+        event = {"model": alias, "choices": [{"delta": {"content": answer}, "finish_reason": "stop"}],
+                 "usage": {"prompt_tokens": 533, "completion_tokens": tokens},
+                 "timings": {"predicted_ms": 2000}}
+        output = ("data: " + json.dumps(event) + "\n\ndata: [DONE]\n\n").encode()
+        self.send_response(200)
+        self.send_header("Content-Length", str(len(output)))
+        self.end_headers()
+        self.wfile.write(output)
 
 with HTTPServer(("127.0.0.1", port), Handler) as server:
-    Path("fake-runtime.json").write_text(json.dumps({"pid": os.getpid(), "port": port}))
-    for role, option in (("model", "-m"), ("draft model", "--spec-draft-model")):
-        print(f"loading {role} '{arg(option)}'", flush=True)
-        print("llama_prepare_model_devices: using device Vulkan0 (AMD Radeon 8060S (RADV STRIX_HALO))")
-        print("load_tensors: offloaded 41/41 layers to GPU")
-        print("load_tensors: Vulkan0 model buffer size = 123.00 MiB")
-    print("adding speculative implementation 'draft-mtp'")
+    Path(os.environ["WIZARD_FIXTURE_RUN"]).write_text(json.dumps({"pid": os.getpid(), "port": port}))
+    assert Path(arg("-m")).is_file()
+    print("llama_prepare_model_devices: using device Vulkan0 (AMD Radeon 8060S (RADV STRIX_HALO))")
+    print("load_tensors: offloaded 41/41 layers to GPU")
+    print("load_tensors: Vulkan0 model buffer size = 123.00 MiB")
     print(f"listening on http://127.0.0.1:{port}", flush=True)
     server.serve_forever()
 """
+
+
+def write_runtime(path, extra=None):
+    files = [
+        ("llama-b12992/llama-server", FAKE_RUNTIME.encode(), False),
+        ("llama-b12992/libggml-vulkan.so", b"fixture Vulkan library", False),
+        ("llama-b12992/libggml-vulkan.so.1", "libggml-vulkan.so", True),
+    ]
+    if extra:
+        files.append(extra)
+    with tarfile.open(path, "w:gz") as archive:
+        for name, value, symlink in files:
+            entry = tarfile.TarInfo(name)
+            if symlink:
+                entry.type = tarfile.SYMTYPE
+                entry.linkname = value
+                archive.addfile(entry)
+            else:
+                entry.size = len(value)
+                entry.mode = 0o700 if name.endswith("/llama-server") else 0o600
+                archive.addfile(entry, io.BytesIO(value))
 
 
 class LifecycleTests(unittest.TestCase):
@@ -262,36 +404,43 @@ class LifecycleTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             elected = root / "example folder"
-            elected.mkdir()
-            runtime = elected / "llama-b13023"
-            runtime.mkdir()
-            (runtime / "libggml-vulkan.so").touch()
-            fake_runtime = runtime / "llama-server"
-            fake_runtime.write_text(FAKE_RUNTIME)
-            fake_runtime.chmod(0o700)
+            elected.mkdir(mode=0o700)
             fake_vulkan = root / "vulkaninfo"
             fake_vulkan.write_text(FAKE_VULKAN)
             fake_vulkan.chmod(0o700)
-            memory = root / "meminfo"
-            memory.write_text("MemTotal: 125829120 kB\nMemAvailable: 115343360 kB\n")
+            runtime_mark = root / "fake-runtime.json"
+            hold = root / "hold"
 
             shutil.copytree(ROOT / "data/qwen4_wizard", root / "data/qwen4_wizard")
             data = json.loads((ROOT / "data/qwen4_recipes.json").read_text())
             profile = data["recipes"][1]
             for name in profile["artifacts"]:
+                directory = elected / profile["artifact_dirs"][name]
+                directory.mkdir(mode=0o700, exist_ok=True)
                 contents = name.encode()
-                (elected / name).write_bytes(contents)
+                (directory / name).write_bytes(contents)
                 data["artifacts"][name].update(bytes=len(contents), sha256=hashlib.sha256(contents).hexdigest())
+            pin = data["self_test_runtime"]
+            archive = elected / pin["name"]
+            write_runtime(archive)
+            pin.update(bytes=archive.stat().st_size, sha256=hashlib.sha256(archive.read_bytes()).hexdigest())
             (root / "data/qwen4_recipes.json").write_text(json.dumps(data))
             (root / "scripts").mkdir()
             shutil.copy(ROOT / "scripts/qwen4_wizard.py", root / "scripts")
-            # Supply only the host's fixture input. The checker functions in the fixture copy
-            # still execute their real validation and process/API code.
-            checker = (ROOT / "scripts/check_qwen4.py").read_text()
-            (root / "scripts/check_qwen4.py").write_text(checker.replace('"/proc/meminfo"', repr(str(memory))))
+            shutil.copy(ROOT / "scripts/check_qwen4.py", root / "scripts")
+            # Substitute only host memory and the local fixture's payload pins.
+            fixture = {name: data["artifacts"][name] for name in profile["artifacts"]}
+            (root / "sitecustomize.py").write_text(
+                "import check_qwen4 as check\n"
+                "check.meminfo = lambda: {'MemTotal': 120 * check.GIB, 'MemAvailable': 110 * check.GIB}\n"
+                f"pins = {fixture!r}\n"
+                "check.TEXT = tuple(check.Artifact(a.name, pins[a.name]['bytes'], pins[a.name]['sha256']) for a in check.TEXT)\n"
+            )
             proc = subprocess.Popen(
                 [sys.executable, "-u", str(root / "scripts/qwen4_wizard.py"), "--folder", str(elected)],
-                env={**os.environ, "PATH": f"{root}:{os.environ['PATH']}"},
+                env={**os.environ, "PATH": f"{root}:{os.environ['PATH']}",
+                     "PYTHONPATH": f"{root}:{root / 'scripts'}", "WIZARD_FIXTURE_RUN": str(runtime_mark),
+                     "WIZARD_FIXTURE_HOLD": str(hold)},
                 stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
             )
             try:
@@ -300,64 +449,151 @@ class LifecycleTests(unittest.TestCase):
                 parsed = urlsplit(origin_and_token)
                 origin = f"http://{parsed.netloc}"
 
-                def invoke(route, post=False):
-                    body = b'{"ram":"128","goal":"documents"}' if post else None
+                def invoke(route, post=False, goal="documents"):
+                    body = json.dumps({"ram": "128", "goal": goal}).encode() if post else None
                     client = build_opener(ProxyHandler({}))
                     with client.open(Request(origin_and_token + route, data=body,
-                                             headers={"Origin": origin, "Content-Type": "application/json"}), timeout=3) as response:
+                                             headers={"Origin": origin, "Content-Type": "application/json"}), timeout=5) as response:
                         return json.load(response)
 
                 def until_phase(phase):
-                    end = time.monotonic() + 6
+                    end = time.monotonic() + 8
                     while time.monotonic() < end:
                         state = invoke("state")
-                        if state["phase"] == phase:
+                        if state["phase"] == phase and not state["busy"]:
                             return state
                         self.assertNotEqual(state["phase"], "error", state)
                         time.sleep(0.03)
                     self.fail(f"Timed out waiting for {phase}")
 
                 def assert_runtime_closed():
-                    info = json.loads((elected / "fake-runtime.json").read_text())
-                    connection = HTTPConnection("127.0.0.1", info["port"], timeout=1)
-                    try:
-                        with self.assertRaises(ConnectionRefusedError):
-                            connection.connect()
-                    finally:
-                        connection.close()
+                    info = json.loads(runtime_mark.read_text())
+                    self.assertFalse(Path(f"/proc/{info['pid']}").exists())
+                    with self.assertRaises(ConnectionRefusedError):
+                        HTTPConnection("127.0.0.1", info["port"], timeout=1).connect()
+
+                def wait_for_runtime():
+                    end = time.monotonic() + 8
+                    while not runtime_mark.exists() and time.monotonic() < end:
+                        time.sleep(0.02)
+                    self.assertTrue(runtime_mark.exists())
 
                 invoke("download", True)
                 until_phase("verified")
                 invoke("start", True)
-                state = until_phase("running")
+                state = until_phase("passed")
                 self.assertEqual(state["tok_s"], 50)
                 self.assertEqual(state["gpu"]["offloaded"], 41)
-                self.assertFalse("key" in state, "The raw server key must stay out of the state")
-                options = state["opencode"]["provider"]["qwen4"]["options"]
-                runtime_port = json.loads((elected / "fake-runtime.json").read_text())["port"]
-                self.assertEqual(options["baseURL"], f"http://127.0.0.1:{runtime_port}/v1")
-                self.assertTrue(bool(options.get("apiKey")), "OpenCode requires the session key")
-                self.assertEqual(
-                    options["body"], data["opencode"][profile["id"]]["config"]["provider"]["qwen4"]["options"]["body"]
-                )
+                report, = elected.glob("qwen4-self-test-*.json")
+                proof = json.loads(report.read_text())
+                self.assertTrue(proof["checks"]["known_answer"]["ok"])
+                self.assertTrue(proof["checks"]["extraction"]["ok"])
+                self.assertEqual(proof["warm"]["samples"], 3)
+                assert_runtime_closed()
+
+                hold.touch()
+                runtime_mark.unlink()
+                invoke("start", True)
+                wait_for_runtime()
                 self.assertEqual(invoke("stop", True)["phase"], "stopped")
                 assert_runtime_closed()
 
+                runtime_mark.unlink()
                 invoke("start", True)
-                until_phase("running")
+                wait_for_runtime()
                 proc.send_signal(signal.SIGINT)
-                self.assertEqual(proc.wait(timeout=5), 0)
+                self.assertEqual(proc.wait(timeout=8), 0)
                 assert_runtime_closed()
-                connection = HTTPConnection("127.0.0.1", parsed.port, timeout=1)
-                try:
-                    with self.assertRaises(ConnectionRefusedError):
-                        connection.connect()
-                finally:
-                    connection.close()
+                self.assertFalse(list(elected.glob(".qwen4-check-*")))
+                with self.assertRaises(ConnectionRefusedError):
+                    HTTPConnection("127.0.0.1", parsed.port, timeout=1).connect()
             finally:
                 if proc.poll() is None:
                     proc.terminate()
-                proc.communicate(timeout=5)
+                proc.communicate(timeout=8)
+
+
+MANUAL_FIXTURE = r"""#!/usr/bin/env python3
+import json
+import sys
+from pathlib import Path
+
+program = Path(sys.argv[0]).name
+args = sys.argv[1:]
+ready = Path("ready-model")
+weights = Path("ollama-weights")
+if program == "llama-server":
+    model = Path(args[args.index("-m") + 1])
+    shards = sorted(model.parent.glob(model.name.split("-00001-")[0] + "-000*-of-00003.gguf"))
+    assert len(shards) == 3 and shards[0] == model
+    if "--spec-draft-model" in args:
+        assert Path(args[args.index("--spec-draft-model") + 1]).is_file()
+    assert args[args.index("--host") + 1] == "127.0.0.1" and "--offline" in args
+    ready.write_text(args[args.index("--alias") + 1])
+elif program == "ollama":
+    assert args and args[0] in ("pull", "list", "show", "create", "ps")
+    if args[0] == "pull":
+        assert args[1] == "qwen4:35b-a3b"
+        weights.touch()
+    elif args[0] == "create":
+        assert weights.exists()
+        assert "FROM qwen4:35b-a3b" in Path(args[3]).read_text()
+        assert "PARAMETER draft_num_predict 2" in Path(args[3]).read_text()
+        ready.write_text(args[1])
+    elif args[0] == "ps":
+        assert ready.read_text() == "qwen4-tuned"
+        print("100% GPU")
+    else:
+        assert weights.exists()
+else:
+    url, = [arg for arg in args if arg.startswith("http://")]
+    assert url.startswith("http://127.0.0.1:")
+    if url.endswith("/api/version"):
+        print(json.dumps({"version": "0.40.21"}))
+    elif url.endswith("/api/tags"):
+        assert weights.exists()
+        print(json.dumps({"models": [{"name": "qwen4:35b-a3b"}]}))
+    else:
+        request = json.load(sys.stdin)
+        assert request["model"] == ready.read_text()
+        assert request["messages"][0]["content"].count("LIMOEN-47") == 1
+        if url.endswith("/api/chat"):
+            assert request["model"] == "qwen4-tuned" and request["think"] is False
+            assert "options" not in request
+        else:
+            assert url.endswith("/v1/chat/completions")
+            if request["model"] == "qwen4-q8-code":
+                assert request["max_tokens"] == 6144 and request["chat_template_kwargs"]["enable_thinking"]
+        print("LIMOEN-47")
+"""
+
+
+class ManualRecipeTests(unittest.TestCase):
+    def test_select_prepare_start_and_first_reply_for_every_manual_recipe(self):
+        for ram, goal in (("128", "chat"), ("128", "documents"), ("128", "code"), ("64", "chat")):
+            recipe = wizard.PROFILES[wizard.plan(ram, goal)]
+            with self.subTest(recipe=recipe["id"]), tempfile.TemporaryDirectory() as tmp:
+                folder = Path(tmp)
+                for binary in ("ollama", "curl", "llama-b13023/llama-server"):
+                    path = folder / binary
+                    path.parent.mkdir(exist_ok=True)
+                    path.write_text(MANUAL_FIXTURE)
+                    path.chmod(0o700)
+                if recipe["backend"] == "llamacpp":
+                    for directory, artifact, _, _ in wizard.local_artifacts(recipe):
+                        path = folder / directory / artifact.name
+                        path.parent.mkdir(exist_ok=True)
+                        path.touch()
+                steps = [*recipe.get("preparation", []), recipe, recipe["first_request"]]
+                result = subprocess.run(
+                    ["bash", "-eu", "-c", "\n".join(step["command"] for step in steps)],
+                    cwd=folder, env={**os.environ, "PATH": f"{folder}:{os.environ['PATH']}"},
+                    text=True, capture_output=True, timeout=8,
+                )
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertIn("LIMOEN-47", result.stdout)
+                if recipe["backend"] == "ollama":
+                    self.assertIn("100% GPU", result.stdout)
 
 
 if __name__ == "__main__":
