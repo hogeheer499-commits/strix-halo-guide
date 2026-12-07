@@ -1,0 +1,481 @@
+{
+  "date": "2026-12-07",
+  "evidence_class": "first-party exploratory task test on one 128 GB Beelink",
+  "client": "OpenCode 2.4.5",
+  "server": "llama.cpp b13023 Vulkan (7258196bf)",
+  "model": "Qwen4-35B-A3B ggml-org GGUF (06c1bf24)",
+  "draft_tokens_per_step": 2,
+  "task": "Repair a small JavaScript expense ledger and its formatter. Independently run four original unit tests.",
+  "method": "Fresh local server and isolated workspace per run. Client wall time excludes model loading and independent verification. Each turn is one streamed chat-completions request with tools. Tool errors are errors reported by OpenCode; targeted test failures during editing are separate. A positive cache_n is the server-reported number of reused prompt tokens.",
+  "limitations": "One small task. Other GPU work is marked for each run. These times are exploratory and do not establish isolated GPU performance.",
+  "recipes": {
+    "llama-best-code": {
+      "config_verified": true,
+      "runs": [
+        {
+          "run": 1,
+          "passed": true,
+          "tests_passed": 4,
+          "test_file_untouched": true,
+          "turns": 5,
+          "client_wall_s": 32.615,
+          "tool_errors": 0,
+          "other_gpu_work": true,
+          "thinking_loop_indicators": {
+            "reasoning_only_at_limit": false,
+            "repeated_reasoning": false,
+            "repeated_tool_call": false,
+            "time_limit": false
+          },
+          "turn_timings": [
+            {
+              "cache_n": 0,
+              "prompt_n": 4361,
+              "prompt_ms": 7169.662,
+              "predicted_n": 91,
+              "draft_n": 72,
+              "draft_n_accepted": 54,
+              "reasoning_chars": 33,
+              "finish_reason": "tool_calls"
+            },
+            {
+              "cache_n": 4451,
+              "prompt_n": 752,
+              "prompt_ms": 1372.039,
+              "predicted_n": 556,
+              "draft_n": 508,
+              "draft_n_accepted": 301,
+              "reasoning_chars": 1978,
+              "finish_reason": "tool_calls"
+            },
+            {
+              "cache_n": 5758,
+              "prompt_n": 439,
+              "prompt_ms": 821.461,
+              "predicted_n": 382,
+              "draft_n": 284,
+              "draft_n_accepted": 239,
+              "reasoning_chars": 77,
+              "finish_reason": "tool_calls"
+            },
+            {
+              "cache_n": 6578,
+              "prompt_n": 34,
+              "prompt_ms": 154.78,
+              "predicted_n": 51,
+              "draft_n": 38,
+              "draft_n_accepted": 31,
+              "reasoning_chars": 0,
+              "finish_reason": "tool_calls"
+            },
+            {
+              "cache_n": 6662,
+              "prompt_n": 87,
+              "prompt_ms": 310.159,
+              "predicted_n": 199,
+              "draft_n": 166,
+              "draft_n_accepted": 115,
+              "reasoning_chars": 23,
+              "finish_reason": "stop"
+            }
+          ]
+        },
+        {
+          "run": 2,
+          "passed": true,
+          "tests_passed": 4,
+          "test_file_untouched": true,
+          "turns": 6,
+          "client_wall_s": 31.411,
+          "tool_errors": 0,
+          "other_gpu_work": true,
+          "thinking_loop_indicators": {
+            "reasoning_only_at_limit": false,
+            "repeated_reasoning": false,
+            "repeated_tool_call": false,
+            "time_limit": false
+          },
+          "turn_timings": [
+            {
+              "cache_n": 0,
+              "prompt_n": 4361,
+              "prompt_ms": 7055.465,
+              "predicted_n": 92,
+              "draft_n": 68,
+              "draft_n_accepted": 57,
+              "reasoning_chars": 39,
+              "finish_reason": "tool_calls"
+            },
+            {
+              "cache_n": 4452,
+              "prompt_n": 752,
+              "prompt_ms": 1389.714,
+              "predicted_n": 64,
+              "draft_n": 52,
+              "draft_n_accepted": 37,
+              "reasoning_chars": 55,
+              "finish_reason": "tool_calls"
+            },
+            {
+              "cache_n": 5267,
+              "prompt_n": 439,
+              "prompt_ms": 808.94,
+              "predicted_n": 603,
+              "draft_n": 522,
+              "draft_n_accepted": 341,
+              "reasoning_chars": 1093,
+              "finish_reason": "tool_calls"
+            },
+            {
+              "cache_n": 6308,
+              "prompt_n": 20,
+              "prompt_ms": 144.703,
+              "predicted_n": 229,
+              "draft_n": 180,
+              "draft_n_accepted": 138,
+              "reasoning_chars": 203,
+              "finish_reason": "tool_calls"
+            },
+            {
+              "cache_n": 6556,
+              "prompt_n": 20,
+              "prompt_ms": 141.022,
+              "predicted_n": 51,
+              "draft_n": 40,
+              "draft_n_accepted": 30,
+              "reasoning_chars": 0,
+              "finish_reason": "tool_calls"
+            },
+            {
+              "cache_n": 6626,
+              "prompt_n": 113,
+              "prompt_ms": 344.023,
+              "predicted_n": 167,
+              "draft_n": 142,
+              "draft_n_accepted": 95,
+              "reasoning_chars": 36,
+              "finish_reason": "stop"
+            }
+          ]
+        },
+        {
+          "run": 3,
+          "passed": true,
+          "tests_passed": 4,
+          "test_file_untouched": true,
+          "turns": 6,
+          "client_wall_s": 31.411,
+          "tool_errors": 0,
+          "other_gpu_work": false,
+          "thinking_loop_indicators": {
+            "reasoning_only_at_limit": false,
+            "repeated_reasoning": false,
+            "repeated_tool_call": false,
+            "time_limit": false
+          },
+          "turn_timings": [
+            {
+              "cache_n": 0,
+              "prompt_n": 4361,
+              "prompt_ms": 6984.883,
+              "predicted_n": 94,
+              "draft_n": 72,
+              "draft_n_accepted": 58,
+              "reasoning_chars": 38,
+              "finish_reason": "tool_calls"
+            },
+            {
+              "cache_n": 4455,
+              "prompt_n": 751,
+              "prompt_ms": 1356.461,
+              "predicted_n": 453,
+              "draft_n": 350,
+              "draft_n_accepted": 277,
+              "reasoning_chars": 1295,
+              "finish_reason": "tool_calls"
+            },
+            {
+              "cache_n": 5658,
+              "prompt_n": 437,
+              "prompt_ms": 806.339,
+              "predicted_n": 380,
+              "draft_n": 288,
+              "draft_n_accepted": 235,
+              "reasoning_chars": 63,
+              "finish_reason": "tool_calls"
+            },
+            {
+              "cache_n": 6474,
+              "prompt_n": 34,
+              "prompt_ms": 153.379,
+              "predicted_n": 151,
+              "draft_n": 116,
+              "draft_n_accepted": 92,
+              "reasoning_chars": 0,
+              "finish_reason": "tool_calls"
+            },
+            {
+              "cache_n": 6658,
+              "prompt_n": 20,
+              "prompt_ms": 144.717,
+              "predicted_n": 51,
+              "draft_n": 40,
+              "draft_n_accepted": 30,
+              "reasoning_chars": 0,
+              "finish_reason": "tool_calls"
+            },
+            {
+              "cache_n": 6728,
+              "prompt_n": 88,
+              "prompt_ms": 326.466,
+              "predicted_n": 168,
+              "draft_n": 138,
+              "draft_n_accepted": 98,
+              "reasoning_chars": 0,
+              "finish_reason": "stop"
+            }
+          ]
+        }
+      ]
+    },
+    "llama-long-docs": {
+      "config_verified": true,
+      "runs": [
+        {
+          "run": 1,
+          "passed": true,
+          "tests_passed": 4,
+          "test_file_untouched": true,
+          "turns": 6,
+          "client_wall_s": 23.811,
+          "tool_errors": 0,
+          "other_gpu_work": false,
+          "thinking_loop_indicators": {
+            "reasoning_only_at_limit": false,
+            "repeated_reasoning": false,
+            "repeated_tool_call": false,
+            "time_limit": false
+          },
+          "turn_timings": [
+            {
+              "cache_n": 0,
+              "prompt_n": 4361,
+              "prompt_ms": 3935.082,
+              "predicted_n": 82,
+              "draft_n": 62,
+              "draft_n_accepted": 50,
+              "reasoning_chars": 0,
+              "finish_reason": "tool_calls"
+            },
+            {
+              "cache_n": 4442,
+              "prompt_n": 753,
+              "prompt_ms": 727.492,
+              "predicted_n": 57,
+              "draft_n": 46,
+              "draft_n_accepted": 33,
+              "reasoning_chars": 0,
+              "finish_reason": "tool_calls"
+            },
+            {
+              "cache_n": 5251,
+              "prompt_n": 1399,
+              "prompt_ms": 1235.765,
+              "predicted_n": 309,
+              "draft_n": 230,
+              "draft_n_accepted": 193,
+              "reasoning_chars": 0,
+              "finish_reason": "tool_calls"
+            },
+            {
+              "cache_n": 6958,
+              "prompt_n": 21,
+              "prompt_ms": 141.793,
+              "predicted_n": 328,
+              "draft_n": 246,
+              "draft_n_accepted": 204,
+              "reasoning_chars": 0,
+              "finish_reason": "tool_calls"
+            },
+            {
+              "cache_n": 7306,
+              "prompt_n": 21,
+              "prompt_ms": 136.733,
+              "predicted_n": 45,
+              "draft_n": 34,
+              "draft_n_accepted": 27,
+              "reasoning_chars": 0,
+              "finish_reason": "tool_calls"
+            },
+            {
+              "cache_n": 7371,
+              "prompt_n": 254,
+              "prompt_ms": 344.06,
+              "predicted_n": 254,
+              "draft_n": 214,
+              "draft_n_accepted": 147,
+              "reasoning_chars": 0,
+              "finish_reason": "stop"
+            }
+          ]
+        },
+        {
+          "run": 2,
+          "passed": true,
+          "tests_passed": 4,
+          "test_file_untouched": true,
+          "turns": 6,
+          "client_wall_s": 23.411,
+          "tool_errors": 0,
+          "other_gpu_work": true,
+          "thinking_loop_indicators": {
+            "reasoning_only_at_limit": false,
+            "repeated_reasoning": false,
+            "repeated_tool_call": false,
+            "time_limit": false
+          },
+          "turn_timings": [
+            {
+              "cache_n": 0,
+              "prompt_n": 4361,
+              "prompt_ms": 3875.072,
+              "predicted_n": 82,
+              "draft_n": 62,
+              "draft_n_accepted": 50,
+              "reasoning_chars": 0,
+              "finish_reason": "tool_calls"
+            },
+            {
+              "cache_n": 4442,
+              "prompt_n": 753,
+              "prompt_ms": 721.757,
+              "predicted_n": 50,
+              "draft_n": 40,
+              "draft_n_accepted": 29,
+              "reasoning_chars": 0,
+              "finish_reason": "tool_calls"
+            },
+            {
+              "cache_n": 5244,
+              "prompt_n": 440,
+              "prompt_ms": 486.994,
+              "predicted_n": 423,
+              "draft_n": 328,
+              "draft_n_accepted": 258,
+              "reasoning_chars": 0,
+              "finish_reason": "tool_calls"
+            },
+            {
+              "cache_n": 6106,
+              "prompt_n": 21,
+              "prompt_ms": 136.132,
+              "predicted_n": 324,
+              "draft_n": 240,
+              "draft_n_accepted": 203,
+              "reasoning_chars": 0,
+              "finish_reason": "tool_calls"
+            },
+            {
+              "cache_n": 6450,
+              "prompt_n": 21,
+              "prompt_ms": 137.882,
+              "predicted_n": 50,
+              "draft_n": 38,
+              "draft_n_accepted": 30,
+              "reasoning_chars": 0,
+              "finish_reason": "tool_calls"
+            },
+            {
+              "cache_n": 6520,
+              "prompt_n": 112,
+              "prompt_ms": 322.448,
+              "predicted_n": 215,
+              "draft_n": 182,
+              "draft_n_accepted": 124,
+              "reasoning_chars": 0,
+              "finish_reason": "stop"
+            }
+          ]
+        },
+        {
+          "run": 3,
+          "passed": true,
+          "tests_passed": 4,
+          "test_file_untouched": true,
+          "turns": 6,
+          "client_wall_s": 20.209,
+          "tool_errors": 0,
+          "other_gpu_work": false,
+          "thinking_loop_indicators": {
+            "reasoning_only_at_limit": false,
+            "repeated_reasoning": false,
+            "repeated_tool_call": false,
+            "time_limit": false
+          },
+          "turn_timings": [
+            {
+              "cache_n": 0,
+              "prompt_n": 4361,
+              "prompt_ms": 3761.333,
+              "predicted_n": 82,
+              "draft_n": 62,
+              "draft_n_accepted": 50,
+              "reasoning_chars": 0,
+              "finish_reason": "tool_calls"
+            },
+            {
+              "cache_n": 4442,
+              "prompt_n": 753,
+              "prompt_ms": 717.026,
+              "predicted_n": 50,
+              "draft_n": 40,
+              "draft_n_accepted": 29,
+              "reasoning_chars": 0,
+              "finish_reason": "tool_calls"
+            },
+            {
+              "cache_n": 5244,
+              "prompt_n": 440,
+              "prompt_ms": 469.593,
+              "predicted_n": 341,
+              "draft_n": 254,
+              "draft_n_accepted": 213,
+              "reasoning_chars": 0,
+              "finish_reason": "tool_calls"
+            },
+            {
+              "cache_n": 6024,
+              "prompt_n": 21,
+              "prompt_ms": 138.438,
+              "predicted_n": 175,
+              "draft_n": 126,
+              "draft_n_accepted": 111,
+              "reasoning_chars": 0,
+              "finish_reason": "tool_calls"
+            },
+            {
+              "cache_n": 6219,
+              "prompt_n": 21,
+              "prompt_ms": 129.182,
+              "predicted_n": 50,
+              "draft_n": 38,
+              "draft_n_accepted": 30,
+              "reasoning_chars": 0,
+              "finish_reason": "tool_calls"
+            },
+            {
+              "cache_n": 6289,
+              "prompt_n": 114,
+              "prompt_ms": 324.899,
+              "predicted_n": 237,
+              "draft_n": 194,
+              "draft_n_accepted": 139,
+              "reasoning_chars": 0,
+              "finish_reason": "stop"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

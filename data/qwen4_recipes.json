@@ -311,5 +311,80 @@
     "command_source": "QWEN4_STRIX_HALO.md#thinking-and-sampling",
     "adjustments_source": "QWEN4_STRIX_HALO.md#which-quant-fits-my-ram"
   },
-  "opencode": null
+  "opencode": {
+    "llama-best-code": {
+      "config": {
+        "model": "qwen4/qwen4-q8-code",
+        "share": "disabled",
+        "provider": {
+          "qwen4": {
+            "npm": "@ai-sdk/openai-compatible",
+            "name": "Local Qwen4",
+            "options": {
+              "baseURL": "http://127.0.0.1:8080/v1",
+              "body": {
+                "max_tokens": 6144,
+                "chat_template_kwargs": {
+                  "enable_thinking": true,
+                  "reasoning_effort": "high"
+                }
+              }
+            },
+            "models": {
+              "qwen4-q8-code": {
+                "name": "Qwen4 35B A3B Q8_0",
+                "tool_call": true,
+                "reasoning": true,
+                "limit": {
+                  "context": 16384,
+                  "output": 6144
+                }
+              }
+            }
+          }
+        },
+        "small_model": "qwen4/qwen4-q8-code",
+        "subagent_depth": 0,
+        "permission": {
+          "subagent": "deny"
+        }
+      },
+      "source": "https://github.com/hogeheer499-commits/strix-halo-guide/blob/main/data/raw/2026-12-07/qwen4-opencode.json"
+    },
+    "llama-long-docs": {
+      "config": {
+        "model": "qwen4/qwen4-tuned",
+        "share": "disabled",
+        "provider": {
+          "qwen4": {
+            "npm": "@ai-sdk/openai-compatible",
+            "name": "Local Qwen4",
+            "options": {
+              "baseURL": "http://127.0.0.1:8080/v1",
+              "body": {
+                "max_tokens": 2048
+              }
+            },
+            "models": {
+              "qwen4-tuned": {
+                "name": "Qwen4 35B A3B Q4_K_M",
+                "tool_call": true,
+                "reasoning": false,
+                "limit": {
+                  "context": 33792,
+                  "output": 2048
+                }
+              }
+            }
+          }
+        },
+        "small_model": "qwen4/qwen4-tuned",
+        "subagent_depth": 0,
+        "permission": {
+          "subagent": "deny"
+        }
+      },
+      "source": "https://github.com/hogeheer499-commits/strix-halo-guide/blob/main/data/raw/2026-12-07/qwen4-opencode.json"
+    }
+  }
 }

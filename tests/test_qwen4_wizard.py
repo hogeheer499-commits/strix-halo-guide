@@ -332,8 +332,14 @@ class LifecycleTests(unittest.TestCase):
                 state = until_phase("running")
                 self.assertEqual(state["tok_s"], 50)
                 self.assertEqual(state["gpu"]["offloaded"], 41)
-                self.assertNotIn("key", state)
-                self.assertNotIn("opencode", state)
+                self.assertFalse("key" in state, "The raw server key must stay out of the state")
+                options = state["opencode"]["provider"]["qwen4"]["options"]
+                runtime_port = json.loads((elected / "fake-runtime.json").read_text())["port"]
+                self.assertEqual(options["baseURL"], f"http://127.0.0.1:{runtime_port}/v1")
+                self.assertTrue(bool(options.get("apiKey")), "OpenCode requires the session key")
+                self.assertEqual(
+                    options["body"], data["opencode"][profile["id"]]["config"]["provider"]["qwen4"]["options"]["body"]
+                )
                 self.assertEqual(invoke("stop", True)["phase"], "stopped")
                 assert_runtime_closed()
 
