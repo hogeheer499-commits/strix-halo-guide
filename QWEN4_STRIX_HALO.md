@@ -12,7 +12,7 @@
 
 All three were measured on one 128 GB machine. Other RAM size? Start at [Which quant fits my RAM?](#which-quant-fits-my-ram).
 
-**Want help picking and running a recipe?** From the guide folder on Linux, run [the local setup helper](scripts/qwen4_wizard.py) with `python3 scripts/qwen4_wizard.py --folder ./qwen4-setup` and open the address it prints. It can verify the pinned GGUF files and test the llama.cpp recipes with the Vulkan runtime in that folder. For Ollama it shows the guide recipe and its command.
+**Want help picking and running a recipe?** From the guide folder on Linux, run [the local setup helper](scripts/qwen4_wizard.py) with `python3 scripts/qwen4_wizard.py --folder ./qwen4-setup` and open the address it prints. It can verify the pinned GGUF files and test the llama.cpp recipes with the Vulkan runtime in that folder. For Ollama it shows the guide recipe and its command. You can also [compare setups with the online recipe picker](https://strixhaloguide.com/qwen4-strix-halo/#config-builder).
 
 **Need a hand?** The guide stays free. If you would rather have someone get it running with you, [Setup Rescue](SERVICES.md#setup-rescue) is one remote session at a fixed price. For a team setup, see the [custom proof of concept](SERVICES.md#custom-local-ai-proof-of-concept).
 
@@ -169,6 +169,8 @@ The Qwen4 catalog entry supports thinking, image input and tools. The **LM Studi
 ## Settings for daily use
 
 ### Recommended Strix Halo recipes
+
+Use the [online recipe picker](https://strixhaloguide.com/qwen4-strix-halo/#config-builder) to compare these recipes by RAM and goal. For the Linux setup helper in this guide, run `python3 scripts/qwen4_wizard.py --folder ./qwen4-setup`.
 
 These three copyable recipes come directly from our December 6 tuning and combined-setting checks on the 128 GB Beelink GTR9 Pro (`b13023` Vulkan/RADV and Ollama `0.40.21`, `balanced`). Keep `b12992` only for the pinned self-test above; use **`b13023`** (or newer, including the `#33701` named-tool fix, `#33702`/`#33778` MTP fixes and `#33800` RDNA3/4 Vulkan vision speedup) for daily work. [llama.cpp b13023 release][b13023] · [Full knob map](#which-settings-are-worth-changing)
 

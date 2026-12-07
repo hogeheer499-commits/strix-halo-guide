@@ -37,6 +37,8 @@ async function setup() {
   byId("recipe-link").href = data.links.guide + "#recommended-strix-halo-recipes";
   byId("smaller-link").href = data.links.smaller_model;
   byId("help-link").href = data.links.setup_rescue;
+  byId("guide-link").href = data.links.guide;
+  byId("builder-link").href = data.links.config_builder;
   byId("discussion-link").href = data.links.discussions;
 
   let current = {};

@@ -56,6 +56,8 @@ Run a local LLM on the GPU of a 128GB AMD Strix Halo / Ryzen AI MAX+ 395 (Radeon
 
 **Choosing a model:** [What to run today](docs/models.md#what-can-i-run-with-my-ram) lists one starting model and command per RAM size. For Qwen4-35B-A3B on a 128GB Radeon 8060S system, see the [Beelink measurements, Qwen3.6 comparison and setup](QWEN4_STRIX_HALO.md).
 
+**Try Qwen4 on Linux:** Run [the local setup helper](scripts/qwen4_wizard.py) with `python3 scripts/qwen4_wizard.py --folder ./qwen4-setup`, or [compare Qwen4 recipes on the website](https://strixhaloguide.com/qwen4-strix-halo/#config-builder).
+
 Another memory size (64/96/192GB)? The 128GB values do not carry over: use the [manual route](#phase-1-bios-configuration) and its [memory section](#step-32-configure-grub-boot-parameters). On Windows: the [Windows route](WINDOWS_START.md).
 
 ![Rendered terminal transcript from the November 14 existing-host test: STRIX_CHECK=391 and ollama ps showing 100% GPU on test port 11445.](docs/assets/quickstart-gpu-terminal.png)

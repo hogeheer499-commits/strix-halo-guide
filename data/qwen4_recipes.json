@@ -11,7 +11,8 @@
     "guide": "https://github.com/hogeheer499-commits/strix-halo-guide/blob/main/QWEN4_STRIX_HALO.md",
     "smaller_model": "https://github.com/hogeheer499-commits/strix-halo-guide/blob/main/docs/models.md#ram-32gb",
     "discussions": "https://github.com/hogeheer499-commits/strix-halo-guide/discussions",
-    "setup_rescue": "https://strixhaloguide.com/services/#setup-rescue"
+    "setup_rescue": "https://strixhaloguide.com/services/#setup-rescue",
+    "config_builder": "https://strixhaloguide.com/qwen4-strix-halo/#config-builder"
   },
   "labels": {
     "measured": "Measured on our 128 GB Beelink",

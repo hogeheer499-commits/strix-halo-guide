@@ -83,5 +83,7 @@
   "model_files": "Model files",
   "discussion_prefix": "Ran it on your machine? Post your one-line PASS in",
   "discussion_link": "GitHub Discussions",
-  "discussion_suffix": "We add verified hardware to the system matrix."
+  "discussion_suffix": "We add verified hardware to the system matrix.",
+  "guide_link": "Read the Qwen4 guide",
+  "builder_link": "Compare setups on the website"
 }
