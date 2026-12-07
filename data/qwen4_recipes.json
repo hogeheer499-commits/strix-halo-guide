@@ -22,7 +22,7 @@
     "unsupported_gpu": "On a 192 GB Framework with a Radeon 8065S? The check does not support that GPU yet. Share your GPU, settings and what happened instead.",
     "check_radeon": "Check my Radeon 8060S first",
     "check_radeon_hint": "A 2K test with the Q4 file. It takes a few minutes.",
-    "builder_lead": "Answer three questions. You get the model file to download, how much disk it needs and, on Linux, a command you can copy."
+    "builder_lead": "Choose your RAM, system and goal. At 32 GB we suggest a smaller model. For Windows we show LM Studio steps. On Linux, other sizes get a trial command or a measured 128 GB recipe."
   },
   "ram": {
     "32": {
@@ -194,6 +194,7 @@
         }
       },
       "command": "cat <<'EOF' > Modelfile.qwen4-tuned\nFROM qwen4:35b-a3b\nPARAMETER num_ctx 4096\nPARAMETER draft_num_predict 2\nEOF\nollama create qwen4-tuned -f Modelfile.qwen4-tuned",
+      "chat_command": "ollama run qwen4-tuned",
       "command_source": "QWEN4_STRIX_HALO.md#recommended-strix-halo-recipes",
       "result_text": "Use the tuned Ollama model for everyday chat and code. Use one draft token if you write mostly long prose.",
       "preparation": [
@@ -264,7 +265,7 @@
       },
       "command": "./llama-b13023/llama-server \\\n  -m qwen4-35b-a3b-gguf/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf \\\n  --alias qwen4-tuned --offline --host 127.0.0.1 --port 8080 \\\n  --device Vulkan0 --gpu-layers all --fit off --ctx-size 33792 --parallel 1 \\\n  --batch-size 2048 --ubatch-size 2048 --flash-attn on \\\n  --cache-type-k f16 --cache-type-v f16 --load-mode mmap --lazy-mode auto \\\n  --cache-ram 0 --no-mmproj --no-webui --jinja \\\n  --spec-type draft-mtp --spec-draft-model qwen4-35b-a3b-gguf/mtp-Qwen4-35B-A3B-Q8_0.gguf \\\n  --spec-draft-device Vulkan0 --spec-draft-ngl all --spec-draft-n-max 2 \\\n  --reasoning off --temp 0.7 --top-p 0.80 --top-k 20 --min-p 0 \\\n  --presence-penalty 1.5 --repeat-penalty 1.0",
       "command_source": "QWEN4_STRIX_HALO.md#recommended-strix-halo-recipes",
-      "result_text": "This recipe allows 33,792 tokens per slot. A fresh 32K document started answering after 30.7 s, instead of 46.0 s with the default batch size. Exact 32K lookups passed 0 of 6 times.",
+      "result_text": "This recipe allows 33,792 tokens per slot. The tuned 32K recipe began replying in 30.7 seconds. Our baseline took 46.0 seconds. Exact 32K lookups passed 0 of 6 times.",
       "context_tokens": {
         "value": 33792,
         "source": "QWEN4_STRIX_HALO.md#recommended-strix-halo-recipes",

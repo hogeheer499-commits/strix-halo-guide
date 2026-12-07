@@ -39,6 +39,11 @@ def fixture_lstat(path, original, ancestors):
     return info
 
 
+def write_private(path, data):
+    path.write_bytes(data)
+    path.chmod(0o600)
+
+
 @contextmanager
 def temporary_work_root():
     with tempfile.TemporaryDirectory() as tmp:
@@ -196,8 +201,9 @@ class DownloadTests(unittest.TestCase):
             directory, complete, *_ = files[0]
             with (directory / complete.name).open("wb") as existing:
                 existing.truncate(complete.size)
+            (directory / complete.name).chmod(0o600)
             directory, partial, *_ = files[1]
-            (directory / (partial.name + ".part")).write_bytes(b"partial")
+            write_private(directory / (partial.name + ".part"), b"partial")
             disk = profile["disk_space"]["helper"]
             required = disk["total_bytes"] - complete.size - len(b"partial")
             with (
@@ -362,7 +368,7 @@ class DownloadTests(unittest.TestCase):
             with self.subTest(invalid=invalid), temporary_work_root() as folder:
                 model = wizard.model_folder(folder, profile["radeon_check"]["model_dir"], create=True)
                 for artifact in wizard.check.TEXT:
-                    (model / artifact.name).write_bytes(b"fixture")
+                    write_private(model / artifact.name, b"fixture")
                 pin = dict(wizard.DATA["self_test_runtime"])
                 archive = folder / pin["name"]
                 references = {
@@ -384,7 +390,7 @@ class DownloadTests(unittest.TestCase):
                         wizard.self_test(folder, profile, staging)
                     probe.assert_not_called()
 
-    def test_verified_download_stays_in_place_and_does_not_chmod_external_hardlinks(self):
+    def test_verified_download_stays_in_place_and_rejects_external_hardlinks(self):
         data = b"good"
         artifact = wizard.check.Artifact("fixture.gguf", len(data), hashlib.sha256(data).hexdigest())
         profile = wizard.PROFILES["q4-start"]
@@ -392,7 +398,7 @@ class DownloadTests(unittest.TestCase):
             folder = wizard.safe_folder(root / "setup", create=True)
             target = folder / artifact.name
             partial = target.with_name(target.name + ".part")
-            partial.write_bytes(data)
+            write_private(partial, data)
             inode = partial.stat().st_ino
             entry = (folder, artifact, "https://huggingface.co/fixture", "gguf")
             with (patch.object(wizard, "download_files", return_value=[entry]),
@@ -407,15 +413,76 @@ class DownloadTests(unittest.TestCase):
                 external.chmod(0o640)
                 target.unlink()
                 os.link(external, target)
-                wizard.download(folder, profile)
+                with self.assertRaises(wizard.WizardError) as caught:
+                    wizard.download(folder, profile)
+                self.assertEqual((caught.exception.code, caught.exception.filename), ("model-file", target.name))
                 self.assertTrue(os.path.samefile(external, target))
                 self.assertEqual(stat.S_IMODE(external.stat().st_mode), 0o640)
+
+    def test_rejects_unsafe_model_and_archive_before_hashing(self):
+        data = b"good"
+        profile = wizard.PROFILES["llama-long-docs"]
+        for kind, name in (("gguf", "fixture.gguf"), ("daily_runtime", "fixture.tar.gz")):
+            for unsafe in ("foreign owner", "group writable", "other writable", "nonregular", "hard link"):
+                with self.subTest(kind=kind, unsafe=unsafe), temporary_work_root() as root:
+                    directory = root if kind == "daily_runtime" else wizard.model_folder(root, "gguf", create=True)
+                    target = directory / name
+                    artifact = wizard.check.Artifact(name, len(data), hashlib.sha256(data).hexdigest())
+                    if unsafe == "nonregular":
+                        target.mkdir()
+                    else:
+                        write_private(target, data)
+                    if unsafe in {"group writable", "other writable"}:
+                        target.chmod(0o620 if unsafe == "group writable" else 0o602)
+                    if unsafe == "hard link":
+                        os.link(target, root / "outside")
+                    lstat = Path.lstat
+
+                    def metadata(path):
+                        info = lstat(path)
+                        if path == target and unsafe == "foreign owner":
+                            return os.stat_result((*info[:4], os.getuid() + 1, *info[5:]))
+                        return info
+
+                    with (patch.object(Path, "lstat", metadata),
+                          patch.object(wizard, "download_files", return_value=[(directory, artifact, "", kind)]),
+                          patch.object(wizard.check, "verify_file") as verify,
+                          patch.object(wizard.check, "fetch_file") as fetch):
+                        for operation in (lambda: wizard.download(root, profile),
+                                          lambda: wizard.verify_artifact(target, artifact)):
+                            with self.assertRaises(wizard.WizardError) as caught:
+                                operation()
+                            self.assertEqual((caught.exception.code, caught.exception.filename), ("model-file", name))
+                            self.assertIn("regular copy", str(caught.exception))
+                        fetch.assert_not_called()
+                        verify.assert_not_called()
+
+    def test_public_model_subfolder_tells_reader_how_to_make_it_private(self):
+        profile = wizard.PROFILES["q4-start"]
+        with temporary_work_root() as root:
+            name = profile["radeon_check"]["model_dir"]
+            folder = root / name
+            folder.mkdir()
+            folder.chmod(0o755)
+            with self.assertRaises(wizard.WizardError) as caught:
+                wizard.download(root, profile)
+            self.assertEqual((caught.exception.code, caught.exception.filename), ("model-folder-mode", name))
+            self.assertIn(f"chmod 700 -- {name}", str(caught.exception))
+            self.assertEqual(stat.S_IMODE(folder.stat().st_mode), 0o755)
+            folder.chmod(0o700)
+            self.assertEqual(wizard.model_folder(root, name), folder)
+
+    def test_missing_vulkaninfo_has_its_own_machine_error(self):
+        with temporary_work_root() as root, patch.dict(os.environ, PATH=str(root)):
+            machine = wizard.machine_info(root)
+        self.assertIsNone(machine["gpu"])
+        self.assertEqual(machine["error"], "vulkaninfo-missing")
 
     def test_interrupted_publication_recovers_only_a_verified_same_inode_part(self):
         with tempfile.TemporaryDirectory() as tmp:
             target = Path(tmp) / "fixture.gguf"
             part = target.with_suffix(".gguf.part")
-            target.write_bytes(b"fixed")
+            write_private(target, b"fixed")
             os.link(target, part)
             artifact = wizard.check.Artifact(target.name, 5, hashlib.sha256(b"fixed").hexdigest())
             wizard.check_partial(target, artifact)
@@ -427,6 +494,12 @@ class DownloadTests(unittest.TestCase):
                 wizard.check_partial(target, artifact)
             self.assertEqual(caught.exception.code, "part-hash")
             self.assertTrue(part.exists())
+            external = Path(tmp) / "external"
+            os.link(target, external)
+            with self.assertRaises(wizard.WizardError) as caught:
+                wizard.check_partial(target, artifact)
+            self.assertEqual(caught.exception.code, "partial-link")
+            self.assertEqual(external.stat().st_nlink, 3)
 
     def test_download_checks_partial_inode_before_writing_after_connection(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -580,6 +653,7 @@ def write_runtime(path, extra=None):
                 entry.size = len(value)
                 entry.mode = 0o700 if name.endswith("/llama-server") else 0o600
                 archive.addfile(entry, io.BytesIO(value))
+    path.chmod(0o600)
 
 
 class LifecycleTests(unittest.TestCase):
@@ -603,7 +677,7 @@ class LifecycleTests(unittest.TestCase):
                     directory = elected / profile["artifact_dirs"][name]
                     directory.mkdir(mode=0o700, exist_ok=True)
                     contents = name.encode()
-                    (directory / name).write_bytes(contents)
+                    write_private(directory / name, contents)
                     data["artifacts"][name].update(bytes=len(contents), sha256=hashlib.sha256(contents).hexdigest())
             for key in ("self_test_runtime", "daily_runtime"):
                 pin = data[key]
@@ -701,17 +775,21 @@ class LifecycleTests(unittest.TestCase):
                     self.assertTrue(runtime_mark.exists())
 
                 archive = elected / data["daily_runtime"]["name"]
+                model = elected / "qwen4-35b-a3b-gguf" / wizard.check.TEXT[0].name
+                check_archive = elected / data["self_test_runtime"]["name"]
                 part = archive.with_name(archive.name + ".part")
                 good_archive = archive.read_bytes()
                 archive.unlink()
                 self.assertEqual(invoke("state")["ready_actions"]["llama-long-docs"], ["start"])
                 self.assertEqual(invoke("start", True)["action"], "start")
                 checked = until_phase("passed")
+                for verified in (model, check_archive):
+                    self.assertEqual(stat.S_IMODE(verified.stat().st_mode), 0o400)
                 self.assertEqual(checked["ready_actions"]["llama-long-docs"], ["start"])
                 self.assertNotIn("llama-long-docs", checked["verified_profiles"])
                 assert_runtime_closed()
                 runtime_mark.unlink()
-                part.write_bytes(bytes(len(good_archive) + 1))
+                write_private(part, bytes(len(good_archive) + 1))
                 invoke("download", True)
                 error = until_phase("error")
                 self.assertEqual((error["code"], error["file"]), ("part-size", part.name))
@@ -722,13 +800,12 @@ class LifecycleTests(unittest.TestCase):
                 self.assertTrue(part.exists())
                 self.assertFalse(archive.exists())
                 part.unlink()
-                archive.write_bytes(good_archive)
+                write_private(archive, good_archive)
                 self.assertEqual(invoke("state")["ready_actions"]["llama-long-docs"], ["start", "daily"])
 
                 self.assertEqual(invoke("download", True)["action"], "download")
                 until_phase("verified")
                 self.assertIn("llama-long-docs", invoke("state")["verified_profiles"])
-                model = elected / "qwen4-35b-a3b-gguf" / wizard.check.TEXT[0].name
                 self.assertEqual(stat.S_IMODE(model.stat().st_mode), 0o400)
                 original = model.read_bytes()
                 model.chmod(0o600)
@@ -767,8 +844,14 @@ class LifecycleTests(unittest.TestCase):
 
                 for goal, alias in (("documents", "qwen4-tuned"), ("code", "qwen4-q8-code")):
                     with self.subTest(goal=goal):
+                        profile = next(recipe for recipe in data["recipes"] if recipe["goal"] == goal)
+                        targets = [elected / profile["artifact_dirs"][name] / name for name in profile["artifacts"]]
+                        for target in [archive, *targets]:
+                            target.chmod(0o600)
                         invoke("daily", True, goal=goal)
                         daily = until_phase("running")
+                        for target in [archive, *targets]:
+                            self.assertEqual(stat.S_IMODE(target.stat().st_mode), 0o400)
                         self.assertEqual(daily["action"], "daily")
                         self.assertEqual(daily["answer"], "LIMOEN-47")
                         self.assertEqual(daily["gpu"]["mtp_draft"]["offloaded"], 41)

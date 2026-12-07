@@ -24,7 +24,7 @@
 > We ran 55 tests on one 128 GB Beelink. Three results worth your time:
 >
 > - **Ollama's default holds Qwen4 back.** Out of the box, its draft-ahead speed-up made normal writing *slower* than switching it off (50.0 vs 63.6 t/s). A 3-line settings file fixes it: **92.2 t/s** on code (vs 70.8 default), **80.9** on short answers (vs 56.1), **64.8** on prose.
-> - **Long documents work, with one setting to avoid.** A 128K-token document started answering after about 2½ minutes (**151.9 s**) and found the planted code, using 25.5 GiB of graphics memory. Skip the memory-saving `q8_0` cache option: in 1 of 3 runs at 64K it replied with nothing but `////`.
+> - On one 128K document the first lookup found the code after 151.9 seconds. The follow-up missed the second code. Skip the memory-saving `q8_0` cache option: in 1 of 3 runs at 64K it replied with nothing but `////`.
 > - **It can fix code on its own.** With the larger `Q8_0` file and thinking on, Qwen4 read the files, made the edits and ran the tests: **4/4** passing in **22.6 s**. It also solved our Python repair **3/3** (**45.45 s** median).
 >
 > <sub>Exact settings: `draft_num_predict 2` instead of `4` · `-b 2048 -ub 2048` with `f16` KV cache · `Q8_0` + thinking + `MTP 2`. Separate community results from Ciru.ai (Strix Halo) and Box Wrench (2× Radeon AI PRO R9700) are credited in the guide.</sub>
@@ -55,7 +55,15 @@ Run a local LLM on the GPU of a 128GB AMD Strix Halo / Ryzen AI MAX+ 395 (Radeon
 
 **Choosing a model:** [What to run today](docs/models.md#what-can-i-run-with-my-ram) lists one starting model and command per RAM size. For Qwen4-35B-A3B on a 128GB Radeon 8060S system, see the [Beelink measurements, Qwen3.6 comparison and setup](QWEN4_STRIX_HALO.md).
 
-**Try Qwen4 on Linux.** With Git installed, open a terminal on your SSD and get the guide. If you already have this version, open a terminal in its directory.
+**Try Qwen4 on Linux.** On Ubuntu 24.04, you need Git, Python 3.10 or later, Mesa RADV and `vulkaninfo` (from `vulkan-tools`). Use a filesystem that supports hard links, such as ext4 or Btrfs.
+
+If `vulkaninfo` is missing, install `vulkan-tools`:
+
+```bash
+sudo apt install -y vulkan-tools
+```
+
+Open a terminal in the folder where you want to keep the guide. If you already have this version, open a terminal in its directory.
 
 ```bash
 git clone --depth 1 https://github.com/hogeheer499-commits/strix-halo-guide &&

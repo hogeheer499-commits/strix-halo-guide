@@ -14,7 +14,15 @@ All three were measured on one 128 GB machine. Other RAM size? Start at [Which q
 
 ## Use the local Linux setup helper
 
-With Git installed, open a terminal on your SSD and get the guide. If you already have this version, open a terminal in its directory.
+On Ubuntu 24.04, you need Git, Python 3.10 or later, Mesa RADV and `vulkaninfo` (from `vulkan-tools`). Use a filesystem that supports hard links, such as ext4 or Btrfs.
+
+If `vulkaninfo` is missing, install `vulkan-tools`:
+
+```bash
+sudo apt install -y vulkan-tools
+```
+
+Open a terminal in the folder where you want to keep the guide. If you already have this version, open a terminal in its directory.
 
 ```bash
 git clone --depth 1 https://github.com/hogeheer499-commits/strix-halo-guide &&
@@ -35,7 +43,7 @@ Use a new folder in your home directory that only you can write to. Files the he
 
 - **Ollama's default was slower than off.** `qwen4:35b-a3b` ships with a draft-ahead setting of 4. For prose that ran at 50.0 tok/s, against 63.6 with drafting switched off. Setting it to 2 is the fix. <sub>(`draft_num_predict 2`; use `1` for long prose: 72.9 tok/s)</sub>
 - **A separate 128K setup found one code.** In B4, a fresh synthetic document (`131,072` tokens in a `132,096`-token slot, MTP off) reached its first words in **151.9 s** at 25.5 GiB peak graphics memory and found the planted code. The cached follow-up returned a heading instead of the second code. The compressed `q8_0` cache produced only `////` on 1 of 3 seeds at 64K, so keep the default. <sub>(`-b 2048 -ub 2048`, `f16` KV; 32K wait 27.6 s with MTP off)</sub>
-- **The bigger file plus thinking is what fixed code reliably.** `Q8_0` with thinking and `MTP 2` finished the Python repair in **45.45 s** median (`-34.4%` vs 69.28 s without MTP) and completed a multi-file coding-agent loop in 6 turns with `0` tool errors (including literal empty `new_text: ""`).
+- With Q8_0 and thinking enabled, our Python repair passed in all three attempts. `Q8_0` with thinking and `MTP 2` finished the Python repair in **45.45 s** median (`-34.4%` vs 69.28 s without MTP) and completed a multi-file coding-agent loop in 6 turns with `0` tool errors (including literal empty `new_text: ""`).
 
 **Curious how far it can go?** Two community builders gave permission to share their own results, which we have not reproduced. **Ciru.ai (`@ciruai`)** reached **93.8 tok/s** single-stream (**207.2 tok/s** across 4 streams) on a 128 GB Strix Halo with a custom runtime (`hrx-loom 0.3.0`). **Box Wrench (`@boxwrenchx`)** let Qwen4 build playable games, CAD engines and the 8-World Voxel benchmark unattended across **76 runs**—on two Radeon AI PRO R9700 GPUs rather than a Strix Halo. [See community builds & demos →](#external-results-you-may-have-seen)
 
@@ -81,7 +89,7 @@ On the shared 128 GB Beelink, we also tried three Qwen4 files in llama-server wi
 
 ## Run the offline Radeon check
 
-Start on native x86-64 Ubuntu 24.04 with a Radeon 8060S. Follow the [Ubuntu installation section](README.md#phase-2-ubuntu-2404-installation) if you need Ubuntu. With Git installed, open a terminal on your SSD and get the guide. If you already have this version, open a terminal in its directory. Check that `scripts/check_qwen4.py` is present.
+Start on native x86-64 Ubuntu 24.04 with a Radeon 8060S. Follow the [Ubuntu installation section](README.md#phase-2-ubuntu-2404-installation) if you need Ubuntu. You need Git. Open a terminal in the folder where you want to keep the guide. If you already have this version, open a terminal in its directory. Check that `scripts/check_qwen4.py` is present.
 
 ```bash
 git clone --depth 1 https://github.com/hogeheer499-commits/strix-halo-guide &&
@@ -191,7 +199,7 @@ The Qwen4 catalog entry supports thinking, image input and tools. The **LM Studi
 
 Use the [online recipe picker](https://strixhaloguide.com/qwen4-strix-halo/#config-builder) to compare these recipes by RAM and goal. For the [local Linux setup helper](#use-the-local-linux-setup-helper), use a new folder in your home directory that only you can write to. Run the daily llama.cpp commands from that work folder after extracting b13023 alongside the model directories. For a manual start, download the named GGUF files from [the pinned revision][ggfiles] and save them at the paths in the command. Keep every numbered shard next to the first one.
 
-Reusing files you already have? Copy them into this folder. The helper checks them before use. Before every start the helper checks the files again against their pinned SHA-256. A program already running as your user can still change a file between the check and its use.
+Reusing files you already have? Copy each file into the subfolder listed under Model, files and disk space. Keep runtime archives in the folder you chose. The helper checks them before use. Before every start the helper checks the files again against their pinned SHA-256. A program already running as your user can still change a file between the check and its use.
 
 These three copyable recipes come directly from our December 6 tuning and combined-setting checks on the 128 GB Beelink GTR9 Pro (`b13023` Vulkan/RADV and Ollama `0.40.21`, `balanced`). Keep `b12992` only for the pinned self-test above; use **`b13023`** (or newer, including the `#33701` named-tool fix, `#33702`/`#33778` MTP fixes and `#33800` RDNA3/4 Vulkan vision speedup) for daily work. [llama.cpp b13023 release][b13023] · [Full knob map](#which-settings-are-worth-changing)
 
@@ -210,11 +218,17 @@ EOF
 ollama create qwen4-tuned -f Modelfile.qwen4-tuned
 ```
 
+Then start a chat with the tuned model.
+
+```bash
+ollama run qwen4-tuned
+```
+
 **2. Documents around 32K tokens + fast code on `llama.cpp` (`b13023`, `-b 2048 -ub 2048`, `f16` KV, `MTP 2`):**
 
 Local setup helper: about 35.16 GB free. Manual command: about 35.12 GB free.
 
-Requires the three pinned ggml-org `Q4_K_M` shards (`32.90 GB`) plus `mtp-Qwen4-35B-A3B-Q8_0.gguf` (`2.01 GB`) from revision `06c1bf24` (**34.90 GB** for both). Tested combined (`X1`, `balanced`): **74.0 tok/s** code (82.4% draft acceptance) and peak GTT **24.3 GiB**. A fresh 32K document started answering after 30.7 s, instead of 46.0 s with the default batch size. Exact 32K lookups remained `0/6` because replies continued past the code. Keep `--cache-type-k f16 --cache-type-v f16`: `q8_0` KV cache produced only `////` on 1 of 3 seeds at 64K. Drop `--spec-type draft-mtp` (use `--spec-type none`) if you want the fastest measured 32K first-token wait (**27.6 s**, second set), or drop back to `-b 256 -ub 128` if your workflow sends many tiny cached follow-ups (`0.29 s` vs `2.08–2.28 s`).
+Requires the three pinned ggml-org `Q4_K_M` shards (`32.90 GB`) plus `mtp-Qwen4-35B-A3B-Q8_0.gguf` (`2.01 GB`) from revision `06c1bf24` (**34.90 GB** for both). Tested combined (`X1`, `balanced`): **74.0 tok/s** code (82.4% draft acceptance) and peak GTT **24.3 GiB**. The tuned 32K recipe began replying in 30.7 seconds. Our baseline took 46.0 seconds. Exact 32K lookups remained `0/6` because replies continued past the code. Keep `--cache-type-k f16 --cache-type-v f16`: `q8_0` KV cache produced only `////` on 1 of 3 seeds at 64K. Drop `--spec-type draft-mtp` (use `--spec-type none`) if you want the fastest measured 32K first-token wait (**27.6 s**, second set), or drop back to `-b 256 -ub 128` if your workflow sends many tiny cached follow-ups (`0.29 s` vs `2.08–2.28 s`).
 
 ```bash
 ./llama-b13023/llama-server \

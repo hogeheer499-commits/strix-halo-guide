@@ -18,7 +18,8 @@ RECIPES = DATA["recipes"]
 class RecipeDataTests(unittest.TestCase):
     def test_commands_match_guide(self):
         section = PAGE.split("### Recommended Strix Halo recipes")[1].split("### Start a manual 2K trial")[0]
-        self.assertEqual([recipe["command"] for recipe in RECIPES],
+        self.assertEqual([recipe[key] for recipe in RECIPES
+                          for key in ("command", "chat_command") if key in recipe],
                          re.findall(r"```bash\n(.*?)\n```", section, re.S))
         self.assertEqual([recipe["goal"] for recipe in RECIPES], list(DATA["goals"]))
 
@@ -169,7 +170,7 @@ class RecipeDataTests(unittest.TestCase):
         self.assertIn(context["citation"], docs["command"])
         self.assertIn(f"{context['value']:,}", docs["result_text"])
         self.assertIn("0 of 6", docs["result_text"])
-        comparison = "A fresh 32K document started answering after 30.7 s, instead of 46.0 s with the default batch size."
+        comparison = "The tuned 32K recipe began replying in 30.7 seconds. Our baseline took 46.0 seconds."
         self.assertIn(comparison, docs["result_text"])
         self.assertIn(comparison, PAGE)
         self.assertIn("0/6", PAGE)
@@ -183,8 +184,15 @@ class RecipeDataTests(unittest.TestCase):
 
     def test_round_two_copy_and_evidence_links(self):
         command = "python3 scripts/qwen4_wizard.py --folder ~/qwen4-setup"
+        copy = json.loads((ROOT / "data/qwen4_wizard/copy.json").read_text())
         clone = re.search(r"```bash\n(git clone --depth 1 [^\n]+ &&\n  cd strix-halo-guide)\n```", PAGE)[1]
         for content in (PAGE, (ROOT / "README.md").read_text()):
+            prerequisites = content[:content.index(clone)].rsplit("\n\n", 7)[-7:]
+            prerequisites = "\n\n".join(prerequisites)
+            for requirement in ("Git", "Python 3.10 or later", "Mesa RADV", "vulkaninfo",
+                                copy["ubuntu_vulkan_install"],
+                                "Open a terminal in the folder where you want to keep the guide."):
+                self.assertIn(requirement, prerequisites)
             self.assertIn(
                 f"```bash\n{clone}\n```\n\nFrom the guide folder, run this command and open the address it prints."
                 f"\n\n```bash\n{command}\n```",
@@ -194,12 +202,18 @@ class RecipeDataTests(unittest.TestCase):
         self.assertIn("Found: {gpu} on {os}. You chose {ram} GB of RAM.",
                       json.loads((ROOT / "data/qwen4_wizard/copy.json").read_text())["machine_ok"])
         self.assertIn("50.43 tok/s warm median", PAGE)
+
         self.assertIn("measured by our benchmark runner on December 6", PAGE)
         self.assertIn("warm-decode=50.43t/s", (ROOT / "data/raw/2026-12-07/qwen4-radeon-check.txt").read_text())
         self.assertIn("The check does not support that GPU yet.", PAGE)
         self.assertIn("4/4 tests in **3/3 runs**", PAGE)
         self.assertIn("22.6 s", PAGE)
         self.assertIn("data/raw/2026-12-07/qwen4-opencode.json", PAGE)
+
+    def test_ollama_chat_command_matches_the_guide(self):
+        chat = RECIPES[0]["chat_command"]
+        self.assertEqual(chat, "ollama run qwen4-tuned")
+        self.assertIn(f"```bash\n{chat}\n```", PAGE)
 
     def test_repair_instructions_use_a_fresh_report_name(self):
         row = next(line for line in PAGE.splitlines() if line.startswith("| **`FAIL reason=gpu-device`"))

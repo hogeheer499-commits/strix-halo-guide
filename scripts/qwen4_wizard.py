@@ -56,7 +56,7 @@ class WizardError(check.CheckError):
 
 def problem(code, **values):
     message = COPY["terminal"].get(code, COPY["errors"].get(code, COPY["errors"]["operation"]))
-    return WizardError(code, message.format(**values))
+    return WizardError(code, message.format(**values), filename=values.get("file"))
 
 
 def terminal_error(exc):
@@ -65,6 +65,8 @@ def terminal_error(exc):
     if isinstance(exc, check.CheckError):
         if exc.filename and exc.code in {"part-hash", "part-size"}:
             return COPY[exc.code.replace("-", "_") + "_file"].format(file=exc.filename)
+        if exc.code in {"model-file", "partial-link"}:
+            return problem(exc.code, file=exc.filename) if exc.filename else str(exc)
         return problem(exc.code)
     return problem("operation")
 
@@ -90,7 +92,7 @@ def plan(ram, goal):
     return profile
 
 
-def safe_folder(folder, *, create=False):
+def safe_folder(folder, *, create=False, model_subfolder=False):
     """Require a private work directory and ancestors other users cannot replace."""
     for parent in reversed(folder.parents):
         try:
@@ -100,10 +102,20 @@ def safe_folder(folder, *, create=False):
         if (not stat.S_ISDIR(mode.st_mode) or mode.st_uid not in {0, os.getuid()}
                 or (mode.st_mode & 0o022 and not mode.st_mode & stat.S_ISVTX)):
             raise problem("folder-ancestor")
-    if create:
+    try:
+        mode = folder.lstat()
+    except FileNotFoundError:
+        if not create:
+            raise
         folder.mkdir(mode=0o700, exist_ok=True)
-    mode = folder.lstat()
-    if not stat.S_ISDIR(mode.st_mode) or mode.st_uid != os.getuid() or mode.st_mode & 0o077:
+        mode = folder.lstat()
+    if not stat.S_ISDIR(mode.st_mode) or mode.st_uid != os.getuid():
+        if model_subfolder:
+            raise problem("model-folder", file=folder.name)
+        raise problem("folder")
+    if mode.st_mode & 0o077:
+        if model_subfolder:
+            raise problem("model-folder-mode", file=folder.name)
         raise problem("folder")
     return folder
 
@@ -111,7 +123,7 @@ def safe_folder(folder, *, create=False):
 def model_folder(folder, name, *, create=False):
     if not re.fullmatch(r"[a-z0-9][a-z0-9-]*", name):
         raise problem("artifact")
-    return safe_folder(folder / name, create=create)
+    return safe_folder(folder / name, create=create, model_subfolder=True)
 
 
 def pinned_artifact(entry):
@@ -167,16 +179,30 @@ class PinnedDownload(check.HttpsRedirect):
         return super().redirect_request(req, fp, code, msg, headers, newurl)
 
 
+def require_owned_file(path, metadata, *, links=1):
+    if (not stat.S_ISREG(metadata.st_mode) or metadata.st_uid != os.getuid()
+            or metadata.st_nlink != links or metadata.st_mode & 0o022):
+        raise problem("model-file", file=path.name)
+
+
 def check_partial(target, artifact):
     part = target.with_name(target.name + ".part")
-    if check.file_size(part) is None or part.lstat().st_nlink == 1:
+    try:
+        metadata = part.lstat()
+    except FileNotFoundError:
         return
-    if check.file_size(target) is not None and os.path.samefile(part, target):
+    if metadata.st_nlink == 1:
+        require_owned_file(part, metadata)
+        return
+    with suppress(FileNotFoundError):
+        final = target.lstat()
         # fetch_file published the verified file but was interrupted before unlinking .part.
-        check.verify_file(target, artifact)
-        part.unlink()
-        return
-    raise problem("partial-link")
+        if metadata.st_nlink == 2 and os.path.samestat(metadata, final):
+            require_owned_file(target, final, links=2)
+            check.verify_file(target, artifact)
+            part.unlink()
+            return
+    raise problem("partial-link", file=part.name)
 
 
 def download_files(folder, profile, *, create=False):
@@ -202,10 +228,8 @@ def make_read_only(path):
     fd = os.open(path, os.O_RDONLY | os.O_NONBLOCK | os.O_NOFOLLOW)
     with os.fdopen(fd, "rb") as handle:
         metadata = os.fstat(handle.fileno())
-        if not stat.S_ISREG(metadata.st_mode):
-            raise problem("model-file")
-        if (metadata.st_uid == os.getuid() and metadata.st_nlink == 1
-                and stat.S_IMODE(metadata.st_mode) != 0o400):
+        require_owned_file(path, metadata)
+        if stat.S_IMODE(metadata.st_mode) != 0o400:
             os.fchmod(handle.fileno(), 0o400)
 
 
@@ -219,6 +243,8 @@ def download(folder, profile):
             target = directory / artifact.name
             try:
                 check_partial(target, artifact)
+                with suppress(FileNotFoundError):
+                    require_owned_file(target, target.lstat())
                 size = check.file_size(target)
                 source = target if size is not None else target.with_name(target.name + ".part")
                 if size is None:
@@ -227,6 +253,8 @@ def download(folder, profile):
                 if size > artifact.size or (source == target and size != artifact.size):
                     raise check.CheckError("part-size", COPY["errors"]["part-size"], filename=source.name)
             except check.CheckError as exc:
+                if exc.code == "model-file" and not exc.filename:
+                    exc.filename = target.name
                 print(COPY["terminal"]["file"].format(file=exc.filename or artifact.name),
                       file=sys.stderr, flush=True)
                 raise
@@ -242,7 +270,7 @@ def download(folder, profile):
                                      private_partial=True)
                 make_read_only(target)
             except check.CheckError as exc:
-                if exc.code in {"part-size", "part-hash"} and not exc.filename:
+                if exc.code in {"part-size", "part-hash", "model-file", "partial-link"} and not exc.filename:
                     exc.filename = target.name + (".part" if partial else "")
                 print(COPY["terminal"]["file"].format(file=exc.filename or artifact.name),
                       file=sys.stderr, flush=True)
@@ -308,7 +336,10 @@ def worker_server(command, env):
 
 def verify_artifact(path, artifact):
     try:
+        with suppress(FileNotFoundError):
+            require_owned_file(path, path.lstat())
         check.verify_file(path, artifact)
+        make_read_only(path)
     except check.CheckError as exc:
         exc.filename = path.name
         print(COPY["terminal"]["file"].format(file=path.name), file=sys.stderr, flush=True)
@@ -323,15 +354,26 @@ def prepare_runtime(folder, staging, key):
 
 
 def self_test(folder, profile, staging):
-    runtime = prepare_runtime(folder, staging, "self_test_runtime")
     models = model_folder(folder, profile["radeon_check"]["model_dir"])
+    paths = [models / artifact.name for artifact in check.TEXT]
+    for path in paths:
+        with suppress(FileNotFoundError):
+            require_owned_file(path, path.lstat())
+    runtime = prepare_runtime(folder, staging, "self_test_runtime")
     report_file = staging / "qwen4-self-test.json"
     emit("starting")
     output = io.StringIO()
+
+    def own_verified_server(command, env):
+        # The checker has verified each model before asking us to start its server.
+        for path in paths:
+            make_read_only(path)
+        return worker_server(command, env)
+
     with redirect_stdout(output), redirect_stderr(output):
         status = check.main(["--self-test", "--llama-server", str(runtime),
                              "--model-dir", str(models), "--json", str(report_file)],
-                            server_owner=worker_server)
+                            server_owner=own_verified_server)
     if not report_file.is_file():
         raise problem("interrupted" if status and "reason=interrupted" in output.getvalue() else "operation")
     published = folder / f"qwen4-self-test-{secrets.token_hex(8)}.json"
@@ -745,12 +787,15 @@ class LocalServer(ThreadingHTTPServer):
 
 def machine_info(folder):
     host = check.host_info()
+    error = None
     try:
         with tempfile.TemporaryDirectory(prefix=JOB_PREFIX, dir=folder) as temp:
             gpu = check.vulkan_preflight(job_env(Path(temp), check.child_env()))["deviceName"]
     except check.CheckError:
         gpu = None
-    return {"gpu": gpu, "ram_gib": host["ram_gib"], "os": host["os"],
+        if shutil.which("vulkaninfo") is None:
+            error = "vulkaninfo-missing"
+    return {"gpu": gpu, "error": error, "ram_gib": host["ram_gib"], "os": host["os"],
             "free_gb": round(shutil.disk_usage(folder).free / 1e9, 1), "folder": str(folder)}
 
 
@@ -778,6 +823,12 @@ def main():
         return 2
     try:
         safe_folder(folder, create=True)
+        for name in sorted({directory for profile in PROFILES.values()
+                            for directory in profile.get("artifact_dirs", {}).values()}):
+            try:
+                (folder / name).lstat()
+            except FileNotFoundError:
+                model_folder(folder, name, create=True)
         adopt_workers()
         wizard = Wizard(folder, machine_info(folder))
         with LocalServer(wizard) as server:

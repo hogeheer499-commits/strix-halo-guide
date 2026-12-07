@@ -156,6 +156,9 @@ async function setup() {
             fact(copy.blob, data.artifacts[profile.text_blob].sha256),
           ] : [])));
         byId("command").replaceChildren(commandBlock({ command: profile.command }));
+        if (ollama) byId("command").append(commandBlock({
+          text: copy.ollama_chat, command: profile.chat_command,
+        }));
         byId("first-request").replaceChildren(commandBlock(profile.first_request));
         if (ollama) text("ollama-fallback", format(copy.ollama_fallback, { version: profile.minimum_version }));
         if (automatic) {
@@ -199,6 +202,7 @@ async function setup() {
     const { code, file } = current;
     if (file && code === "part-hash") return format(copy.part_hash_file, { file });
     if (file && code === "part-size") return format(copy.part_size_file, { file });
+    if (file && copy.errors[code]) return format(copy.errors[code], { file });
     return copy.errors[code] || copy.errors.operation;
   }
 
@@ -222,6 +226,8 @@ async function setup() {
     if (machine.gpu) {
       const values = { gpu: machine.gpu, os: copy.platforms[machine.os] || machine.os, ram: ram.value };
       setStep(1, "done", format(advice ? copy.machine_ok : copy.status.machine_found, values));
+    } else if (machine.error === "vulkaninfo-missing") {
+      setStep(1, "attention", format(copy.errors[machine.error], { install: copy.ubuntu_vulkan_install }));
     } else {
       setStep(1, "attention", `${copy.machine_gpu} ${copy.status.machine_stop}`);
     }
