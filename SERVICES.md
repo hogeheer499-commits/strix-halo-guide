@@ -102,7 +102,7 @@ Email `info@strixhaloguide.com` with the subject `Strix Halo service request: cu
 Email `info@strixhaloguide.com` with the subject:
 
 ```text
-Strix Halo service request: [setup / reproduction / OEM pilot]
+Strix Halo service request: [setup / reproduction / OEM pilot / custom]
 ```
 
 Include the fields in [`SERVICE_INTAKE.md`](SERVICE_INTAKE.md). Do not email
