@@ -200,18 +200,22 @@ class RecipeDataTests(unittest.TestCase):
         command = "python3 scripts/qwen4_wizard.py --folder ~/qwen4-setup"
         copy = json.loads((ROOT / "data/qwen4_wizard/copy.json").read_text())
         clone = re.search(r"```bash\n(git clone --depth 1 [^\n]+ &&\n  cd strix-halo-guide)\n```", PAGE)[1]
-        for content in (PAGE, (ROOT / "README.md").read_text()):
-            prerequisites = content[:content.index(clone)].rsplit("\n\n", 7)[-7:]
-            prerequisites = "\n\n".join(prerequisites)
+        readme = (ROOT / "README.md").read_text()
+        readme_intro = readme.split("\n| ", 1)[0].split("\n## Run Qwen4 on your Strix Halo\n", 1)[1]
+        page_prerequisites = "\n\n".join(PAGE[:PAGE.index(clone)].rsplit("\n\n", 7)[-7:])
+        readme_prerequisites = readme.split("\n### Qwen4 launcher prerequisites\n", 1)[1].split("\n## ", 1)[0]
+        for prerequisites in (page_prerequisites, readme_prerequisites):
             for requirement in ("Git", "Python 3.10 or later", "Mesa RADV", "vulkaninfo",
                                 copy["ubuntu_vulkan_install"],
-                                "Open a terminal in the folder where you want to keep the guide."):
+                                "Open a terminal in the folder where you want to keep the guide"):
                 self.assertIn(requirement, prerequisites)
-            self.assertIn(
-                f"```bash\n{clone}\n```\n\nFrom the guide folder, run this command and open the address it prints."
-                f"\n\n```bash\n{command}\n```",
-                content,
-            )
+        self.assertIn(
+            f"```bash\n{clone}\n```\n\nFrom the guide folder, run this command and open the address it prints."
+            f"\n\n```bash\n{command}\n```",
+            PAGE,
+        )
+        self.assertIn("](#qwen4-launcher-prerequisites)", readme_intro)
+        self.assertIn(f"```bash\n{clone} &&\n{command}\n```", readme_intro)
         self.assertNotIn("--folder ./qwen4-setup", PAGE)
         self.assertIn("Found: {gpu} on {os}. You chose {ram} GB of RAM.",
                       json.loads((ROOT / "data/qwen4_wizard/copy.json").read_text())["machine_ok"])
