@@ -8,6 +8,26 @@
 [![whichllm: Strix Halo detection fix merged](https://img.shields.io/badge/whichllm-8250df?style=flat-square)](https://github.com/Andyyyy64/whichllm/pull/154)
 [![Qwen Code: 5 pull requests merged](https://img.shields.io/badge/Qwen_Code-8250df?style=flat-square)](https://github.com/QwenLM/qwen-code/pull/7258)
 
+## Run Qwen4 on your Strix Halo
+
+**128 GB + Ubuntu 24.04?** Run this in a terminal to launch the setup helper. [Check the prerequisites](#qwen4-launcher-prerequisites).
+
+```bash
+git clone --depth 1 https://github.com/hogeheer499-commits/strix-halo-guide &&
+  cd strix-halo-guide &&
+python3 scripts/qwen4_wizard.py --folder ~/qwen4-setup
+```
+
+Open the address printed in the terminal. The helper checks your PC and guides you through downloading and starting Qwen4.
+
+**Already use Ollama?** [Use the 3-line recipe](QWEN4_STRIX_HALO.md#recommended-strix-halo-recipes). It reached **92.2 tok/s** on our code test, versus 70.8 tok/s with the default settings.
+
+**Other RAM size or Windows?** [Pick your PC, get your command](https://strixhaloguide.com/qwen4-strix-halo/#config-builder).
+
+**Stuck, or want it set up for your team?** [Setup Rescue](SERVICES.md#setup-rescue) · [Proof of concept](SERVICES.md#custom-local-ai-proof-of-concept)
+
+<sub>Measured on one 128 GB Beelink GTR9 Pro, December 6, 2026. [Evidence](data/raw/2026-12-06/qwen4-knoppenkaart/)</sub>
+
 | Model (128GB Beelink, Vulkan/RADV) | Direct `llama-bench` | Tuned server / Ollama (`MTP 2`) | Measured with |
 |---|---|---|---|
 | **Qwen4-35B-A3B** (`ggml-org Q4_K_M`) | **49.8 t/s** | **74.0 t/s** (`llama.cpp` code) · **92.2 t/s** (Ollama's own Q4 alias) | llama.cpp b13023 / Ollama 0.40.21 · [Dec 6 evidence](data/raw/2026-12-06/qwen4-knoppenkaart/) · 2026-12-06 |
@@ -55,7 +75,9 @@ Run a local LLM on the GPU of a 128GB AMD Strix Halo / Ryzen AI MAX+ 395 (Radeon
 
 **Choosing a model:** [What to run today](docs/models.md#what-can-i-run-with-my-ram) lists one starting model and command per RAM size. For Qwen4-35B-A3B on a 128GB Radeon 8060S system, see the [Beelink measurements, Qwen3.6 comparison and setup](QWEN4_STRIX_HALO.md).
 
-**Try Qwen4 on Linux.** On Ubuntu 24.04, you need Git, Python 3.10 or later, Mesa RADV and `vulkaninfo` (from `vulkan-tools`). Use a filesystem that supports hard links, such as ext4 or Btrfs.
+### Qwen4 launcher prerequisites
+
+On Ubuntu 24.04, you need Git, Python 3.10 or later, Mesa RADV and `vulkaninfo` (from `vulkan-tools`). Use a filesystem that supports hard links, such as ext4 or Btrfs.
 
 If `vulkaninfo` is missing, install `vulkan-tools`:
 
@@ -63,20 +85,7 @@ If `vulkaninfo` is missing, install `vulkan-tools`:
 sudo apt install -y vulkan-tools
 ```
 
-Open a terminal in the folder where you want to keep the guide. If you already have this version, open a terminal in its directory.
-
-```bash
-git clone --depth 1 https://github.com/hogeheer499-commits/strix-halo-guide &&
-  cd strix-halo-guide
-```
-
-From the guide folder, run this command and open the address it prints.
-
-```bash
-python3 scripts/qwen4_wizard.py --folder ~/qwen4-setup
-```
-
-Use a new folder in your home directory that only you can write to. [View the launcher script](scripts/qwen4_wizard.py). You can also [compare Qwen4 recipes on the website](https://strixhaloguide.com/qwen4-strix-halo/#config-builder).
+Open a terminal in the folder where you want to keep the guide and follow [Run Qwen4 on your Strix Halo](#run-qwen4-on-your-strix-halo). If you already have this version, open a terminal in its directory and run just the `python3` line. On your first run, use a new folder in your home directory that only you can write to. [View the launcher script](scripts/qwen4_wizard.py).
 
 Another memory size (64/96/192GB)? The 128GB values do not carry over: use the [manual route](#phase-1-bios-configuration) and its [memory section](#step-32-configure-grub-boot-parameters). On Windows: the [Windows route](WINDOWS_START.md).
 
