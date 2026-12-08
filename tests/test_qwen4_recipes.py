@@ -228,6 +228,23 @@ class RecipeDataTests(unittest.TestCase):
         self.assertIn("22.6 s", PAGE)
         self.assertIn("data/raw/2026-12-07/qwen4-opencode.json", PAGE)
 
+    def test_qwen4_site_links_at_the_guide_entry_points(self):
+        site = "https://strixhaloguide.com/qwen4-strix-halo/"
+        qwen38 = (ROOT / "QWEN38_STRIX_HALO.md").read_text().split("\n\n")
+        self.assertEqual(qwen38[1],
+                         f"Newer model: Qwen4-35B-A3B on Strix Halo, with tested settings and a PC picker. {site}")
+        self.assertEqual(PAGE.split("\n\n")[1],
+                         f"[Choose your PC and get setup steps]({site}#config-builder), or "
+                         f"[see the tested settings and benchmark charts]({site}).")
+        readme = (ROOT / "README.md").read_text()
+        start = readme.split("\n## Run Qwen4 on your Strix Halo\n", 1)[1].split("\n| ", 1)[0]
+        paragraphs = start.strip().split("\n\n")
+        settings = paragraphs.index(
+            f"**All tested settings and charts:** [Qwen4 on Strix Halo]({site}) · [technical guide](QWEN4_STRIX_HALO.md)."
+        )
+        self.assertTrue(paragraphs[settings - 1].startswith("**Other RAM size or Windows?**"))
+        self.assertTrue(paragraphs[settings + 1].startswith("**Stuck, or want it set up for your team?**"))
+
     def test_ollama_chat_command_matches_the_guide(self):
         chat = RECIPES[0]["chat_command"]
         self.assertEqual(chat, "ollama run qwen4-tuned")

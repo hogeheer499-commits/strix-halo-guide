@@ -1,5 +1,7 @@
 # Qwen3.8 27B on AMD Strix Halo: What Works, What Is Fast, and What Is Actually Verified
 
+Newer model: Qwen4-35B-A3B on Strix Halo, with tested settings and a PC picker. https://strixhaloguide.com/qwen4-strix-halo/
+
 **September 19 scoped qualification:** [the existing-user runtime result](RUNTIME_QUALIFICATION_2026-09-19.md)
 separates the 0.32.15 service/client pass, useful-but-not-default isolated 0.34.2,
 and v0.4.1 direct/server/HIP controls. Historical reboot default 0.31.2 and

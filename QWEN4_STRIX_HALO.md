@@ -1,5 +1,7 @@
 # Qwen4-35B-A3B on AMD Strix Halo
 
+[Choose your PC and get setup steps](https://strixhaloguide.com/qwen4-strix-halo/#config-builder), or [see the tested settings and benchmark charts](https://strixhaloguide.com/qwen4-strix-halo/).
+
 **Qwen4 runs well on a 128 GB Strix Halo, but the default settings leave speed behind and one memory-saving option breaks it.** We ran 55 tests on a Beelink GTR9 Pro (Radeon 8060S, Dec 6, 2026) to find out which settings are worth changing.
 
 ## Pick your setup in 10 seconds

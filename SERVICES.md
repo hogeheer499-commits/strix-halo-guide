@@ -95,6 +95,8 @@ assistant, serving route, or deployment decision. These projects are quoted
 after a short technical intake because hardware access, privacy, data,
 licensing, and success criteria vary substantially.
 
+Email `info@strixhaloguide.com` with the subject `Strix Halo service request: custom`.
+
 ## How To Request A Scope
 
 Email `info@strixhaloguide.com` with the subject:
