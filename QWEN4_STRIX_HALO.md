@@ -197,7 +197,7 @@ The Qwen4 catalog entry supports thinking, image input and tools. The **LM Studi
 
 ### Recommended Strix Halo recipes
 
-Use the [online recipe picker](https://strixhaloguide.com/qwen4-strix-halo/#config-builder) to compare these recipes by RAM and goal. For the [local Linux setup helper](#use-the-local-linux-setup-helper), use a new folder in your home directory that only you can write to. Run the daily llama.cpp commands from that work folder after extracting b13023 alongside the model directories. For a manual start, download the named GGUF files from [the pinned revision][ggfiles] and save them at the paths in the command. Keep every numbered shard next to the first one.
+Use the [online setup picker](https://strixhaloguide.com/qwen4-strix-halo/#config-builder) to choose your PC or runtime. Compare the three measured recipes below. For the [local Linux setup helper](#use-the-local-linux-setup-helper), use a new folder in your home directory that only you can write to. Run the daily llama.cpp commands from that work folder after extracting b13023 alongside the model directories. For a manual start, download the named GGUF files from [the pinned revision][ggfiles] and save them at the paths in the command. Keep every numbered shard next to the first one.
 
 Reusing files you already have? Copy each file into the subfolder listed under Model, files and disk space. Keep runtime archives in the folder you chose. The helper checks them before use. Before every start the helper checks the files again against their pinned SHA-256. A program already running as your user can still change a file between the check and its use.
 
@@ -335,6 +335,8 @@ Manual command: about 33.12 GB free. For daily use, extract the official b13023 
 ```
 
 The server needs a moment to load the model. Wait until its terminal shows `model loaded` and `listening on`, then send your first request.
+
+#### Send the first 2K test request
 
 Send this request from a second terminal and look for LIMOEN-47 in the reply.
 
@@ -614,7 +616,7 @@ We ran the real OpenCode CLI (2.4.5) against Qwen4 on our 128 GB Beelink, with l
 
 llama.cpp reused the prompt cache in all 29 follow-up requests, and the thinking runs never stalled before an answer. Other GPU work was running during 3 of the 6 runs. This is one small JavaScript task on one machine. Larger repositories, long sessions and the desktop app are untested.
 
-Started llama.cpp yourself? Pick the matching recipe in the [config builder](https://strixhaloguide.com/qwen4-strix-halo/#config-builder) and copy its OpenCode config. Used **Start Qwen4** in the local helper? Copy the config from step 5 after the server starts, and copy it again after every restart. [Run data](data/raw/2026-12-07/qwen4-opencode.json)
+Started recipe 2 (`qwen4-tuned`) or recipe 3 (`qwen4-q8-code`) by hand on 128 GB? Copy the matching [OpenCode config](https://strixhaloguide.com/qwen4-strix-halo/#opencode). For the manual 2K trial (`qwen4-check`), [send the first test request](#send-the-first-2k-test-request). Used **Start Qwen4** in the local helper? Copy the config from step 5 after the server starts, and copy it again after every restart. [Run data](data/raw/2026-12-07/qwen4-opencode.json)
 
 With OpenCode installed, save the copied text as `opencode.json` in your project folder. Keep Qwen4 running and start `opencode` from that folder.
 

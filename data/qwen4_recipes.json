@@ -414,7 +414,7 @@
     "first_request": {
       "text": "Send this request from a second terminal and look for LIMOEN-47 in the reply.",
       "command": "curl --noproxy '*' -fsS --max-time 180 http://127.0.0.1:8080/v1/chat/completions \\\n  -H 'Content-Type: application/json' --data-binary @- <<'JSON'\n{\n  \"model\": \"qwen4-check\",\n  \"messages\": [\n    {\n      \"role\": \"user\",\n      \"content\": \"Test note: delivery on Tuesday, 18 boxes, code LIMOEN-47. Reply with the code only.\"\n    }\n  ],\n  \"max_tokens\": 128,\n  \"stream\": false,\n  \"chat_template_kwargs\": {\n    \"enable_thinking\": false\n  }\n}\nJSON",
-      "source": "QWEN4_STRIX_HALO.md#start-a-manual-2k-trial"
+      "source": "QWEN4_STRIX_HALO.md#send-the-first-2k-test-request"
     }
   },
   "opencode": {
