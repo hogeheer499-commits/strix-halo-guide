@@ -24,7 +24,7 @@ Open the address printed in the terminal. The helper checks your PC and guides y
 
 **Other RAM size or Windows?** [Pick your PC, get your command](https://strixhaloguide.com/qwen4-strix-halo/#config-builder).
 
-**All tested settings and charts:** [Qwen4 on Strix Halo](https://strixhaloguide.com/qwen4-strix-halo/) · [technical guide](QWEN4_STRIX_HALO.md).
+**All tested settings and charts:** [Qwen4 on Strix Halo](https://strixhaloguide.com/qwen4-strix-halo/) · [technical guide](QWEN4_STRIX_HALO.md)
 
 **Stuck, or want it set up for your team?** [Setup Rescue](SERVICES.md#setup-rescue) · [Proof of concept](SERVICES.md#custom-local-ai-proof-of-concept)
 

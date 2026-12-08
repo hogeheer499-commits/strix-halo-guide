@@ -240,7 +240,7 @@ class RecipeDataTests(unittest.TestCase):
         start = readme.split("\n## Run Qwen4 on your Strix Halo\n", 1)[1].split("\n| ", 1)[0]
         paragraphs = start.strip().split("\n\n")
         settings = paragraphs.index(
-            f"**All tested settings and charts:** [Qwen4 on Strix Halo]({site}) · [technical guide](QWEN4_STRIX_HALO.md)."
+            f"**All tested settings and charts:** [Qwen4 on Strix Halo]({site}) · [technical guide](QWEN4_STRIX_HALO.md)"
         )
         self.assertTrue(paragraphs[settings - 1].startswith("**Other RAM size or Windows?**"))
         self.assertTrue(paragraphs[settings + 1].startswith("**Stuck, or want it set up for your team?**"))
