@@ -12,7 +12,7 @@
 ## Files
 
 - [`analyse.json`](analyse.json) — per-session summary and, under `summary`, the median, minimum, maximum, number of runs and accepted/drafted tokens behind every number in the guide table. Each speed value is `timings.predicted_per_second` of a `measured` row in `speed.jsonl`; each 32K value is `ttft_s` or `timings.predicted_per_second` of a `speed` row in `context.jsonl`.
-- [`versions.txt`](versions.txt) — `llama-server --version` and the SHA-256 of the MTP files and the three `Q4_K_M` parts, recomputed before the runs.
+- [`versions.txt`](versions.txt) — `llama-server --version` and the SHA-256 of the MTP files and the three `Q4_K_M` parts, recomputed before the runs, plus the SHA-256 of the Qwen3-Coder file used in the OpenCode comparison.
 - `runs/<time>-<session>/` — per server session: `command.txt`, `server.log` (shows which draft model was loaded), `speed.jsonl`, `context.jsonl` (not in the load test), `guard.jsonl` (power profile, GPU busy percentage and available memory before start, after the speed round and after stop) and `result.json` (start, stop and whether other GPU work was seen).
   - [`runs/20261209T165715-loadtest-new/`](runs/20261209T165715-loadtest-new/) — the new file loads on `b13023` and answers `LIMOEN-47`.
   - Old file: [`r1`](runs/20261209T165744-r1-old/) · [`r2`](runs/20261209T170535-r2-old/) · [`r3`](runs/20261209T171316-r3-old/). New file: [`r1`](runs/20261209T170143-r1-new/) · [`r2`](runs/20261209T170928-r2-new/) · [`r3`](runs/20261209T171704-r3-new/).

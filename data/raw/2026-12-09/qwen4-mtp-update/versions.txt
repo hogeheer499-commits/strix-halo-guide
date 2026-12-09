@@ -1,8 +1,8 @@
-# llama-server --version (09-12-2026)
+# llama-server --version (2026-12-09)
 version: 1.1.1-dev (build 13023, commit 7258196bf)
 built with GNU 11.4.0 for Linux x86_64
 
-# sha256sum, herberekend op 09-12-2026 vóór de meting
+# sha256sum, recomputed on 2026-12-09 before the runs
 665a2bdff3350c3fece326cb27c93d181ef1a24eeaf7490cc07b9127714ab0e4  qwen4-35b-a3b-gguf/mtp-Qwen4-35B-A3B-Q8_0.gguf
 26cf4dec3de9cbca3ed3f5a72278b091f86ab90320d4eaffc2b1557b744f7eb2  qwen4-mtp-a13293c9/mtp-Qwen4-35B-A3B-Q8_0.gguf
 3541f3a49fa532033534566924d059f408365636fb0bb7e43743e3a1868e972c  qwen4-35b-a3b-gguf/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf
@@ -10,5 +10,8 @@ built with GNU 11.4.0 for Linux x86_64
 70d8ede707bb6c36bdd91c3d728b76378e61a991177cdcc7b65bee70dde5f5e7  qwen4-35b-a3b-gguf/Qwen4-35B-A3B-Q4_K_M-00003-of-00003.gguf
 2026-12-09T16:56:30+01:00
 
-# ggml-org/Qwen4-35B-A3B-GGUF revisie van het nieuwe MTP-bestand
+# ggml-org/Qwen4-35B-A3B-GGUF revision of the new MTP file
 a13293c9b6e09d4a3d767b3f5cad8e0b8491eb11
+
+# sha256sum of the Qwen3-Coder file used in opencode-qwen4-vs-qwen3-coder/ (unsloth/Qwen3-Coder-30B-A3B-Instruct-GGUF), computed on 2026-12-09
+2841aa314d916434860cfb8990347528dcdfe5c350dbcb9d1461dbee88ff2533  Qwen3-Coder-30B-A3B-Instruct-UD-Q4_K_XL.gguf

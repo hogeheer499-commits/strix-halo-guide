@@ -94,14 +94,14 @@ class MtpComparisonTests(unittest.TestCase):
                       f"(+{100 * (code[1] / code[0] - 1):.1f}%).", SECTION)
         self.assertIn(f"Prose: {prose[1]:.1f} tok/s against {prose[0]:.1f} (+{100 * (prose[1] / prose[0] - 1):.1f}%).",
                       SECTION)
-        self.assertIn("First words on a fresh 32K-token document: 30.5 s against 30.7 s. No real difference.", SECTION)
+        self.assertIn("First words on a fresh 32K-token document: 30.5 s against 30.6 s. No real difference.", SECTION)
         self.assertEqual((round(ttft[1], 1), round(ttft[0] + 1e-9, 1)), (30.5, 30.7))
         self.assertGreater(min(data["new"]["doc_ttft"]), min(data["old"]["doc_ttft"]))  # ranges overlap
         for key in ("code", "prose"):
             self.assertEqual(len(data["old"][key]), 6)
             self.assertEqual(len(data["new"][key]), 6)
             self.assertGreater(min(data["new"][key]), max(data["old"][key]))
-        self.assertIn("Six runs per file, taken in turns.", SECTION)
+        self.assertIn("Six runs per file (nine for the 32K document), taken in turns.", SECTION)
 
     def test_try_section_reuses_recipe_two_with_only_the_new_draft_file(self):
         recipe = next(r for r in RECIPES["recipes"] if r["id"] == "llama-long-docs")

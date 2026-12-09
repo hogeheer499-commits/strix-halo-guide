@@ -6108,7 +6108,7 @@
         "os_kernel": "Fedora 45 Server / 7.3.4-300.fc45.x86_64",
         "mesa_or_rocm": "Gufo container ROCm/HIP",
         "workload": "40-task hidden-test agentic coding eval; per-request decode median; MTP on; client concurrency 1",
-        "notes": "Server/agentic route, not llama-bench; author: not faster than the guide's 51.8 tg128. 29/40 tasks passed. 67.7% draft acceptance; 93.6% prompt-cache hit; production cluster (14.4% other-client requests in main segment)."
+        "notes": "Server/agentic route, not llama-bench; author: not faster than the guide's 51.8 tg128. 29/40 tasks passed in the revised run; the 89.2 median is from the original run (89.0 in the revised run). 67.7% draft acceptance; 93.6% prompt-cache hit; production cluster (14.4% other-client requests in main segment)."
       },
       "metrics": {
         "pp_tps": null,

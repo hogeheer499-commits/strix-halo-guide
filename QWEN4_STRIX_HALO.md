@@ -504,9 +504,9 @@ Qwen replaced the MTP file on December 7. That is the small helper model that sp
 
 - Code: 82.5 tok/s with the new file, 78.7 with the old one (+4.7%).
 - Prose: 55.2 tok/s against 52.6 (+5.0%).
-- First words on a fresh 32K-token document: 30.5 s against 30.7 s. No real difference.
+- First words on a fresh 32K-token document: 30.5 s against 30.6 s. No real difference.
 
-Six runs per file, taken in turns. For code and prose, the slowest run with the new file was still faster than the fastest run with the old one.
+Six runs per file (nine for the 32K document), taken in turns. For code and prose, the slowest run with the new file was still faster than the fastest run with the old one.
 
 | Test (recipe 2, `Q4_K_M`, `b13023` Vulkan, `balanced`) | Old MTP file (`06c1bf24`): median · lowest–highest · runs | New MTP file (`a13293c9`): median · lowest–highest · runs | Draft acceptance, old → new | Difference | Published December 6 (`X1`) |
 | --- | --- | --- | --- | --- | --- |
@@ -688,7 +688,7 @@ We ran the real OpenCode CLI (2.4.5) against Qwen4 on our 128 GB Beelink, with l
 
 llama.cpp reused the prompt cache in all 29 follow-up requests, and the thinking runs never stalled before an answer. Other GPU work was running during 3 of the 6 runs. This is one small JavaScript task on one machine. Larger repositories, long sessions and the desktop app are untested.
 
-We also ran Qwen3-Coder 30B-A3B on the same small OpenCode task. Both models passed 3 of 3 runs with no tool errors. Qwen4 needed fewer turns (5 against 7 or 8) and finished 1 to 3 seconds sooner per run. This is one small task: it does not show which model codes better in general. [December 9 run data](data/raw/2026-12-09/qwen4-mtp-update/opencode-qwen4-vs-qwen3-coder/)
+We also ran Qwen3-Coder 30B-A3B on the same small OpenCode task. Both models passed 3 of 3 runs with no tool errors. Qwen4 needed fewer turns (5 against 7 or 8) and finished 1 to 3 seconds sooner per run. This is one small task: it does not show which model codes better in general. Qwen4 ran with its MTP helper, Qwen3-Coder without. [December 9 run data](data/raw/2026-12-09/qwen4-mtp-update/opencode-qwen4-vs-qwen3-coder/)
 
 Started recipe 2 (`qwen4-tuned`) or recipe 3 (`qwen4-q8-code`) by hand on 128 GB? Copy the matching [OpenCode config](https://strixhaloguide.com/qwen4-strix-halo/#opencode). For the manual 2K trial (`qwen4-check`), [send the first test request](#send-the-first-2k-test-request). Used **Start Qwen4** in the local helper? Copy the config from step 5 after the server starts, and copy it again after every restart. [Run data](data/raw/2026-12-07/qwen4-opencode.json)
 
@@ -780,7 +780,7 @@ To see what Qwen4-35B-A3B can build end to end when left completely alone inside
 | What was measured (Fail-Safe, December 7–8, 2026) | Result |
 | --- | ---: |
 | Coding tasks passed, graded by hidden tests (multi-file, long-context, 30–60-turn agent sessions; Python, Rust, Go, TypeScript, JavaScript, Bash) | **29 / 40** (easy 4/4, medium 9/9, hard 16/27) |
-| Decode speed per request during the agent sessions (MTP on, 67.7% draft acceptance, 93.6% prompt-cache hit) | **89.2 tok/s** median |
+| Decode speed per request during the agent sessions (MTP on, 67.7% draft acceptance, 93.6% prompt-cache hit) | **89.2 tok/s** median (original run; 89.0 in the revised 29/40 run) |
 | Fresh long documents (38,747–96,355 tokens) | **14.2–37.3 s** to first token, about 2,560–2,690 tok/s prefill |
 | Whole-system wall power, 2 serving boxes, per generated token | **2.03 J** (upper bound; other clients shared the cluster) · **1.74 J** in a clean re-run |
 | `gufo bench` on one box, MTP off (`pp512` / `tg128`) | **2,504.98 / 57.20 tok/s** · with MTP: 2,387.13 / 79.95 |
