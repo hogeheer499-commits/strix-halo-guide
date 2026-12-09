@@ -682,6 +682,8 @@ We ran the real OpenCode CLI (2.4.5) against Qwen4 on our 128 GB Beelink, with l
 
 llama.cpp reused the prompt cache in all 29 follow-up requests, and the thinking runs never stalled before an answer. Other GPU work was running during 3 of the 6 runs. This is one small JavaScript task on one machine. Larger repositories, long sessions and the desktop app are untested.
 
+We also ran Qwen3-Coder 30B-A3B on the same small OpenCode task. Both models passed 3 of 3 runs with no tool errors. Qwen4 needed fewer turns (5 against 7 or 8) and finished 1 to 3 seconds sooner per run. This is one small task: it does not show which model codes better in general. [December 9 run data](data/raw/2026-12-09/qwen4-mtp-update/opencode-qwen4-vs-qwen3-coder/)
+
 Started recipe 2 (`qwen4-tuned`) or recipe 3 (`qwen4-q8-code`) by hand on 128 GB? Copy the matching [OpenCode config](https://strixhaloguide.com/qwen4-strix-halo/#opencode). For the manual 2K trial (`qwen4-check`), [send the first test request](#send-the-first-2k-test-request). Used **Start Qwen4** in the local helper? Copy the config from step 5 after the server starts, and copy it again after every restart. [Run data](data/raw/2026-12-07/qwen4-opencode.json)
 
 With OpenCode installed, save the copied text as `opencode.json` in your project folder. Keep Qwen4 running and start `opencode` from that folder.
