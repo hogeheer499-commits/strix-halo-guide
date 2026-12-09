@@ -12,9 +12,9 @@ hidden edits, or removal of accurate negative results.
 
 ## Setup Rescue
 
-**Fixed price: €229 excluding VAT for the first three customers, then €299
-excluding VAT.** The price that applies to you is confirmed in writing before
-work starts.
+**Launch price: €229 excluding VAT (€277.09 including VAT) for the first three
+customers, then €299 excluding VAT (€361.79 including VAT).** The price that
+applies to you is confirmed in writing before work starts.
 
 For an owner who has a Strix Halo system but is stuck between BIOS settings,
 Linux, GPU access, Ollama, `llama.cpp`, model formats, or quantization choices.

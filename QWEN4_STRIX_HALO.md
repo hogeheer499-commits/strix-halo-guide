@@ -554,7 +554,7 @@ curl -fL --create-dirs -o qwen4-mtp-a13293c9/mtp-Qwen4-35B-A3B-Q8_0.gguf \
 
 We have not tested the new file with the `Q8_0` recipe 3 yet. The local setup helper (`scripts/qwen4_wizard.py`) and the `llama.cpp` recipes above still use the older file from revision `06c1bf24`.
 
-Not working on your machine? [Setup Rescue](SERVICES.md#setup-rescue): one remote session of up to 90 minutes on your own 128 GB Strix Halo with Ubuntu 24.04. Fixed price: €229 excluding VAT for the first three customers, then €299 excluding VAT.
+Not working on your machine? [Setup Rescue](SERVICES.md#setup-rescue): one remote session of up to 90 minutes on your own 128 GB Strix Halo with Ubuntu 24.04. Launch price: €229 excluding VAT (€277.09 including VAT) for the first three customers, then €299 excluding VAT (€361.79 including VAT).
 
 ## Measured on our Beelink
 
