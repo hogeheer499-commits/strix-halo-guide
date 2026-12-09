@@ -1,0 +1,99 @@
+{
+ "model": "qwen4",
+ "label": "q3",
+ "started": "2026-12-09T17:30:15+01:00",
+ "ready_s": 5.004884737980319,
+ "opencode_version": "opencode v2.4.5",
+ "version_run": {
+  "exit": 0,
+  "wall_s": 0.209,
+  "stopped": null,
+  "container_left": false
+ },
+ "runtime": {
+  "exit": 0,
+  "wall_s": 19.614,
+  "stopped": null,
+  "container_left": false
+ },
+ "task_turns": 5,
+ "auxiliary_requests": 0,
+ "tool_calls": 7,
+ "tool_errors": 0,
+ "client_errors": 0,
+ "repeated_tool_call": false,
+ "test_untouched": true,
+ "changed": [
+  "ledger.mjs",
+  "report.mjs"
+ ],
+ "verification": {
+  "exit": 0,
+  "wall_s": 0.21,
+  "stopped": null,
+  "container_left": false
+ },
+ "tests_passed": 4,
+ "passed": true,
+ "turn_timings": [
+  {
+   "cache_n": 0,
+   "prompt_n": 4361,
+   "prompt_ms": 3895.276,
+   "predicted_n": 82,
+   "predicted_ms": 980.507,
+   "draft_n": 54,
+   "draft_n_accepted": 54,
+   "finish_reason": "tool_calls"
+  },
+  {
+   "cache_n": 4442,
+   "prompt_n": 753,
+   "prompt_ms": 712.959,
+   "predicted_n": 57,
+   "predicted_ms": 714.15,
+   "draft_n": 40,
+   "draft_n_accepted": 36,
+   "finish_reason": "tool_calls"
+  },
+  {
+   "cache_n": 5251,
+   "prompt_n": 1396,
+   "prompt_ms": 1215.513,
+   "predicted_n": 683,
+   "predicted_ms": 8227.375,
+   "draft_n": 464,
+   "draft_n_accepted": 450,
+   "finish_reason": "tool_calls"
+  },
+  {
+   "cache_n": 7329,
+   "prompt_n": 35,
+   "prompt_ms": 146.735,
+   "predicted_n": 45,
+   "predicted_ms": 537.013,
+   "draft_n": 30,
+   "draft_n_accepted": 30,
+   "finish_reason": "tool_calls"
+  },
+  {
+   "cache_n": 7409,
+   "prompt_n": 254,
+   "prompt_ms": 332.549,
+   "predicted_n": 125,
+   "predicted_ms": 1649.603,
+   "draft_n": 92,
+   "draft_n_accepted": 78,
+   "finish_reason": "stop"
+  }
+ ],
+ "stop": {
+  "time": "2026-12-09T17:30:40+01:00",
+  "returncode_before": null,
+  "returncode": 0,
+  "pid_gone": true,
+  "port_free": true
+ },
+ "other_gpu_work_seen": false,
+ "ended": "2026-12-09T17:30:40+01:00"
+}

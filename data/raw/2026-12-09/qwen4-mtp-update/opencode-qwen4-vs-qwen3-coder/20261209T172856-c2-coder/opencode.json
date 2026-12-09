@@ -1,0 +1,32 @@
+{
+ "model": "qwen4/qwen3-coder",
+ "share": "disabled",
+ "provider": {
+  "qwen4": {
+   "npm": "@ai-sdk/openai-compatible",
+   "name": "Local Qwen4",
+   "options": {
+    "baseURL": "http://127.0.0.1:8080/v1",
+    "body": {
+     "max_tokens": 2048
+    }
+   },
+   "models": {
+    "qwen3-coder": {
+     "name": "Qwen3 Coder 30B A3B UD-Q4_K_XL",
+     "tool_call": true,
+     "reasoning": false,
+     "limit": {
+      "context": 33792,
+      "output": 2048
+     }
+    }
+   }
+  }
+ },
+ "small_model": "qwen4/qwen3-coder",
+ "subagent_depth": 0,
+ "permission": {
+  "subagent": "deny"
+ }
+}

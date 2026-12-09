@@ -1,0 +1,14 @@
+# llama-server --version (09-12-2026)
+version: 1.1.1-dev (build 13023, commit 7258196bf)
+built with GNU 11.4.0 for Linux x86_64
+
+# sha256sum, herberekend op 09-12-2026 vóór de meting
+665a2bdff3350c3fece326cb27c93d181ef1a24eeaf7490cc07b9127714ab0e4  qwen4-35b-a3b-gguf/mtp-Qwen4-35B-A3B-Q8_0.gguf
+26cf4dec3de9cbca3ed3f5a72278b091f86ab90320d4eaffc2b1557b744f7eb2  qwen4-mtp-a13293c9/mtp-Qwen4-35B-A3B-Q8_0.gguf
+3541f3a49fa532033534566924d059f408365636fb0bb7e43743e3a1868e972c  qwen4-35b-a3b-gguf/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf
+5adee87dac6970b651dae0221d822f8ffbe99f3dbd49b9f654c750ae091a0634  qwen4-35b-a3b-gguf/Qwen4-35B-A3B-Q4_K_M-00002-of-00003.gguf
+70d8ede707bb6c36bdd91c3d728b76378e61a991177cdcc7b65bee70dde5f5e7  qwen4-35b-a3b-gguf/Qwen4-35B-A3B-Q4_K_M-00003-of-00003.gguf
+2026-12-09T16:56:30+01:00
+
+# ggml-org/Qwen4-35B-A3B-GGUF revisie van het nieuwe MTP-bestand
+a13293c9b6e09d4a3d767b3f5cad8e0b8491eb11

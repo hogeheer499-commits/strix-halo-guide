@@ -1,0 +1,356 @@
+{
+ "sessions": [
+  {
+   "which": "old",
+   "label": "r1",
+   "started": "2026-12-09T16:57:44+01:00",
+   "ended": "2026-12-09T17:01:43+01:00",
+   "error": null,
+   "other_gpu_work_seen": false,
+   "ready_s": 13.012119576975238,
+   "stop": {
+    "time": "2026-12-09T17:01:43+01:00",
+    "returncode_before": null,
+    "returncode": 0,
+    "pid_gone": true,
+    "port_free": true
+   },
+   "gpu_busy_before_start": 0,
+   "gpu_busy_after_stop": 66,
+   "mem_available_gib_before": 111.381,
+   "power_profile": [
+    "balanced",
+    "balanced"
+   ],
+   "min_mem_available_gib": 87.588,
+   "run": "runs/20261209T165744-r1-old"
+  },
+  {
+   "which": "new",
+   "label": "r1",
+   "started": "2026-12-09T17:01:43+01:00",
+   "ended": "2026-12-09T17:05:35+01:00",
+   "error": null,
+   "other_gpu_work_seen": false,
+   "ready_s": 8.1031018270005,
+   "stop": {
+    "time": "2026-12-09T17:05:35+01:00",
+    "returncode_before": null,
+    "returncode": 0,
+    "pid_gone": true,
+    "port_free": true
+   },
+   "gpu_busy_before_start": 57,
+   "gpu_busy_after_stop": 77,
+   "mem_available_gib_before": 111.622,
+   "power_profile": [
+    "balanced",
+    "balanced"
+   ],
+   "min_mem_available_gib": 87.84,
+   "run": "runs/20261209T170143-r1-new"
+  },
+  {
+   "which": "old",
+   "label": "r2",
+   "started": "2026-12-09T17:05:35+01:00",
+   "ended": "2026-12-09T17:09:28+01:00",
+   "error": null,
+   "other_gpu_work_seen": false,
+   "ready_s": 7.007530016999226,
+   "stop": {
+    "time": "2026-12-09T17:09:27+01:00",
+    "returncode_before": null,
+    "returncode": 0,
+    "pid_gone": true,
+    "port_free": true
+   },
+   "gpu_busy_before_start": 68,
+   "gpu_busy_after_stop": 74,
+   "mem_available_gib_before": 112.308,
+   "power_profile": [
+    "balanced",
+    "balanced"
+   ],
+   "min_mem_available_gib": 88.425,
+   "run": "runs/20261209T170535-r2-old"
+  },
+  {
+   "which": "new",
+   "label": "r2",
+   "started": "2026-12-09T17:09:28+01:00",
+   "ended": "2026-12-09T17:13:16+01:00",
+   "error": null,
+   "other_gpu_work_seen": false,
+   "ready_s": 5.005295718001435,
+   "stop": {
+    "time": "2026-12-09T17:13:15+01:00",
+    "returncode_before": null,
+    "returncode": 0,
+    "pid_gone": true,
+    "port_free": true
+   },
+   "gpu_busy_before_start": 64,
+   "gpu_busy_after_stop": 73,
+   "mem_available_gib_before": 112.698,
+   "power_profile": [
+    "balanced",
+    "balanced"
+   ],
+   "min_mem_available_gib": 88.901,
+   "run": "runs/20261209T170928-r2-new"
+  },
+  {
+   "which": "old",
+   "label": "r3",
+   "started": "2026-12-09T17:13:16+01:00",
+   "ended": "2026-12-09T17:17:04+01:00",
+   "error": null,
+   "other_gpu_work_seen": false,
+   "ready_s": 5.005904021993047,
+   "stop": {
+    "time": "2026-12-09T17:17:04+01:00",
+    "returncode_before": null,
+    "returncode": 0,
+    "pid_gone": true,
+    "port_free": true
+   },
+   "gpu_busy_before_start": 63,
+   "gpu_busy_after_stop": 78,
+   "mem_available_gib_before": 113.33,
+   "power_profile": [
+    "balanced",
+    "balanced"
+   ],
+   "min_mem_available_gib": 89.554,
+   "run": "runs/20261209T171316-r3-old"
+  },
+  {
+   "which": "new",
+   "label": "r3",
+   "started": "2026-12-09T17:17:04+01:00",
+   "ended": "2026-12-09T17:20:51+01:00",
+   "error": null,
+   "other_gpu_work_seen": false,
+   "ready_s": 5.005565636005485,
+   "stop": {
+    "time": "2026-12-09T17:20:50+01:00",
+    "returncode_before": null,
+    "returncode": 0,
+    "pid_gone": true,
+    "port_free": true
+   },
+   "gpu_busy_before_start": 68,
+   "gpu_busy_after_stop": 74,
+   "mem_available_gib_before": 113.73,
+   "power_profile": [
+    "balanced",
+    "balanced"
+   ],
+   "min_mem_available_gib": 89.485,
+   "run": "runs/20261209T171704-r3-new"
+  }
+ ],
+ "summary": {
+  "old": {
+   "code": {
+    "n": 6,
+    "median": 78.74,
+    "min": 77.37,
+    "max": 79.0,
+    "values": [
+     77.37,
+     78.61,
+     78.37,
+     79.0,
+     79.0,
+     78.87
+    ]
+   },
+   "prose": {
+    "n": 6,
+    "median": 52.56,
+    "min": 52.0,
+    "max": 53.57,
+    "values": [
+     52.35,
+     52.26,
+     52.78,
+     52.0,
+     53.57,
+     53.16
+    ]
+   },
+   "short": {
+    "n": 6,
+    "median": 62.03,
+    "min": 60.4,
+    "max": 62.35,
+    "values": [
+     60.4,
+     62.12,
+     61.0,
+     62.35,
+     61.94,
+     62.35
+    ]
+   },
+   "doc_ttft": {
+    "n": 9,
+    "median": 30.65,
+    "min": 30.37,
+    "max": 30.84,
+    "values": [
+     30.84,
+     30.65,
+     30.77,
+     30.8,
+     30.75,
+     30.65,
+     30.54,
+     30.37,
+     30.44
+    ]
+   },
+   "doc_tg": {
+    "n": 9,
+    "median": 42.45,
+    "min": 40.53,
+    "max": 46.93,
+    "values": [
+     40.53,
+     42.14,
+     46.01,
+     40.53,
+     42.45,
+     46.19,
+     40.98,
+     43.14,
+     46.93
+    ]
+   },
+   "acceptance": {
+    "short": {
+     "accepted": 270,
+     "drafted": 504,
+     "rate": 0.5357
+    },
+    "code": {
+     "accepted": 444,
+     "drafted": 528,
+     "rate": 0.8409
+    },
+    "prose": {
+     "accepted": 507,
+     "drafted": 1356,
+     "rate": 0.3739
+    },
+    "doc": {
+     "accepted": 423,
+     "drafted": 1428,
+     "rate": 0.2962
+    }
+   }
+  },
+  "new": {
+   "code": {
+    "n": 6,
+    "median": 82.47,
+    "min": 81.07,
+    "max": 82.86,
+    "values": [
+     81.07,
+     81.32,
+     82.3,
+     82.63,
+     82.86,
+     82.78
+    ]
+   },
+   "prose": {
+    "n": 6,
+    "median": 55.19,
+    "min": 54.6,
+    "max": 56.47,
+    "values": [
+     54.6,
+     54.95,
+     55.52,
+     54.87,
+     56.47,
+     55.43
+    ]
+   },
+   "short": {
+    "n": 6,
+    "median": 63.64,
+    "min": 62.15,
+    "max": 64.41,
+    "values": [
+     63.08,
+     62.15,
+     63.16,
+     64.13,
+     64.21,
+     64.41
+    ]
+   },
+   "doc_ttft": {
+    "n": 9,
+    "median": 30.49,
+    "min": 30.41,
+    "max": 30.92,
+    "values": [
+     30.75,
+     30.43,
+     30.49,
+     30.67,
+     30.92,
+     30.67,
+     30.46,
+     30.41,
+     30.44
+    ]
+   },
+   "doc_tg": {
+    "n": 9,
+    "median": 46.68,
+    "min": 41.31,
+    "max": 47.7,
+    "values": [
+     41.54,
+     46.35,
+     46.68,
+     41.31,
+     47.17,
+     47.01,
+     41.52,
+     47.59,
+     47.7
+    ]
+   },
+   "acceptance": {
+    "short": {
+     "accepted": 282,
+     "drafted": 480,
+     "rate": 0.5875
+    },
+    "code": {
+     "accepted": 462,
+     "drafted": 504,
+     "rate": 0.9167
+    },
+    "prose": {
+     "accepted": 564,
+     "drafted": 1338,
+     "rate": 0.4215
+    },
+    "doc": {
+     "accepted": 453,
+     "drafted": 1371,
+     "rate": 0.3304
+    }
+   }
+  }
+ }
+}

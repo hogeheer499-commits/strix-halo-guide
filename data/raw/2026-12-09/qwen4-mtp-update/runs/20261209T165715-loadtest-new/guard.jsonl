@@ -1,0 +1,2 @@
+{"phase": "before-start", "time": "2026-12-09T16:57:15+01:00", "gpu_busy": 0, "mem_available_gib": 111.272}
+{"phase": "after-stop", "time": "2026-12-09T16:57:29+01:00", "gpu_busy": 71, "mem_available_gib": 111.438}

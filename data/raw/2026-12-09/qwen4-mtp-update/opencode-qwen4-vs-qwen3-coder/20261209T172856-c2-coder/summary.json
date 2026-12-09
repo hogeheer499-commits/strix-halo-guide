@@ -1,0 +1,129 @@
+{
+ "model": "coder",
+ "label": "c2",
+ "started": "2026-12-09T17:28:56+01:00",
+ "ready_s": 4.004384399013361,
+ "opencode_version": "opencode v2.4.5",
+ "version_run": {
+  "exit": 0,
+  "wall_s": 0.207,
+  "stopped": null,
+  "container_left": false
+ },
+ "runtime": {
+  "exit": 0,
+  "wall_s": 21.82,
+  "stopped": null,
+  "container_left": false
+ },
+ "task_turns": 8,
+ "auxiliary_requests": 0,
+ "tool_calls": 7,
+ "tool_errors": 0,
+ "client_errors": 0,
+ "repeated_tool_call": false,
+ "test_untouched": true,
+ "changed": [
+  "ledger.mjs",
+  "report.mjs"
+ ],
+ "verification": {
+  "exit": 0,
+  "wall_s": 0.208,
+  "stopped": null,
+  "container_left": false
+ },
+ "tests_passed": 4,
+ "passed": true,
+ "turn_timings": [
+  {
+   "cache_n": 0,
+   "prompt_n": 4548,
+   "prompt_ms": 2575.049,
+   "predicted_n": 48,
+   "predicted_ms": 600.33,
+   "draft_n": null,
+   "draft_n_accepted": null,
+   "finish_reason": "tool_calls"
+  },
+  {
+   "cache_n": 4595,
+   "prompt_n": 136,
+   "prompt_ms": 209.079,
+   "predicted_n": 22,
+   "predicted_ms": 270.166,
+   "draft_n": null,
+   "draft_n_accepted": null,
+   "finish_reason": "tool_calls"
+  },
+  {
+   "cache_n": 4752,
+   "prompt_n": 177,
+   "prompt_ms": 222.977,
+   "predicted_n": 24,
+   "predicted_ms": 297.298,
+   "draft_n": null,
+   "draft_n_accepted": null,
+   "finish_reason": "tool_calls"
+  },
+  {
+   "cache_n": 4952,
+   "prompt_n": 404,
+   "prompt_ms": 380.593,
+   "predicted_n": 42,
+   "predicted_ms": 552.318,
+   "draft_n": null,
+   "draft_n_accepted": null,
+   "finish_reason": "tool_calls"
+  },
+  {
+   "cache_n": 5397,
+   "prompt_n": 1321,
+   "prompt_ms": 960.736,
+   "predicted_n": 388,
+   "predicted_ms": 5296.784,
+   "draft_n": null,
+   "draft_n_accepted": null,
+   "finish_reason": "tool_calls"
+  },
+  {
+   "cache_n": 6803,
+   "prompt_n": 324,
+   "prompt_ms": 371.778,
+   "predicted_n": 312,
+   "predicted_ms": 4321.782,
+   "draft_n": null,
+   "draft_n_accepted": null,
+   "finish_reason": "tool_calls"
+  },
+  {
+   "cache_n": 7438,
+   "prompt_n": 22,
+   "prompt_ms": 106.648,
+   "predicted_n": 38,
+   "predicted_ms": 520.05,
+   "draft_n": null,
+   "draft_n_accepted": null,
+   "finish_reason": "tool_calls"
+  },
+  {
+   "cache_n": 7497,
+   "prompt_n": 243,
+   "prompt_ms": 285.097,
+   "predicted_n": 259,
+   "predicted_ms": 3642.068,
+   "draft_n": null,
+   "draft_n_accepted": null,
+   "finish_reason": "stop"
+  }
+ ],
+ "stop": {
+  "time": "2026-12-09T17:29:23+01:00",
+  "returncode_before": null,
+  "returncode": 0,
+  "pid_gone": true,
+  "port_free": true
+ },
+ "other_gpu_work_seen": false,
+ "ended": "2026-12-09T17:29:23+01:00"
+}

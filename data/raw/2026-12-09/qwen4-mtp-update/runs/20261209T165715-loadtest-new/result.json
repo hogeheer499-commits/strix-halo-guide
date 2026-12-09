@@ -1,0 +1,53 @@
+{
+ "which": "new",
+ "mtp_file": "qwen4-mtp-a13293c9/mtp-Qwen4-35B-A3B-Q8_0.gguf",
+ "ready_s": 6.008794172026683,
+ "http": 200,
+ "reply": {
+  "choices": [
+   {
+    "finish_reason": "stop",
+    "index": 0,
+    "message": {
+     "role": "assistant",
+     "content": "LIMOEN-47"
+    }
+   }
+  ],
+  "created": 1796831842,
+  "model": "qwen4-tuned",
+  "system_fingerprint": "b13023-7258196bf",
+  "object": "chat.completion",
+  "usage": {
+   "completion_tokens": 7,
+   "prompt_tokens": 49,
+   "total_tokens": 56,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   }
+  },
+  "id": "chatcmpl-eRNOFZFHGvKZshTnUSxZzI11c7RCnZGq",
+  "timings": {
+   "cache_n": 0,
+   "prompt_n": 49,
+   "prompt_ms": 286.312,
+   "prompt_per_token_ms": 5.843102040816326,
+   "prompt_per_second": 171.14197099667496,
+   "predicted_n": 7,
+   "predicted_ms": 83.16,
+   "predicted_per_token_ms": 13.86,
+   "predicted_per_second": 72.15007215007215,
+   "draft_n": 4,
+   "draft_n_accepted": 4
+  }
+ },
+ "draft_n_total": 368,
+ "stop": {
+  "time": "2026-12-09T16:57:28+01:00",
+  "returncode_before": null,
+  "returncode": 0,
+  "pid_gone": true,
+  "port_free": false
+ },
+ "other_gpu_work_seen": false
+}
