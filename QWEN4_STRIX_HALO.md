@@ -232,6 +232,8 @@ Local setup helper: about 35.16 GB free. Manual command: about 35.12 GB free.
 
 Requires the three pinned ggml-org `Q4_K_M` shards (`32.90 GB`) plus `mtp-Qwen4-35B-A3B-Q8_0.gguf` (`2.01 GB`) from revision `06c1bf24` (**34.90 GB** for both). Tested combined (`X1`, `balanced`): **74.0 tok/s** code (82.4% draft acceptance) and peak GTT **24.3 GiB**. The tuned 32K recipe began replying in 30.7 seconds. Our baseline took 46.0 seconds. Exact 32K lookups remained `0/6` because replies continued past the code. Keep `--cache-type-k f16 --cache-type-v f16`: `q8_0` KV cache produced only `////` on 1 of 3 seeds at 64K. Drop `--spec-type draft-mtp` (use `--spec-type none`) if you want the fastest measured 32K first-token wait (**27.6 s**, second set), or drop back to `-b 256 -ub 128` if your workflow sends many tiny cached follow-ups (`0.29 s` vs `2.08–2.28 s`).
 
+<sub>New · December 9, 2026</sub> Qwen's new MTP file, measured: code 4.7% faster. [Get the new file](#try-the-new-mtp-file-with-the-q4-recipe)
+
 ```bash
 ./llama-b13023/llama-server \
   -m qwen4-35b-a3b-gguf/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf \
@@ -489,6 +491,68 @@ print(final["message"]["content"].strip())
 ```
 
 </details>
+
+## December 9: new MTP weights, old against new
+
+<sub>New · December 9, 2026</sub>
+
+**Qwen's new MTP file, measured: code 4.7% faster**
+
+Qwen replaced the MTP file on December 7. That is the small helper model that speeds up writing; the main model did not change. We ran the old file against the new one on the same day, with the same settings, on llama.cpp b13023 with Vulkan.
+
+- Code: 82.5 tok/s with the new file, 78.7 with the old one (+4.7%).
+- Prose: 55.2 tok/s against 52.6 (+5.0%).
+- First words on a fresh 32K-token document: 30.5 s against 30.7 s. No real difference.
+
+Six runs per file, taken in turns. For code and prose, the slowest run with the new file was still faster than the fastest run with the old one.
+
+| Test (recipe 2, `Q4_K_M`, `b13023` Vulkan, `balanced`) | Old MTP file (`06c1bf24`): median · lowest–highest · runs | New MTP file (`a13293c9`): median · lowest–highest · runs | Draft acceptance, old → new | Difference | Published December 6 (`X1`) |
+| --- | --- | --- | --- | --- | --- |
+| Code (tok/s) | **78.74** · 77.37–79.00 · 6 | **82.47** · 81.07–82.86 · 6 | 84.1% (444/528) → **91.7%** (462/504) | **+4.7%**, no overlap | 74.0 tok/s · 82.4% (155/188) |
+| Prose (tok/s) | **52.56** · 52.00–53.57 · 6 | **55.19** · 54.60–56.47 · 6 | 37.4% (507/1,356) → 42.2% (564/1,338) | **+5.0%**, no overlap | 49.9 tok/s |
+| Fresh 32K document, first text (s, lower is better) | **30.65** · 30.37–30.84 · 9 | **30.49** · 30.41–30.92 · 9 | 29.6% (423/1,428) → 33.0% (453/1,371) | −0.5%, ranges overlap: **no difference** | 30.7 s |
+| Extra: 32K document, writing speed (tok/s) | 42.45 · 40.53–46.93 · 9 | 46.68 · 41.31–47.70 · 9 | see the row above | ranges overlap | 39.25–45.14 (3 runs) |
+| Extra: short answer (tok/s) | 62.03 · 60.40–62.35 · 6 | 63.64 · 62.15–64.41 · 6 | 53.6% (270/504) → 58.8% (282/480) | +2.6%, ranges just overlap | 60.5 tok/s |
+
+- Both files ran faster today than the 74.0 tok/s we published on December 6. We have not found out why yet, so compare old and new from today, not today against December 6.
+- Ollama's `qwen4:35b-a3b` still ships the older file. Our Ollama number, 92.2 tok/s, is unchanged.
+
+[Get the new file](#try-the-new-mtp-file-with-the-q4-recipe) · [Raw logs](data/raw/2026-12-09/qwen4-mtp-update/)
+
+### Try the new MTP file with the Q4 recipe
+
+This is [recipe 2](#recommended-strix-halo-recipes) with one change: `--spec-draft-model` points at the new file. It is the server command we measured above, with the guide's folder names and port 8080 (we measured on port 18741). The new file has the same name as the older one, so keep it in its own folder, `qwen4-mtp-a13293c9/`, next to `qwen4-35b-a3b-gguf/`. It needs about 2.01 GB more disk space.
+
+**1. Download the new file and check it.** From the folder that holds `llama-b13023/` and `qwen4-35b-a3b-gguf/`, run this and wait for `OK`. The file is 2,006,806,176 bytes, from revision `a13293c9`. [ggml-org files at that revision](https://huggingface.co/ggml-org/Qwen4-35B-A3B-GGUF/tree/a13293c9b6e09d4a3d767b3f5cad8e0b8491eb11)
+
+```bash
+curl -fL --create-dirs -o qwen4-mtp-a13293c9/mtp-Qwen4-35B-A3B-Q8_0.gguf \
+  https://huggingface.co/ggml-org/Qwen4-35B-A3B-GGUF/resolve/a13293c9b6e09d4a3d767b3f5cad8e0b8491eb11/mtp-Qwen4-35B-A3B-Q8_0.gguf &&
+  printf '%s  %s\n' '26cf4dec3de9cbca3ed3f5a72278b091f86ab90320d4eaffc2b1557b744f7eb2' 'qwen4-mtp-a13293c9/mtp-Qwen4-35B-A3B-Q8_0.gguf' |
+  sha256sum --check
+```
+
+**2. Start recipe 2 with the new file.**
+
+```bash
+./llama-b13023/llama-server \
+  -m qwen4-35b-a3b-gguf/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf \
+  --alias qwen4-tuned --offline --host 127.0.0.1 --port 8080 \
+  --device Vulkan0 --gpu-layers all --fit off --ctx-size 33792 --parallel 1 \
+  --batch-size 2048 --ubatch-size 2048 --flash-attn on \
+  --cache-type-k f16 --cache-type-v f16 --load-mode mmap --lazy-mode auto \
+  --cache-ram 0 --no-mmproj --no-webui --jinja \
+  --spec-type draft-mtp --spec-draft-model qwen4-mtp-a13293c9/mtp-Qwen4-35B-A3B-Q8_0.gguf \
+  --spec-draft-device Vulkan0 --spec-draft-ngl all --spec-draft-n-max 2 \
+  --reasoning off --temp 0.7 --top-p 0.80 --top-k 20 --min-p 0 \
+  --presence-penalty 1.5 --repeat-penalty 1.0
+```
+
+**3. Check the reply.** The server needs a moment to load the model. Wait until its terminal shows `model loaded` and `listening on`. Then send the recipe 2 test request from a second terminal and look for LIMOEN-47 in the reply. In our load test the new file answered `LIMOEN-47`.
+
+We have not tested the new file with the `Q8_0` recipe 3 yet. The local setup helper (`scripts/qwen4_wizard.py`) and the `llama.cpp` recipes above still use the older file from revision `06c1bf24`.
+
+Not working on your machine? [Setup Rescue](SERVICES.md#setup-rescue): one remote session of up to 90 minutes on your own 128 GB Strix Halo with Ubuntu 24.04. Fixed price: €229 excluding VAT for the first three customers, then €299 excluding VAT.
 
 ## Measured on our Beelink
 
