@@ -5993,6 +5993,138 @@
       }
     },
     {
+      "model": "Qwen4-35B-A3B",
+      "quantization": "UD-Q4_K_XL (Unsloth 85a51187; same SHA-256 as guide row)",
+      "record_kind": "community_report",
+      "evidence_label": "community",
+      "source_status": "community-reported",
+      "date": "2026-12-08",
+      "runtime": "Gufo 0.40.0 37f2000 gufo bench; image sha256:5879bce8",
+      "build_or_version": null,
+      "backend": "ROCm/HIP (gufo-native)",
+      "scope": {
+        "system": "Corsair AI Workstation 300 node C",
+        "cpu_gpu": "AMD Ryzen AI MAX+ 395 / Radeon 8060S gfx1151",
+        "ram_bios_uma": "128GB LPDDR5X-8000 / BIOS UMA 1GiB",
+        "os_kernel": "Fedora 45 Server / 7.3.4-300.fc45.x86_64",
+        "mesa_or_rocm": "Gufo container ROCm/HIP (libamdhip64 7.16.0); host Mesa not used",
+        "workload": "pp512/tg128 gufo bench r3 depth 0 MTP off",
+        "notes": "Not llama-bench; +/- as printed by gufo bench (statistic not documented). SCLK capped at 2400 MHz; IOMMU on; two idle resident Vulkan model containers on the node."
+      },
+      "metrics": {
+        "pp_tps": 2504.98,
+        "tg_tps": 57.2,
+        "stddev_pp": 5.63,
+        "stddev_tg": 0.62
+      },
+      "provenance": {
+        "csv_path": "data/community_results.csv",
+        "csv_line": 60,
+        "evidence_url": "https://github.com/hogeheer499-commits/strix-halo-guide/issues/35",
+        "contributor": "Fail-Safe",
+        "model_size_source": null
+      }
+    },
+    {
+      "model": "Qwen4-35B-A3B",
+      "quantization": "UD-Q4_K_XL (Unsloth 85a51187)",
+      "record_kind": "community_report",
+      "evidence_label": "community",
+      "source_status": "community-reported",
+      "date": "2026-12-08",
+      "runtime": "Gufo 0.40.0 37f2000 gufo bench; image sha256:5879bce8",
+      "build_or_version": null,
+      "backend": "ROCm/HIP (gufo-native)",
+      "scope": {
+        "system": "Corsair AI Workstation 300 node C",
+        "cpu_gpu": "AMD Ryzen AI MAX+ 395 / Radeon 8060S gfx1151",
+        "ram_bios_uma": "128GB LPDDR5X-8000 / BIOS UMA 1GiB",
+        "os_kernel": "Fedora 45 Server / 7.3.4-300.fc45.x86_64",
+        "mesa_or_rocm": "Gufo container ROCm/HIP (libamdhip64 7.16.0); host Mesa not used",
+        "workload": "pp512/tg128 gufo bench r3 depth 0 MTP on (built-in head)",
+        "notes": "Greedy; 56% draft acceptance (cycles=72 drafted=100 accepted=56). SCLK cap 2400 MHz."
+      },
+      "metrics": {
+        "pp_tps": 2387.13,
+        "tg_tps": 79.95,
+        "stddev_pp": 4.37,
+        "stddev_tg": 0.62
+      },
+      "provenance": {
+        "csv_path": "data/community_results.csv",
+        "csv_line": 61,
+        "evidence_url": "https://github.com/hogeheer499-commits/strix-halo-guide/issues/35",
+        "contributor": "Fail-Safe",
+        "model_size_source": null
+      }
+    },
+    {
+      "model": "Qwen4-35B-A3B",
+      "quantization": "UD-Q4_K_XL (Unsloth 85a51187)",
+      "record_kind": "community_report",
+      "evidence_label": "community",
+      "source_status": "community-reported",
+      "date": "2026-12-08",
+      "runtime": "Gufo 0.40.0 37f2000 gufo bench; image sha256:5879bce8",
+      "build_or_version": null,
+      "backend": "ROCm/HIP (gufo-native)",
+      "scope": {
+        "system": "Corsair AI Workstation 300 node C",
+        "cpu_gpu": "AMD Ryzen AI MAX+ 395 / Radeon 8060S gfx1151",
+        "ram_bios_uma": "128GB LPDDR5X-8000 / BIOS UMA 1GiB",
+        "os_kernel": "Fedora 45 Server / 7.3.4-300.fc45.x86_64",
+        "mesa_or_rocm": "Gufo container ROCm/HIP (libamdhip64 7.16.0); host Mesa not used",
+        "workload": "pp16384 r10 / tg1024 r10 gufo bench MTP off (sustained session)",
+        "notes": "Sustained session with 1 s-poll wall-power capture; SCLK cap 2400 MHz."
+      },
+      "metrics": {
+        "pp_tps": 3246.91,
+        "tg_tps": 57.36,
+        "stddev_pp": 1.52,
+        "stddev_tg": 0.14
+      },
+      "provenance": {
+        "csv_path": "data/community_results.csv",
+        "csv_line": 62,
+        "evidence_url": "https://github.com/hogeheer499-commits/strix-halo-guide/issues/35",
+        "contributor": "Fail-Safe",
+        "model_size_source": null
+      }
+    },
+    {
+      "model": "Qwen4-35B-A3B",
+      "quantization": "UD-Q4_K_XL (Unsloth 85a51187)",
+      "record_kind": "community_report",
+      "evidence_label": "community",
+      "source_status": "community-reported",
+      "date": "2026-12-08",
+      "runtime": "Gufo 0.40.0 37f2000 gufo serve behind llama-swap v277 and a session-affinity router",
+      "build_or_version": null,
+      "backend": "ROCm/HIP (Gufo server)",
+      "scope": {
+        "system": "2x Corsair AI Workstation 300 (node A + node B)",
+        "cpu_gpu": "AMD Ryzen AI MAX+ 395 / Radeon 8060S gfx1151",
+        "ram_bios_uma": "128GB LPDDR5X-8000 / BIOS UMA 1GiB",
+        "os_kernel": "Fedora 45 Server / 7.3.4-300.fc45.x86_64",
+        "mesa_or_rocm": "Gufo container ROCm/HIP",
+        "workload": "40-task hidden-test agentic coding eval; per-request decode median; MTP on; client concurrency 1",
+        "notes": "Server/agentic route, not llama-bench; author: not faster than the guide's 51.8 tg128. 29/40 tasks passed. 67.7% draft acceptance; 93.6% prompt-cache hit; production cluster (14.4% other-client requests in main segment)."
+      },
+      "metrics": {
+        "pp_tps": null,
+        "tg_tps": 89.2,
+        "stddev_pp": null,
+        "stddev_tg": null
+      },
+      "provenance": {
+        "csv_path": "data/community_results.csv",
+        "csv_line": 63,
+        "evidence_url": "https://github.com/hogeheer499-commits/strix-halo-guide/issues/35",
+        "contributor": "Fail-Safe",
+        "model_size_source": null
+      }
+    },
+    {
       "model": "Qwen3.6 35B-A3B MTP",
       "quantization": "Q8_0",
       "record_kind": "speculative",

@@ -22,6 +22,20 @@ cross-OEM reproduction.
 - The original hard lock did not reproduce in the bounded stock controls. The
   root cause remains unresolved.
 
+## What The 2400 MHz Cap Costs (December 2026 Follow-Up)
+
+In [issue #35](https://github.com/hogeheer499-commits/strix-halo-guide/issues/35#issuecomment-7531415792), Fail-Safe measured the cap's cost on the same Corsair fleet with Qwen4 on Gufo 0.40.0 (`gufo bench`, order 2400 → 2900 → 2400 MHz; the repeat matched within 0.3%):
+
+| Test | 2400 MHz cap | 2900 MHz | Change |
+| --- | ---: | ---: | ---: |
+| `pp512` | 2509.1 tok/s | 2702.0 tok/s | +7.7% |
+| `pp16384` | 3250.1 tok/s | 3431.7 tok/s | +5.6% |
+| `tg1024` | 57.31 tok/s | 58.85 tok/s | +2.7% |
+| Wall power during decode | ~115 W | 141.6 W | ~+23% |
+| Wall power during prefill (mean / peak) | ~146 / ~172 W | 177.1 / 213.6 W | ~+21% / +24% |
+
+At the 2900 setting, prefill only averaged about 2650 MHz. Each setting soaked for only about 4 minutes, so this says nothing about long-run stability without the cap. The plug reports about every 5 s. In Fail-Safe's explanation, decode on Strix Halo is limited mainly by memory bandwidth, so a lower clock costs little generation speed and saves a lot of power. This is still a scoped result for one Corsair/Sixunited fleet, not advice to cap every system.
+
 ## Check This Before A Long Run
 
 These names are specific to the contributed Corsair/Sixunited setup; another

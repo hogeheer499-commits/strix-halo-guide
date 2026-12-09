@@ -31,6 +31,7 @@ Fail-Safe materially expanded the guide's evidence base with a Corsair AI Workst
 - strict three-system 2200-2600 MHz SCLK campaign with matched software/model state, retained-run contamination checks, socket-power and thermal telemetry, bounded stock controls, and a complete analysis bundle
 - important root-cause correction showing that two systems had booted without the out-of-tree `ec_su_axb35` module after a kernel update, leaving dependent fan/power services failed; preserved as a plausible contributor rather than a falsely proven sole cause
 - evidence that led to an upstream candidate patch resetting fans to `AUTO` when the EC module unloads
+- Qwen4-35B-A3B 40-task hidden-test coding eval on Gufo 0.40.0 (ROCm/HIP) across two Corsair nodes, with agent-session speed, whole-system wall power per token, a `gufo bench` row on the same Unsloth file as the guide, and a 2400 vs 2900 MHz clock/power A/B (issue #35)
 
 Relevant docs:
 

@@ -47,7 +47,7 @@ Use a new folder in your home directory that only you can write to. Files the he
 - **A separate 128K setup found one code.** In B4, a fresh synthetic document (`131,072` tokens in a `132,096`-token slot, MTP off) reached its first words in **151.9 s** at 25.5 GiB peak graphics memory and found the planted code. The cached follow-up returned a heading instead of the second code. The compressed `q8_0` cache produced only `////` on 1 of 3 seeds at 64K, so keep the default. <sub>(`-b 2048 -ub 2048`, `f16` KV; 32K wait 27.6 s with MTP off)</sub>
 - With Q8_0 and thinking enabled, our Python repair passed in all three attempts. `Q8_0` with thinking and `MTP 2` finished the Python repair in **45.45 s** median (`-34.4%` vs 69.28 s without MTP) and completed a multi-file coding-agent loop in 6 turns with `0` tool errors (including literal empty `new_text: ""`).
 
-**Curious how far it can go?** Two community builders gave permission to share their own results, which we have not reproduced. **Ciru.ai (`@ciruai`)** reached **93.8 tok/s** single-stream (**207.2 tok/s** across 4 streams) on a 128 GB Strix Halo with a custom runtime (`hrx-loom 0.3.0`). **Box Wrench (`@boxwrenchx`)** let Qwen4 build playable games, CAD engines and the 8-World Voxel benchmark unattended across **76 runs**—on two Radeon AI PRO R9700 GPUs rather than a Strix Halo. [See community builds & demos →](#external-results-you-may-have-seen)
+**Curious how far it can go?** Two community builders gave permission to share their own results, which we have not reproduced. **Ciru.ai (`@ciruai`)** reached **93.8 tok/s** single-stream (**207.2 tok/s** across 4 streams) on a 128 GB Strix Halo with a custom runtime (`hrx-loom 0.3.0`). **Box Wrench (`@boxwrenchx`)** let Qwen4 build playable games, CAD engines and the 8-World Voxel benchmark unattended across **76 runs**—on two Radeon AI PRO R9700 GPUs rather than a Strix Halo. **Fail-Safe** ran **40 hidden-test coding tasks** on two Corsair Strix Halo boxes with Gufo 0.40.0 and the same Unsloth file we tested: **29 passed**, at about **2 J per token** at the wall. [See community builds & demos →](#external-results-you-may-have-seen)
 
 ![Qwen4-35B-A3B default vs tuned summary on 128 GB Strix Halo](charts/qwen4_before_after_tuning.svg)
 
@@ -396,6 +396,8 @@ Send daily chat requests without a `"temperature": 0` override to use the server
 
 On Ollama 0.40.21 use native `"think": false` or `"think": "high"`. On its OpenAI-compatible endpoint use top-level `"reasoning_effort": "none"` or `"high"`. In LM Studio use the chat's **Reasoning Effort** control. Allow room for thinking and visible output in the context. Qwen suggests `low` for limited thinking and `xhigh` for difficult tasks. [Ollama v0.40.21 API adapter][ollthinking] · [LM Studio controls][lm] · [Qwen model card][qwen]
 
+Give thinking enough room and a guard: in two independent community reports, a single reply used the entire output cap on thinking and never called a tool or wrote a fix (16,384 tokens in [issue #35][fs35]; 32,768 in the Box Wrench runs below).
+
 ### Context and the lookup table
 
 After the 2K check, start with a 4K slot for short work. For a full 4,096-token prompt, allow room for the reply. Our probe used a 5,120-token slot. Try 16K when your input needs it and check memory and wait time before going further. [Context measurements](#how-long-does-a-fresh-document-take) On Ollama, change `options.num_ctx` and check the new context in `ollama ps`. Leave enough context for the template, history, tools and output. At each context length, try three requests: a new document, a second new document of similar length and a follow-up on the first with the same prefix. Ask for two known facts at different positions plus one missing fact. Record actual input and reused tokens if reported, retrieval correctness, time to first visible text and memory. If the second document displaces the first document from the cache, record that too. A changed system prompt or tool schema can trigger reprocessing. A request can also queue behind a busy slot.
@@ -588,6 +590,8 @@ At 32K on December 5 (`b12992`), one exploratory request reached first visible t
 - **32K & 64K:** at batch `256/128`, fresh TTFT was **46.0 s** at 32K (cached follow-up **0.29 s**) and **101.1 s** at 64K (101–104 s in the second set; cached follow-up **0.329 s** with `65,404` reused + `132` new tokens). Switching to `-b 2048 -ub 2048` cut 32K fresh TTFT to **27.6 s** (MTP off, second set) and **30.7 s** (combined with `MTP 2`, `balanced`), with 32K cached follow-ups at `2.08–2.28 s`.
 - **128K (`B4`, `balanced`, 86/86 profile samples):** with `-b 2048 -ub 2048` and `f16` KV cache in a `132,096`-token slot, the fresh `131,072`-token document reached first text in **151.87 s** (**863.07 tok/s** prompt, **33.50 tok/s** decode), returned the embedded needle (`QUARRY-814`), and peaked at **25.55 GiB GTT** (**87.50 GiB** min free RAM on 128 GB). A cached follow-up reused `129,024` tokens and processed `2,172` new tokens in **3.40 s** TTFT (**35.53 tok/s** decode), though on this raw `/completion` continuation it echoed the document heading instead of answering the second code (`contains_follow: false`). [December 6 raw evidence][evidence-1206]
 
+For comparison, a community Gufo 0.40.0 run on a Corsair AI Workstation 300 reached first token in **14.2 s at 38,747 tokens** and **37.3 s at 96,355 tokens** (about 800 cached prefix tokens, default batching, same Unsloth file). That is a different machine and engine, and we have not reproduced it. [Issue #35][fs35]
+
 ### Memory headroom on the 128 GB system
 
 The table shows the lowest available system RAM, the peak memory reported for our process group and the largest increase in host GPU GTT from just before launch. The window includes loading and running. GTT uses the same physical RAM as the OS. Use each counter on its own and check available RAM and swap while loading. These readings describe headroom on our machine, with its memory settings and workloads. [Memory records and method][evidence-memory]
@@ -635,6 +639,8 @@ Timings use successful attempts only. With several successes, the table shows th
 | **Images** | One 1440 × 768 test image. `b13023` Vulkan (MTP off, first set): **2/3 correct** in 1.7–2.0 s. Lemonade ROCm (MTP 2, second set): **3/3**, 1.7 s average. Earlier December 5 `b12992` check used a different 640 × 320 image and scored 0/3. | Usable result on `b13023` on one image. These tests do not establish a minimum version, because the earlier 0/3 used a different image. |
 | **Updating `b12992 → b13023`** | Vulkan, ggml-org Q4_K_M, batch 256/128: `pp512` 932.6 vs 933.0 tok/s, `tg128` 50.7 vs 50.7. | No baseline speed difference; the value of `b13023` is in the upstream MTP, image and named-tool fixes. |
 | **Lookup table (PLE) placement** | Four placements: lazy from SSD, lazy off, CPU RAM, and lazy on CPU. Prompt 889–905, decode 49.2–50.1 tok/s. Job time 29 s with lazy on vs 39–40 s with lazy off (internal load 19.5 s vs 30 s). Peak GTT 20.4 GiB every time. | Same token speed in all four; lazy loading starts ~10 s faster. This 128 GB test does not prove resident memory use or 64 GB fit. |
+
+Our ROCm rows compare two `llama.cpp` builds. A different engine on ROCm can behave very differently: in [issue #35][fs35], `gufo bench` (Gufo 0.40.0, ROCm/HIP) read the same Unsloth `UD-Q4_K_XL` file at **2,504.98 tok/s** `pp512` and generated **57.20 tok/s** `tg128` on a Corsair AI Workstation 300 with its GPU clock capped at 2400 MHz. Our `llama.cpp` Vulkan figures are 854.9 and 51.8 tok/s. Machine, build and batch differ, so treat this as a lead, not as a verdict.
 
 ![16K prompt reading speed by batch size](charts/qwen4_batch_16k.svg)
 
@@ -767,6 +773,27 @@ To see what Qwen4-35B-A3B can build end to end when left completely alone inside
 - **10 of 13 graded builds hit full marks**, including live browser-playable simulations, games and parametric CAD mechanisms: **Planetary gearbox (35/35)**, **12:1 gearbox (30/30)**, **Solar-system orrery (21/21)**, **Crystal Pass tower defense (16/16)**, **Frostslide puzzle game (14/14)**, **Inline-4 engine (12/12)**, **Theo Jansen walking leg (11/11)**, **WTF Index data story (47/47)**, and the **8-World Voxel Art Benchmark** (all 8 worlds loaded with zero console errors in 1 h 41 m total) plus the original [interactive voxel pagoda][wrenchdemo].
 - **Honest failure notes included:** their Geneva drive failed twice when a single reply spent the entire **32,768-token** output cap on thinking before emitting any tool call—mirroring our own finding that thinking mode needs a generous output cap and guardrails. On a separate **128 GB Strix Halo** system with human assistance, **6 of 8** tasks produced the requested files (the Unity scene and printable OpenSCAD model were missing). [Assisted Strix Halo tasks][wrenchtasks]
 
+#### 40 real coding tasks on two Corsair boxes — Fail-Safe (Gufo 0.40.0, ROCm/HIP)
+
+**Fail-Safe**, who also contributed the guide's Corsair reproduction, power and thermal work, ran a 40-task coding eval on Qwen4 and posted it in [issue #35][fs35]. The setup was two Corsair AI Workstation 300 systems (Ryzen AI MAX+ 395, Radeon 8060S, 128 GB) running **Gufo 0.40.0** on ROCm/HIP. The model file was the **same Unsloth `UD-Q4_K_XL` file as our Beelink row** (revision `85a51187`, matching SHA-256). It is community evidence. We have not reproduced it, and it stays separate from our own measurements, as the author asked.
+
+| What was measured (Fail-Safe, December 7–8, 2026) | Result |
+| --- | ---: |
+| Coding tasks passed, graded by hidden tests (multi-file, long-context, 30–60-turn agent sessions; Python, Rust, Go, TypeScript, JavaScript, Bash) | **29 / 40** (easy 4/4, medium 9/9, hard 16/27) |
+| Decode speed per request during the agent sessions (MTP on, 67.7% draft acceptance, 93.6% prompt-cache hit) | **89.2 tok/s** median |
+| Fresh long documents (38,747–96,355 tokens) | **14.2–37.3 s** to first token, about 2,560–2,690 tok/s prefill |
+| Whole-system wall power, 2 serving boxes, per generated token | **2.03 J** (upper bound; other clients shared the cluster) · **1.74 J** in a clean re-run |
+| `gufo bench` on one box, MTP off (`pp512` / `tg128`) | **2,504.98 / 57.20 tok/s** · with MTP: 2,387.13 / 79.95 |
+
+What to keep in mind:
+
+- **Not like-for-like with our table.** Different machine, OS (Fedora 45, kernel 7.3.4), engine and backend, and the GPU clock was capped at 2400 MHz. In the author's words: "The ~89 tok/s should **not** be read as faster than the guide's 51.8 tg128." The `pp512` gap (2,505 vs our 854.9) uses the same file, but build, batch and machine differ.
+- **One sample per task** (the author estimates about ±7 points). The harness was fixed mid-run and two tasks were re-run. The task prompts and hidden tests are private, so others cannot rerun the same set.
+- **Production cluster.** In the main segment, 14.4% of requests came from other clients, so the 2.03 J/token figure is an upper bound.
+- **Failures are published.** One of the 11 failures came from a single reply spending the whole 16,384-token output cap on thinking without writing a fix. Budget your output cap with thinking on.
+
+Gufo 0.41.0 (December 8) has since added a DFlash2 drafter and fixed an MTP bug near 125,000-token prompts. These numbers are from 0.40.0. [Issue #35 with raw rows][fs35] · [Gufo releases][gufo-rel]
+
 #### Other community and vendor data points
 
 | Source | What was actually measured |
@@ -862,6 +889,8 @@ If you compare results across Beelink, Framework, GMKtec, HP, Corsair or Minisfo
 [ciru-5090]: https://llm.ciru.ai/research/qwen4-35b-blackwell/
 [ciru-fast102]: https://huggingface.co/ciruai/Qwen4-35B-A3B-CiruHalo-Fast102
 [ciru-ultra]: https://huggingface.co/ciruai/Qwen4-35B-A3B-CiruHaloUltra
+[fs35]: https://github.com/hogeheer499-commits/strix-halo-guide/issues/35
+[gufo-rel]: https://github.com/gufo-org/gufo/releases
 
 [evidence]: data/raw/2026-12-05/qwen4-first-check/README.md
 [evidence-1206]: data/raw/2026-12-06/qwen4-knoppenkaart/README.md
