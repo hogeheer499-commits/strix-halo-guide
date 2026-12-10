@@ -639,7 +639,7 @@ grep GRUB_CMDLINE_LINUX_DEFAULT /etc/default/grub
 diff /etc/default/grub.voor-npu-2026-12-09 /etc/default/grub
 ```
 
-The first command should print your old line without `amd_iommu=off`, and `diff` should show only that one line, old and new. Then update the boot menu:
+The first command should print your old line without `amd_iommu=off`, and `diff` should show only that one line, old and new. If `diff` shows nothing, the option is set somewhere else (for example in `GRUB_CMDLINE_LINUX`): stop here, because this step changed nothing and we did not test other places. Otherwise update the boot menu:
 
 ```bash
 sudo update-grub && sudo grep -c 'amd_iommu=off' /boot/grub/grub.cfg
@@ -653,7 +653,7 @@ sudo systemctl reboot
 
 After the restart, run the three checks at the top of this step again: expect `0`, a number above 0, and no `SVA bind device failed`.
 
-If the machine does not start normally: this needs the GRUB menu at boot (ours showed it for 5 seconds). Choose Ubuntu, press `e`, add ` amd_iommu=off` after `splash` on the line that starts with `linux`, and boot with Ctrl+X. That applies to that one boot only. Then use the way back below.
+If the machine does not start normally: this needs the GRUB menu at boot (ours showed it for 5 seconds). Choose Ubuntu, press `e`, add ` amd_iommu=off` after `splash` on the line that starts with `linux` (at the end of that line if it has no `splash`), and boot with Ctrl+X. That applies to that one boot only. Then use the way back below.
 
 Way back:
 
@@ -675,7 +675,7 @@ cat /sys/class/accel/accel0/device/fw_version
 
 If it prints `1.1.2.65`, skip this step. We tested the change only from `1.0.0.166`; with any other version, stop here.
 
-The first run failed with firmware 1.0.0.166: the NPU opened, but the first real computation did not. Our notes recorded `libamdf FIRMWARE status 0x00000001`. The kernel 7.0 driver first looks for `amdnpu/17f0_11/npu_7.sbin`. That name was unused on our Ubuntu 24.04 install, so the driver loaded the old firmware. Upstream linux-firmware points `npu_7.sbin` at `npu.sbin.1.1.2.65`, and that file was already in `/lib/firmware/amdnpu/17f0_11/` on our machine. If it is not on yours, stop: we did not test getting it.
+The first run failed with firmware 1.0.0.166: the NPU opened, but the first real computation did not. Our notes recorded `libamdf FIRMWARE status 0x00000001`. The kernel 7.0 driver first looks for `amdnpu/17f0_11/npu_7.sbin`. That name was unused on our Ubuntu 24.04 install, so the driver loaded the old firmware. Upstream linux-firmware points `npu_7.sbin` at `npu.sbin.1.1.2.65`, and that file was already in `/lib/firmware/amdnpu/17f0_11/` on our machine. Ubuntu's own firmware package did not put it there: that package links `npu.sbin` to 1.0.0.166. If the file is not on yours, stop: we did not test getting it.
 
 Close every program that uses the NPU. Then run these one at a time. First the link:
 
