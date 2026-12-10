@@ -1,0 +1,75 @@
+2026-12-10T04:32:44+01:00 meetlus start (1 Hz, max 3 uur) naar ./logs/avond/host-samples.txt; stop met Ctrl+C
+2026-12-10T04:32:49+01:00 zandbak-controle, stand geen (NPU wordt NIET geopend: alleen stat/access)
+2026-12-10T04:32:49+01:00 stand geen OK: 4 droge prompts gebouwd
+2026-12-10T04:32:54+01:00 EERSTE NPU-contact: amdf-info --device=xdna --activate (openen en sluiten, geen rekenwerk)
+2026-12-10T04:32:56+01:00 amdf-info exit 0; kernelregels: 0
+2026-12-10T04:33:13+01:00 start NPU npu-rookproef: bench.py base --samples 1 --max-tokens 12 --lengths 512 --workloads prose
+2026-12-10T04:33:15+01:00 einde NPU npu-rookproef: exit 1, 0 JSON-regels, 0 foutregels kernel
+2026-12-10T04:33:15+01:00 STOP: NPU-stap npu-rookproef faalde (zie ./logs/avond/npu-rookproef.stderr en ./logs/avond/npu-rookproef.kernel.txt)
+2026-12-10T04:37:57+01:00 EERSTE NPU-contact: amdf-info --device=xdna --activate (openen en sluiten, geen rekenwerk)
+2026-12-10T04:37:59+01:00 amdf-info exit 0; kernelregels: 0
+2026-12-10T04:37:59+01:00 start NPU npu-rookproef: bench.py base --samples 1 --max-tokens 12 --lengths 512 --workloads prose
+2026-12-10T04:38:25+01:00 einde NPU npu-rookproef: exit 0, 2 JSON-regels, 0 foutregels kernel
+2026-12-10T04:38:25+01:00 LEES output_preview hierboven: is het zinnige Engelse tekst? Zo niet: stoppen.
+2026-12-10T04:38:32+01:00 start NPU npu-base: bench.py base --samples 3 --lengths 512 900
+2026-12-10T04:40:25+01:00 einde NPU npu-base: exit 0, 16 JSON-regels, 0 foutregels kernel
+2026-12-10T04:40:25+01:00 start NPU npu-mtp: bench.py mtp --samples 3 --lengths 512 900
+2026-12-10T04:41:23+01:00 einde NPU npu-mtp: exit 0, 16 JSON-regels, 0 foutregels kernel
+2026-12-10T04:41:23+01:00 start NPU npu-stacked: bench.py stacked --samples 3 --lengths 512 900
+2026-12-10T04:42:10+01:00 einde NPU npu-stacked: exit 0, 16 JSON-regels, 0 foutregels kernel
+2026-12-10T04:44:00+01:00 start chat base
+2026-12-10T04:46:31+01:00 einde chat base: exit 0, 12 regels, kernel: 0
+2026-12-10T04:46:31+01:00 start chat mtp
+2026-12-10T04:48:15+01:00 einde chat mtp: exit 0, 12 regels, kernel: 0
+2026-12-10T04:48:15+01:00 start chat stacked
+2026-12-10T04:49:57+01:00 einde chat stacked: exit 0, 12 regels, kernel: 0
+# [redacted]
+2026-12-10T04:50:44+01:00 GPU vrij volgens 20 s-check
+# [redacted]
+2026-12-10T04:51:11+01:00 start eigen llama-server op 127.0.0.1:18742 (Q4_K_M, Vulkan, b13023)
+2026-12-10T04:51:53+01:00 GPU-model geladen; MemAvailable 92784788 kB
+2026-12-10T04:51:53+01:00 GPU alleen (voor)
+2026-12-10T04:52:34+01:00 start NPU npu-referentie: bench.py stacked --samples 3 --lengths 512 --workloads repeat
+2026-12-10T04:52:50+01:00 einde NPU npu-referentie: exit 0, 4 JSON-regels, 0 foutregels kernel
+2026-12-10T04:52:50+01:00 overlap: GPU-lus start, daarna NPU
+2026-12-10T04:53:00+01:00 gpu_busy tijdens GPU-lus: 98%
+2026-12-10T04:53:00+01:00 start NPU npu-overlap: bench.py stacked --samples 3 --lengths 512 --workloads repeat
+2026-12-10T04:53:24+01:00 einde NPU npu-overlap: exit 0, 4 JSON-regels, 0 foutregels kernel
+2026-12-10T04:53:26+01:00 GPU alleen (na)
+2026-12-10T04:54:06+01:00 samen klaar; kernelfoutregels: 0
+2026-12-10T04:54:06+01:00 eigen llama-server gestopt
+# [redacted]
+2026-12-10T04:54:33+01:00 start ronde3 maker base (energiestand balanced)
+2026-12-10T04:55:56+01:00 einde ronde3 maker base: exit 0, 12 regels
+2026-12-10T04:55:56+01:00 start ronde3 maker mtp (energiestand balanced)
+2026-12-10T04:56:40+01:00 einde ronde3 maker mtp: exit 0, 12 regels
+2026-12-10T04:56:40+01:00 start ronde3 maker stacked (energiestand balanced)
+2026-12-10T04:57:22+01:00 einde ronde3 maker stacked: exit 0, 12 regels
+2026-12-10T05:01:37+01:00 start ronde3 perf base (energiestand performance)
+2026-12-10T05:02:59+01:00 einde ronde3 perf base: exit 0, 12 regels
+2026-12-10T05:02:59+01:00 start ronde3 perf mtp (energiestand performance)
+2026-12-10T05:03:44+01:00 einde ronde3 perf mtp: exit 0, 12 regels
+2026-12-10T05:03:44+01:00 start ronde3 perf stacked (energiestand performance)
+2026-12-10T05:04:26+01:00 einde ronde3 perf stacked: exit 0, 12 regels
+2026-12-10T05:05:09+01:00 start variant spininf base (GOMP_SPINCOUNT=infinite; energiestand performance)
+2026-12-10T05:06:32+01:00 einde variant spininf base: exit 0, 12 regels
+2026-12-10T05:06:32+01:00 start variant omp32 base (OMP_NUM_THREADS=32 OMP_PLACES=threads; energiestand performance)
+2026-12-10T05:09:10+01:00 einde variant omp32 base: exit 0, 12 regels
+2026-12-10T05:09:10+01:00 start variant omp15 base (OMP_NUM_THREADS=15 PLE_GATHER_MAX_THREADS=15; energiestand performance)
+2026-12-10T05:10:59+01:00 einde variant omp15 base: exit 0, 12 regels
+2026-12-10T05:11:58+01:00 start variant multiturn mtp (; energiestand balanced)
+2026-12-10T05:13:11+01:00 einde variant multiturn mtp: exit 0, 16 regels
+2026-12-10T05:13:11+01:00 start variant multiturn stacked (; energiestand balanced)
+2026-12-10T05:14:27+01:00 einde variant multiturn stacked: exit 0, 16 regels
+2026-12-10T05:14:45+01:00 start variant k2 stacked (; energiestand balanced)
+2026-12-10T05:15:29+01:00 einde variant k2 stacked: exit 0, 12 regels
+2026-12-10T05:15:29+01:00 start variant k4 stacked (; energiestand balanced)
+2026-12-10T05:16:11+01:00 einde variant k4 stacked: exit 0, 12 regels
+2026-12-10T05:16:11+01:00 start variant k5 stacked (; energiestand balanced)
+2026-12-10T05:16:53+01:00 einde variant k5 stacked: exit 0, 12 regels
+2026-12-10T05:16:53+01:00 start variant k4m08 stacked (; energiestand balanced)
+2026-12-10T05:17:34+01:00 einde variant k4m08 stacked: exit 0, 12 regels
+2026-12-10T05:17:46+01:00 start variant k4t512 stacked (; energiestand balanced)
+2026-12-10T05:18:43+01:00 einde variant k4t512 stacked: exit 0, 12 regels
+2026-12-10T05:18:43+01:00 start variant k6t512 stacked (; energiestand balanced)
+2026-12-10T05:19:37+01:00 einde variant k6t512 stacked: exit 0, 12 regels

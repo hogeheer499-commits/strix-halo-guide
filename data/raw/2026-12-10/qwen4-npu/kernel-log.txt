@@ -1,0 +1,8 @@
+Dec 10 04:31:51 <host> kernel: amdxdna 0000:c7:00.1: [drm] Load firmware amdnpu/17f0_11/npu.sbin
+Dec 10 04:31:51 <host> kernel: amdxdna 0000:c7:00.1: enabling device (0000 -> 0002)
+Dec 10 04:31:51 <host> kernel: [drm] Initialized amdxdna_accel_driver 0.7.0 for 0000:c7:00.1 on minor 0
+Dec 10 04:31:53 <host> kernel: amdgpu 0000:c6:00.0: Trusted Memory Zone (TMZ) feature disabled as experimental (default)
+Dec 10 04:31:54 <host> kernel: amdgpu 0000:c6:00.0: [drm] REG_WAIT timeout 1us * 100000 tries - optc35_disable_crtc line:162
+Dec 10 04:31:54 <host> kernel: amdgpu 0000:c6:00.0: [drm] REG_WAIT timeout 1us * 100000 tries - optc35_disable_crtc line:165
+Dec 10 04:37:30 <host> kernel: amdxdna 0000:c7:00.1: [drm] Load firmware amdnpu/17f0_11/npu_7.sbin
+Dec 10 04:37:30 <host> kernel: [drm] Initialized amdxdna_accel_driver 0.7.0 for 0000:c7:00.1 on minor 0

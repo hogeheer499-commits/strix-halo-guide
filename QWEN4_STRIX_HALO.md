@@ -556,6 +556,211 @@ We have not tested the new file with the `Q8_0` recipe 3 yet. The local setup he
 
 Not working on your machine? [Setup Rescue](SERVICES.md#setup-rescue): one remote session of up to 90 minutes on your own 128 GB Strix Halo with Ubuntu 24.04. Launch price: €229 excluding VAT (€277.09 including VAT) for the first three customers, then €299 excluding VAT (€361.79 including VAT).
 
+## Qwen4 on the NPU (December 10)
+
+<sub>New · December 10, 2026</sub>
+
+**Qwen4 on the Strix Halo NPU: 136.3 tok/s on a Python code edit, with the Radeon idle**
+
+If you want the Radeon free for another job, Qwen4 can generate text on the NPU and the processor cores of the Ryzen AI Max+ 395. Our four-turn chat reached 67.3 tokens per second once the model started answering; 136.3 is the speed of one small Python edit, not of chat. We used HawgAuto's third-party runtime and measured it on our Beelink against the maker's own figures.
+
+- It works: Qwen4 ran on the NPU and the processor cores, and the Radeon reported 0% busy in our once-per-second samples during these runs. In all three runs with a 512-token cap, the edited Python file came back complete.
+- Speed: 67.3 tok/s in a four-turn chat with MTP, 136.3 tok/s on the code edit with stacked speculation and 39.8–40.0 tok/s without speculation. That is 94%, 99% and 90% of the maker's published figures for those tasks; the maker does not publish the prompts behind them.
+- GPU cost: in one 17-second overlap with our earlier eight-thread setup and a repetitive NPU prompt, Qwen4 on the Radeon fell from 50.6 to 43.2 tok/s (−15%) and the NPU fell from 58.9 to 37.3 tok/s (−37%).
+
+To get it working we turned IOMMU on and linked the newer NPU firmware. For speed, keep the maker's 16-thread settings: our first setup, with eight threads, reached about half the base speed, and 32 threads was also slower. [Steps below](#how-to-get-it-working).
+
+Each NPU median uses three runs after a warm-up; the chat uses 12 turns across three rounds. Temperature 0, thinking off, up to 256 new tokens (512 for the code edit). One machine, one night.
+
+We measured on one Beelink GTR9 Pro (128 GB) on December 10, 2026: Ubuntu 24.04, kernel 7.0.0-44, IOMMU on, `balanced` power profile, `amdxdna` driver 0.7.0 with the NPU firmware file 1.1.2.65 ([step 2](#how-to-get-it-working)). Runtime: [HawgAuto/HTR-xdna-server](https://github.com/HawgAuto/HTR-XDNA2-server-/tree/0e96acddb25afdad437f696809a7ee1e507c330c) at commit `0e96acd` (the repository has since been renamed `HTR-XDNA2-server-`). Model: the maker's own weights, [hstolte/Qwen4-35B-A3B-HTR-SO4](https://huggingface.co/hstolte/Qwen4-35B-A3B-HTR-SO4/tree/f60bd1c5f1c6c09e07554c365e40201a6ee9fd72) at revision `f60bd1c`, not a GGUF file. We ran the model through the runtime's Python interface with our own scripts, not through the maker's HTTP server. During the NPU-only runs the Radeon stayed at 0% busy and its GTT memory did not change ([`gpu-busy.txt`](data/raw/2026-12-10/qwen4-npu/gpu-busy.txt)). That does not prove the GPU was never touched: the runtime's AMD library can open it briefly at start to read its properties.
+
+The GPU numbers elsewhere in this guide were measured with IOMMU off; compare these NPU numbers only with the GPU numbers from the same night.
+
+| Test (temperature 0, thinking off) | Ours: median · lowest–highest | Maker's figure (README at `0e96acd`) | Ours as share | Raw data |
+| --- | --- | --- | --- | --- |
+| Base: one request, no speculation; chat, code and code-edit prompts, up to 256 new tokens, 3 runs each | **39.8–40.0** tok/s, the range of the three medians (chat 39.8, code 40.0, code edit 39.8) | 44.2 tok/s, "`B=1` base" ([line 34](https://github.com/HawgAuto/HTR-XDNA2-server-/blob/0e96acddb25afdad437f696809a7ee1e507c330c/README.md?plain=1#L34), [46](https://github.com/HawgAuto/HTR-XDNA2-server-/blob/0e96acddb25afdad437f696809a7ee1e507c330c/README.md?plain=1#L46)) | 90% | [`r3-maker-base.jsonl`](data/raw/2026-12-10/qwen4-npu/r3-maker-base.jsonl) |
+| Multi-turn chat with MTP: four turns with the earlier answers in the context, 3 GiB prefix cache, up to 256 new tokens per turn, 3 rounds | **67.3** tok/s · 58.6–71.2 · 12 turns | 71.4 tok/s, "multi-turn chat" ([line 34](https://github.com/HawgAuto/HTR-XDNA2-server-/blob/0e96acddb25afdad437f696809a7ee1e507c330c/README.md?plain=1#L34), [46](https://github.com/HawgAuto/HTR-XDNA2-server-/blob/0e96acddb25afdad437f696809a7ee1e507c330c/README.md?plain=1#L46)) | 94% | [`r3-multiturn-mtp.jsonl`](data/raw/2026-12-10/qwen4-npu/r3-multiturn-mtp.jsonl) |
+| Code edit with stacked speculation (n-gram + MTP), `mtp_k=4`: a 298-token prompt asked for a class rename and one extra summary field in a short Python file; up to 512 new tokens, 3 runs | **136.3** tok/s · 136.0–136.7 · 3 runs | 137.6 tok/s, "stacked N-gram+MTP code edit" ([line 34](https://github.com/HawgAuto/HTR-XDNA2-server-/blob/0e96acddb25afdad437f696809a7ee1e507c330c/README.md?plain=1#L34), [46](https://github.com/HawgAuto/HTR-XDNA2-server-/blob/0e96acddb25afdad437f696809a7ee1e507c330c/README.md?plain=1#L46)) | 99% | [`r3-k4t512-stacked.jsonl`](data/raw/2026-12-10/qwen4-npu/r3-k4t512-stacked.jsonl) |
+
+- The maker's README does not specify the prompts behind those figures, so our tests follow the README's labels, not the maker's exact workload. Speeds are decode speeds: tokens per second after the prompt has been read.
+- Output check: with the 512-token cap, all three replies were the same complete file (268 tokens), with the class renamed everywhere and `min(values)` added. With the default `mtp_k=3` and a 256-token cap, the same code edit ran at 132.8 tok/s (130.7–133.0), and all three replies stopped in the final line.
+- **New code, no comparison:** writing a new Python function (a 71-token prompt) with stacked speculation and `mtp_k=5` ran at 96.2 tok/s (94.5–96.2, 3 runs). This measures generation speed only: two of the three replies reached the 256-token cap before finishing the function. The maker publishes no figure for new code with this model, so there is nothing to compare it with. [`r3-k5-stacked.jsonl`](data/raw/2026-12-10/qwen4-npu/r3-k5-stacked.jsonl)
+- **No consistent gain from the `performance` power profile in these short runs:** base 39.5–40.0 tok/s, new code with MTP 86.5, stacked code edit 133.2, against 39.8–40.0, 89.5 and 132.8 with `balanced`. [`r3-perf-*.jsonl`](data/raw/2026-12-10/qwen4-npu/)
+
+### Use the maker's thread settings: we got this wrong first
+
+The runtime splits the work between the NPU and the processor cores, so the processor thread settings matter for speed. We made this mistake ourselves. Our first script used 8 threads (`PLE_GATHER_MAX_THREADS=8` too), no thread pinning, a 1 GiB row cache and slightly different prompts: base speed was 21.1–21.4 tok/s, about half. With the settings from the maker's start script (16 threads, one per physical core, `OMP_PROC_BIND=close`, `OMP_PLACES=cores`, a 2 GiB row cache) it ran at 39.8–40.0 tok/s. Several settings changed at once, so this shows the gap, not which setting caused it. Start with the maker's 16-thread settings on the 16-core Ryzen AI Max+ 395.
+
+Other settings we tried, starting from the maker's:
+
+- 32 threads, one per hardware thread (`OMP_NUM_THREADS=32 OMP_PLACES=threads`, so the placement changed too): 18.5–21.4 tok/s, about half again.
+- 15 threads, with `PLE_GATHER_MAX_THREADS=15` as well: 29.9–30.3 tok/s.
+- `GOMP_SPINCOUNT=infinite` instead of `300000`, the only single change: 39.6–39.8 tok/s, no change.
+
+All of these still gave answers; only the speed changed. These three runs used the `performance` power profile, which showed no consistent gain in the base test above. [`r3-omp32-base.jsonl`](data/raw/2026-12-10/qwen4-npu/r3-omp32-base.jsonl) · [`r3-omp15-base.jsonl`](data/raw/2026-12-10/qwen4-npu/r3-omp15-base.jsonl) · [`r3-spininf-base.jsonl`](data/raw/2026-12-10/qwen4-npu/r3-spininf-base.jsonl) · [`chat-base.jsonl`](data/raw/2026-12-10/qwen4-npu/chat-base.jsonl) (8 threads)
+
+### How to get it working
+
+These steps change system settings: the kernel command line, the NPU firmware file the driver loads, and a kernel module. You make them at your own risk. Steps 1 and 2 each have a way back. We ran them once, on Ubuntu 24.04 with kernel 7.0.0-44. Run the commands one at a time and read the output before you go on.
+
+**Device access.** On our Ubuntu install the NPU device belonged to `root:render`:
+
+```bash
+stat -c '%A %U:%G %n' /dev/accel/accel0
+id -Gn | grep -ow render
+```
+
+The second command should print `render`. If your account cannot read and write the device, resolve device access with your administrator before you start the benchmark.
+
+**1. Turn IOMMU on.** The NPU driver does not work with IOMMU off. Check the current boot:
+
+```bash
+grep -c amd_iommu=off /proc/cmdline
+ls /sys/kernel/iommu_groups | wc -l
+journalctl -k -b | grep -i amdxdna
+```
+
+A `0` on the first line means this boot has no `amd_iommu=off` option (grep then also reports "no match", which is fine here). Even then, check that the second line is above 0 (we had 35) and that the driver log shows `Initialized amdxdna_accel_driver` without `SVA bind device failed`. If both look right, go to step 2. If there are no IOMMU groups while the option is absent, IOMMU may be off in the BIOS; we did not test that case.
+
+If the first line printed `1`, remove the option. The first command keeps your original GRUB backup safe: if a backup with that name already exists, the whole block stops and changes nothing. Paste it as one block:
+
+```bash
+sudo test ! -e /etc/default/grub.voor-npu-2026-12-09 \
+  && sudo cp -a /etc/default/grub /etc/default/grub.voor-npu-2026-12-09 \
+  && sudo cmp /etc/default/grub /etc/default/grub.voor-npu-2026-12-09 \
+  && sudo sed -E -i '/^GRUB_CMDLINE_LINUX_DEFAULT=/s/ amd_iommu=off( |")/\1/' /etc/default/grub \
+  && echo "CHANGED" || echo "STOP: do not update the boot menu, check first"
+```
+
+Continue only if it printed `CHANGED`. Then check that the only change is the removed option:
+
+```bash
+grep GRUB_CMDLINE_LINUX_DEFAULT /etc/default/grub
+diff /etc/default/grub.voor-npu-2026-12-09 /etc/default/grub
+```
+
+The first command should print your old line without `amd_iommu=off`, and `diff` should show only that one line, old and new. Then update the boot menu:
+
+```bash
+sudo update-grub && sudo grep -c 'amd_iommu=off' /boot/grub/grub.cfg
+```
+
+The last line should print `0`. Restart only after `update-grub` succeeded:
+
+```bash
+sudo systemctl reboot
+```
+
+After the restart, run the three checks at the top of this step again: expect `0`, a number above 0, and no `SVA bind device failed`.
+
+If the machine does not start normally: this needs the GRUB menu at boot (ours showed it for 5 seconds). Choose Ubuntu, press `e`, add ` amd_iommu=off` after `splash` on the line that starts with `linux`, and boot with Ctrl+X. That applies to that one boot only. Then use the way back below.
+
+Way back:
+
+```bash
+sudo cp -a /etc/default/grub.voor-npu-2026-12-09 /etc/default/grub
+sudo update-grub && sudo grep -c 'amd_iommu=off' /boot/grub/grub.cfg
+sudo systemctl reboot
+```
+
+The second command should print 1 or more before you restart.
+
+Both sides of our overlap test had IOMMU on. We did not measure the effect of this boot setting on GPU token speed. [lhl's memory test](README.md#step-12-choose-the-iommu-policy) read memory about 6% faster with IOMMU off (234 vs 221 GB/s); that is a memory-read test by someone else, not a token speed on this Beelink.
+
+**2. Load the newer NPU firmware.** Check the version:
+
+```bash
+cat /sys/class/accel/accel0/device/fw_version
+```
+
+If it prints `1.1.2.65`, skip this step. We tested the change only from `1.0.0.166`; with any other version, stop here.
+
+The first run failed with firmware 1.0.0.166: the NPU opened, but the first real computation did not. Our notes recorded `libamdf FIRMWARE status 0x00000001`. The kernel 7.0 driver first looks for `amdnpu/17f0_11/npu_7.sbin`. That name was unused on our Ubuntu 24.04 install, so the driver loaded the old firmware. Upstream linux-firmware points `npu_7.sbin` at `npu.sbin.1.1.2.65`, and that file was already in `/lib/firmware/amdnpu/17f0_11/` on our machine. If it is not on yours, stop: we did not test getting it.
+
+Close every program that uses the NPU. Then run these one at a time. First the link:
+
+```bash
+sudo ln -s npu.sbin.1.1.2.65 /lib/firmware/amdnpu/17f0_11/npu_7.sbin
+```
+
+If this reports `File exists`, stop and leave that file in place: your system already has its own `npu_7.sbin`. Next, unload the driver:
+
+```bash
+sudo modprobe -r amdxdna
+```
+
+If this reports that the module is in use, stop, close the program using the NPU and try again. Then load the driver:
+
+```bash
+sudo modprobe amdxdna
+```
+
+If loading fails with a signature error, stop and check your distribution's signed driver. We did not test changing Secure Boot. Last, check:
+
+```bash
+cat /sys/class/accel/accel0/device/fw_version
+journalctl -k -b | grep -i amdxdna
+```
+
+Expect `1.1.2.65` and a new line `Load firmware amdnpu/17f0_11/npu_7.sbin`. After we linked the 1.1.2.65 file and reloaded the driver, our kernel logged `npu_7.sbin` and the run succeeded. We did not save the post-reload version readout, and we did not test whether the link still loads after a cold start.
+
+Way back, only for a link you created in this step:
+
+```bash
+sudo rm /lib/firmware/amdnpu/17f0_11/npu_7.sbin && sudo modprobe -r amdxdna && sudo modprobe amdxdna
+cat /sys/class/accel/accel0/device/fw_version
+```
+
+The version should be the one you had before (ours was `1.0.0.166`).
+
+**3. Build the runtime and get the model.** These measurements used the runtime's Python interface, not its HTTP server. Prepare a fresh benchmark folder with:
+
+- the measurement scripts from [`scripts/`](data/raw/2026-12-10/qwen4-npu/scripts/) at its top level;
+- the runtime at commit `0e96acd` in `runtime/`, built as in the [maker's README](https://github.com/HawgAuto/HTR-XDNA2-server-/blob/0e96acddb25afdad437f696809a7ee1e507c330c/README.md) with `bash scripts/build_hal.sh` and `bash scripts/build_qwen4.sh`. The build needs `libiree.so` (we took it from the hrx-loom 0.3.0 wheel) and the IREE runtime headers from [hrx-system](https://github.com/ROCm/hrx-system) v0.3.0;
+- the 34 text-model files of the [model at revision `f60bd1c`](https://huggingface.co/hstolte/Qwen4-35B-A3B-HTR-SO4/tree/f60bd1c5f1c6c09e07554c365e40201a6ee9fd72) in `model/` (list in the [raw-data README](data/raw/2026-12-10/qwen4-npu/README.md#text-model-files)); we left out the other files, among them the vision files and the four `.py` files;
+- a Python environment in `venv/` with `numpy`, `tokenizers` and `Jinja2` (we used 2.2.6, 0.23.3 and 3.1.6) and the hrx-loom wheel installed;
+- empty, writable folders `logs/avond/` and `avondplan/home/`.
+
+From that folder, `bash meet-chat2.sh maker base mtp stacked` writes one result file per mode to `logs/avond/`. We did not test a fresh install from these files, and the maker's own layout (`.venv/`, `models/`) and HTTP server are separate paths we did not test. Newer runtime commits exist; we tested only `0e96acd`. This step only adds files to your own folder; to undo it, delete that folder.
+
+**4. Keep the maker's thread settings.** The maker's start script, [`scripts/serve-qwen4-8102.sh`](https://github.com/HawgAuto/HTR-XDNA2-server-/blob/0e96acddb25afdad437f696809a7ee1e507c330c/scripts/serve-qwen4-8102.sh), sets these values, and our [`meet-chat2.sh`](data/raw/2026-12-10/qwen4-npu/scripts/meet-chat2.sh) passes exactly the same ones to the benchmark process:
+
+```text
+OMP_NUM_THREADS=16 OMP_PROC_BIND=close OMP_PLACES=cores GOMP_SPINCOUNT=300000 OPENBLAS_NUM_THREADS=1
+PLE_GATHER_NOWAIT_MAX=256 PLE_GATHER_SPIN_ITERS=0 PLE_GATHER_MAX_THREADS=16 HTR_PLE_ROW_CACHE_BYTES=2147483648
+```
+
+These two lines are for reference, not a shell recipe; the scripts pass the values themselves. The maker's start script keeps a value that is already exported in your environment, so an `OMP_NUM_THREADS` left over from another tool silently replaces the 16 there. These settings only apply to the process you start; there is nothing to undo.
+
+### NPU and GPU at the same time
+
+We ran Qwen4 on the Radeon (`Q4_K_M`, llama.cpp `b13023`, Vulkan, no MTP, 128-token replies) and Qwen4 on the NPU at the same time, both with IOMMU on. The NPU side still used our first 8-thread setup and a repetitive 512-token prompt, which suits speculation.
+
+| Same night, IOMMU on | Alone (median) | At the same time (median) | Change | Raw data |
+| --- | --- | --- | --- | --- |
+| Radeon GPU, Qwen4 `Q4_K_M` | 50.6 tok/s · 15 requests | 43.2 tok/s · 4 requests | −15% | [`gpu-solo-voor.jsonl`](data/raw/2026-12-10/qwen4-npu/gpu-solo-voor.jsonl) · [`gpu-overlap.jsonl`](data/raw/2026-12-10/qwen4-npu/gpu-overlap.jsonl) |
+| NPU, stacked speculation, repetitive 512-token prompt | 58.9 tok/s · 3 runs | 37.3 tok/s · 3 runs | −37% | [`npu-referentie.jsonl`](data/raw/2026-12-10/qwen4-npu/npu-referentie.jsonl) · [`npu-overlap.jsonl`](data/raw/2026-12-10/qwen4-npu/npu-overlap.jsonl) |
+
+- The NPU-alone run had the GPU model loaded but idle.
+- The two median decode rates add to 80.5 tok/s across separate outputs. Combined wall-clock throughput was not measured.
+- The overlap lasted 17 seconds, including the NPU warm-up, and only 4 GPU requests fell fully inside it. The kernel log showed no driver errors and the machine kept running. The GPU ran at 50.6 tok/s again afterwards. Treat this as a first look, not a test under sustained load; we did not repeat it with the 16-thread settings.
+
+**Warning:** Gufo's install guide warns that heavy GPU and NPU work at the same time can hang some Strix Halo hosts until power-cycled. AMD reports a BIOS fix tested on one Halo system; check your manufacturer's release notes. Our 17-second test does not establish long-run stability. We did not check this Beelink's BIOS for that fix. Save your work before you put heavy load on both. Sources: [Gufo install guide](https://github.com/gufo-org/gufo/blob/main/docs/install.md), [AMD's reply in amd/xdna-driver#1605](https://github.com/amd/xdna-driver/issues/1605#issuecomment-6931569425).
+
+### What we did not test
+
+Not tested: prompts over 1,000 tokens, two clients sharing the NPU, long sessions and the maker's HTTP server. In more detail:
+
+- Long prompts: our longest NPU prompt was 881 tokens (turn 4 of the chat). Our first script, `bench.py`, refuses prompts over 1,000 tokens; the other scripts use short fixed prompts. The maker's prefill figures for 3,584-token prompts are unchecked.
+- Two clients sharing the NPU (the maker's `B=4` and `B=8` figures). One GPU request next to one NPU request is the overlap test above.
+- Long sessions: each of our runs lasted minutes, not hours.
+- The maker's HTTP server; the start script listens on all network interfaces (`--host 0.0.0.0`).
+- Where the runtime's prebuilt NPU programs (`.xdna` files) come from: we did not rebuild them from source or compare them.
+- Why the output is not repeatable: at temperature 0 with a fixed seed, the same question gave three different answers in three runs, in all three modes ([`chat-*.jsonl`](data/raw/2026-12-10/qwen4-npu/)). We did not look into the cause.
+- Power use, other machines, other kernels and newer runtime commits.
+
+[How to get it working](#how-to-get-it-working) · [Raw data and scripts](data/raw/2026-12-10/qwen4-npu/)
+
 ## Measured on our Beelink
 
 **Shared workstation, exploratory · December 5–6, 2026.** Beelink GTR9 Pro, Ryzen AI MAX+ 395, Radeon 8060S, 128 GB physical RAM, Ubuntu 24.04.5, Vulkan/RADV (Mesa 26.3.1). The December 5 subsections below used llama.cpp `b12992-a274a3948` (Part 2 sampled the power profile throughout each workload; Part 1 recorded endpoints only). The December 6 tuning and combo sections below use `b13023` unless noted. [December 5 raw evidence][evidence] · [December 6 raw evidence][evidence-1206]

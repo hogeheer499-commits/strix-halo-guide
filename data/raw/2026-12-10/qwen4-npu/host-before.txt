@@ -1,0 +1,44 @@
+== 2026-12-10T04:32:36+01:00 <host>
+-- cmdline
+BOOT_IMAGE=/boot/vmlinuz-7.0.0-44-generic root=UUID=<redacted> ro quiet splash amdgpu.gttsize=131072 ttm.pages_limit=31457280 amdgpu.cwsr_enable=0 amdgpu.cwsr_enable=0 amdgpu.cwsr_enable=0 vt.handoff=7
+-- amd_iommu=off in cmdline (verwacht 0):
+0
+-- IOMMU-groepen (verwacht > 0):
+35
+-- IOMMU-soort per groep:
+      1 DMA
+     32 DMA-FQ
+      2 identity
+-- NPU-apparaat:
+crw-rw---- root:render /dev/accel/accel0
+-- firmware:
+1.0.0.166
+-- modules:
+amdgpu              21229568  9
+amdxdna               180224  0
+-- kernellog amdxdna deze boot:
+Dec 10 04:31:51 <host> kernel: amdxdna 0000:c7:00.1: [drm] Load firmware amdnpu/17f0_11/npu.sbin
+Dec 10 04:31:51 <host> kernel: amdxdna 0000:c7:00.1: enabling device (0000 -> 0002)
+Dec 10 04:31:51 <host> kernel: [drm] Initialized amdxdna_accel_driver 0.7.0 for 0000:c7:00.1 on minor 0
+-- SVA-fouten deze boot (verwacht 0):
+0
+-- GPU-geheugen:
+kaart /sys/class/drm/card1/device
+ttm.pages_limit=31457280 (verwacht 31457280)
+amdgpu.cwsr_enable=0 (verwacht 0)
+mem_info_gtt_total=134153768960 (verwacht 134153773056)
+mem_info_vram_total=536870912 (verwacht 536870912)
+gpu_busy_percent=0
+-- geheugen:
+MemTotal:       131009540 kB
+MemAvailable:   125524028 kB
+SwapTotal:      50331640 kB
+SwapFree:       50331640 kB
+-- diensten:
+# [redacted]
+-- energiestand:
+balanced
+-- poort 8102 en 18742 (verwacht leeg):
+-- eigen NPU-gebruikers (verwacht leeg):
+-- eigen GPU-jobs (verwacht leeg):
+# [redacted]

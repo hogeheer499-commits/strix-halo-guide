@@ -22,6 +22,8 @@ Open the address printed in the terminal. The helper checks your PC and guides y
 
 **Already use Ollama?** [Use the 3-line recipe](QWEN4_STRIX_HALO.md#recommended-strix-halo-recipes). It reached **92.2 tok/s** on our code test, versus 70.8 tok/s with the default settings.
 
+**Want to keep the GPU free?** [Qwen4 also runs on the NPU](QWEN4_STRIX_HALO.md#qwen4-on-the-npu-december-10): 67.3 tok/s in a four-turn chat with MTP on our Beelink. We used IOMMU, updated the NPU firmware and kept the maker's 16-thread settings for speed (December 10).
+
 **Other RAM size or Windows?** [Pick your PC, get your command](https://strixhaloguide.com/qwen4-strix-halo/#config-builder).
 
 **All tested settings and charts:** [Qwen4 on Strix Halo](https://strixhaloguide.com/qwen4-strix-halo/) · [technical guide](QWEN4_STRIX_HALO.md)
@@ -296,7 +298,7 @@ Measured local result: 100.04 tg128 and 1416.03 pp512 on the r50 confirmation: [
 - A first-party Beelink wall-power tokens-per-watt claim. Local amdgpu `PPT` telemetry exists, and community Corsair wall-power rows exist, but the guide still needs a Beelink wall-meter run before publishing Beelink J/token claims.
 - Same-machine Windows versus Linux performance. Windows LM Studio and WSL2/HIP community rows now exist, but they are not same-machine, same-model, same-shape comparisons against native Linux Vulkan/RADV.
 - A default or balanced first-party 100 t/s Qwen3-Coder claim. The first-party Qwen3-Coder `Q4_K_S` speed-first row now reaches 100.99 t/s on b9851, but the practical balanced `UD-Q4_K_XL` row remains in the 96-99.6 t/s class depending on build/repeat length. A tuned community GMKtec report touched 100.0 t/s on Qwen3-Coder, and a separate first-party Qwen3-30B-A3B-Instruct-2507 IQ4_XS route reached 100.04 t/s, but those are separate evidence categories.
-- Production-ready NPU/FastFlowLM inference. In the May 16 preflight the kernel saw `amdxdna` and `/dev/accel/accel0`, but XRT/FastFlowLM user-space is not installed and no local NPU LLM row is published yet.
+- Production-ready FastFlowLM inference. In the May 16 preflight the kernel saw `amdxdna` and `/dev/accel/accel0`, but XRT/FastFlowLM user-space was not installed, so FastFlowLM inference remains untested here. [Our December 10 Qwen4 measurements](QWEN4_STRIX_HALO.md#qwen4-on-the-npu-december-10) used HawgAuto's HTR runtime.
 - A broadly useful DFlash/PFlash speedup on Strix Halo. The official Gemma 4 31B QAT target and matched DFlash sidecar now load and serve on b10066, but DFlash `n_max=8` was 5.54% slower at 5,471 prompt tokens and 20.42% slower at 21,855 on the measured synthetic shapes because acceptance stayed low. Representative chat, coding, and reasoning prompts still need separate profiling.
 - A vLLM/DFlash server path that competes with `llama-server` or Ollama for a real 35B Strix Halo use case. Plain AWQ without the gated DFlash drafter was only a smoke test here at about 25 t/s.
 - A pinned current-HIP long-context comparison against the current Vulkan/RADV path. Historical external rocWMMA evidence exists, but upstream removed that kernel in 2026 and the older local lhl branch failed to load the current Qwen3.6 GGUFs.
