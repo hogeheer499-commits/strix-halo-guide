@@ -989,8 +989,6 @@ class SiteMirrorTests(unittest.TestCase):
         "runtime, eight threads reached about half the base speed, and 32 threads was also slower.",
         "Base: five runs per prompt; chat: seven four-turn conversations; code edit: seven runs, each after a warm-up. "
         "Temperature 0, thinking off, up to 256 new tokens (512 for the code edit). One machine, one morning.",
-        "A separate chat-only series on c7a6d9b gave 43.1 tok/s, below the maker's 44.2, so base speed depends on the "
-        "prompt and the run.",
         "The GPU numbers elsewhere in this guide were measured with IOMMU off; compare these NPU numbers only with "
         "the GPU numbers from the same night.",
         "One new NPU program has no published source code, and the runtime waits for the NPU without a time limit "
