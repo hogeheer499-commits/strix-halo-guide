@@ -22,7 +22,7 @@ Open the address printed in the terminal. The helper checks your PC and guides y
 
 **Already use Ollama?** [Use the 3-line recipe](QWEN4_STRIX_HALO.md#recommended-strix-halo-recipes). It reached **92.2 tok/s** on our code test, versus 70.8 tok/s with the default settings.
 
-**Want to keep the GPU free?** [Qwen4 also runs on the NPU](QWEN4_STRIX_HALO.md#qwen4-on-the-npu-december-10): 67.3 tok/s in a four-turn chat with MTP on our Beelink. We used IOMMU, updated the NPU firmware and kept the maker's 16-thread settings for speed (December 10).
+**Want to keep the GPU free?** [Qwen4 also runs on the NPU](QWEN4_STRIX_HALO.md#qwen4-on-the-npu-december-10): 73.7 tok/s in a four-turn chat with MTP and 160.0 tok/s on a Python code edit on our Beelink, with the Radeon idle. We used IOMMU, updated the NPU firmware, built the runtime at commit `c7a6d9b` and kept the maker's 16-thread settings for speed (December 10).
 
 **Other RAM size or Windows?** [Pick your PC, get your command](https://strixhaloguide.com/qwen4-strix-halo/#config-builder).
 
