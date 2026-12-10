@@ -1,0 +1,13 @@
+# NPU firmware readout later in the same boot as all December 10 runs (host name replaced by <host>).
+$ date -Is
+2026-12-10T08:51:14+01:00
+$ uptime -s
+2026-12-10 04:31:47
+$ cat /sys/class/accel/accel0/device/fw_version
+1.1.2.65
+$ journalctl -k -b -o short-iso | grep -i amdxdna
+2026-12-10T04:31:51+01:00 <host> kernel: amdxdna 0000:c7:00.1: [drm] Load firmware amdnpu/17f0_11/npu.sbin
+2026-12-10T04:31:51+01:00 <host> kernel: amdxdna 0000:c7:00.1: enabling device (0000 -> 0002)
+2026-12-10T04:31:51+01:00 <host> kernel: [drm] Initialized amdxdna_accel_driver 0.7.0 for 0000:c7:00.1 on minor 0
+2026-12-10T04:37:30+01:00 <host> kernel: amdxdna 0000:c7:00.1: [drm] Load firmware amdnpu/17f0_11/npu_7.sbin
+2026-12-10T04:37:30+01:00 <host> kernel: [drm] Initialized amdxdna_accel_driver 0.7.0 for 0000:c7:00.1 on minor 0

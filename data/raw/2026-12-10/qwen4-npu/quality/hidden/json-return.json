@@ -1,0 +1,17 @@
+{
+  "reference": "{\"returns\":[{\"code\":\"R1\",\"fee_cents\":0,\"box\":false},{\"code\":\"R2\",\"fee_cents\":6,\"box\":false}]}",
+  "expected": {
+    "returns": [
+      {
+        "code": "R1",
+        "fee_cents": 0,
+        "box": false
+      },
+      {
+        "code": "R2",
+        "fee_cents": 6,
+        "box": false
+      }
+    ]
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "holders": [],
+  "port": 19873,
+  "port_free": true,
+  "server_exit": -15,
+  "guard_failure": "Meetbewaker: RuntimeError: Geheugendruk: 103104916 KiB beschikbaar, 50331252 KiB swap vrij, some avg10=7.36 avg60=1.55 avg300=0.68 total=5402602"
+}

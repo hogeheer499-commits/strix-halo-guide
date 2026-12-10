@@ -1,0 +1,67 @@
+{
+  "reference": "\"\"\"Choose the lane name that goes on the summary line.\"\"\"\n\nEMPTY = '(none)'\n\n\ndef peak_lane(counts):\n    if not counts:\n        return EMPTY\n    return min(counts, key=lambda lane: (-counts[lane], lane))\n\n\ndef summary(counts):\n    return 'lane=' + peak_lane(counts)",
+  "prefix": "\"\"\"Choose the lane name that goes on the summary line.\"\"\"\n\nEMPTY = '(none)'\n\n\ndef peak_lane(counts):\n",
+  "suffix": "\n\n\ndef summary(counts):\n    return 'lane=' + peak_lane(counts)",
+  "original": "\"\"\"Choose the lane name that goes on the summary line.\"\"\"\n\nEMPTY = '(none)'\n\n\ndef peak_lane(counts):\n    if not counts:\n        return EMPTY\n    return max(counts, key=counts.get)\n\n\ndef summary(counts):\n    return 'lane=' + peak_lane(counts)",
+  "cases": [
+    {
+      "call": "peak_lane",
+      "args": [
+        {}
+      ],
+      "expected": "(none)"
+    },
+    {
+      "call": "peak_lane",
+      "args": [
+        {
+          "z": 7,
+          "a": 7,
+          "m": 6
+        }
+      ],
+      "expected": "a"
+    },
+    {
+      "call": "peak_lane",
+      "args": [
+        {
+          "b": -2,
+          "a": -5
+        }
+      ],
+      "expected": "b"
+    },
+    {
+      "call": "peak_lane",
+      "args": [
+        {
+          "low": 1,
+          "W": 4,
+          "a": 4
+        }
+      ],
+      "expected": "W"
+    },
+    {
+      "call": "peak_lane",
+      "args": [
+        {
+          "": 0,
+          "n": 0
+        }
+      ],
+      "expected": ""
+    },
+    {
+      "call": "summary",
+      "args": [
+        {
+          "b": 1,
+          "a": 2
+        }
+      ],
+      "expected": "lane=a"
+    }
+  ]
+}

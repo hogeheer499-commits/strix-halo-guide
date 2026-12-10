@@ -1,0 +1,64 @@
+data: {"id": "chatcmpl-bac1f2f03e0c", "object": "chat.completion.chunk", "created": 1796884896, "model": "qwen4-tuned", "choices": [{"index": 0, "delta": {"content": "I"}, "finish_reason": null}]}
+
+data: {"id": "chatcmpl-bac1f2f03e0c", "object": "chat.completion.chunk", "created": 1796884896, "model": "qwen4-tuned", "choices": [{"index": 0, "delta": {"content": " don't have a"}, "finish_reason": null}]}
+
+data: {"id": "chatcmpl-bac1f2f03e0c", "object": "chat.completion.chunk", "created": 1796884896, "model": "qwen4-tuned", "choices": [{"index": 0, "delta": {"content": " tool called"}, "finish_reason": null}]}
+
+data: {"id": "chatcmpl-bac1f2f03e0c", "object": "chat.completion.chunk", "created": 1796884896, "model": "qwen4-tuned", "choices": [{"index": 0, "delta": {"content": " `lookup_capital"}, "finish_reason": null}]}
+
+data: {"id": "chatcmpl-bac1f2f03e0c", "object": "chat.completion.chunk", "created": 1796884896, "model": "qwen4-tuned", "choices": [{"index": 0, "delta": {"content": "` available in"}, "finish_reason": null}]}
+
+data: {"id": "chatcmpl-bac1f2f03e0c", "object": "chat.completion.chunk", "created": 1796884896, "model": "qwen4-tuned", "choices": [{"index": 0, "delta": {"content": " this environment"}, "finish_reason": null}]}
+
+data: {"id": "chatcmpl-bac1f2f03e0c", "object": "chat.completion.chunk", "created": 1796884896, "model": "qwen4-tuned", "choices": [{"index": 0, "delta": {"content": ". My"}, "finish_reason": null}]}
+
+data: {"id": "chatcmpl-bac1f2f03e0c", "object": "chat.completion.chunk", "created": 1796884896, "model": "qwen4-tuned", "choices": [{"index": 0, "delta": {"content": " available tools"}, "finish_reason": null}]}
+
+data: {"id": "chatcmpl-bac1f2f03e0c", "object": "chat.completion.chunk", "created": 1796884896, "model": "qwen4-tuned", "choices": [{"index": 0, "delta": {"content": " are limited to"}, "finish_reason": null}]}
+
+data: {"id": "chatcmpl-bac1f2f03e0c", "object": "chat.completion.chunk", "created": 1796884896, "model": "qwen4-tuned", "choices": [{"index": 0, "delta": {"content": " what"}, "finish_reason": null}]}
+
+data: {"id": "chatcmpl-bac1f2f03e0c", "object": "chat.completion.chunk", "created": 1796884896, "model": "qwen4-tuned", "choices": [{"index": 0, "delta": {"content": "'s"}, "finish_reason": null}]}
+
+data: {"id": "chatcmpl-bac1f2f03e0c", "object": "chat.completion.chunk", "created": 1796884896, "model": "qwen4-tuned", "choices": [{"index": 0, "delta": {"content": " been configured"}, "finish_reason": null}]}
+
+data: {"id": "chatcmpl-bac1f2f03e0c", "object": "chat.completion.chunk", "created": 1796884896, "model": "qwen4-tuned", "choices": [{"index": 0, "delta": {"content": " for this"}, "finish_reason": null}]}
+
+data: {"id": "chatcmpl-bac1f2f03e0c", "object": "chat.completion.chunk", "created": 1796884896, "model": "qwen4-tuned", "choices": [{"index": 0, "delta": {"content": " conversation, and"}, "finish_reason": null}]}
+
+data: {"id": "chatcmpl-bac1f2f03e0c", "object": "chat.completion.chunk", "created": 1796884896, "model": "qwen4-tuned", "choices": [{"index": 0, "delta": {"content": " no such"}, "finish_reason": null}]}
+
+data: {"id": "chatcmpl-bac1f2f03e0c", "object": "chat.completion.chunk", "created": 1796884896, "model": "qwen4-tuned", "choices": [{"index": 0, "delta": {"content": " function"}, "finish_reason": null}]}
+
+data: {"id": "chatcmpl-bac1f2f03e0c", "object": "chat.completion.chunk", "created": 1796884896, "model": "qwen4-tuned", "choices": [{"index": 0, "delta": {"content": " is"}, "finish_reason": null}]}
+
+data: {"id": "chatcmpl-bac1f2f03e0c", "object": "chat.completion.chunk", "created": 1796884896, "model": "qwen4-tuned", "choices": [{"index": 0, "delta": {"content": " present.\n\n"}, "finish_reason": null}]}
+
+data: {"id": "chatcmpl-bac1f2f03e0c", "object": "chat.completion.chunk", "created": 1796884896, "model": "qwen4-tuned", "choices": [{"index": 0, "delta": {"content": "If you'd"}, "finish_reason": null}]}
+
+data: {"id": "chatcmpl-bac1f2f03e0c", "object": "chat.completion.chunk", "created": 1796884896, "model": "qwen4-tuned", "choices": [{"index": 0, "delta": {"content": " like, I"}, "finish_reason": null}]}
+
+data: {"id": "chatcmpl-bac1f2f03e0c", "object": "chat.completion.chunk", "created": 1796884896, "model": "qwen4-tuned", "choices": [{"index": 0, "delta": {"content": " can tell"}, "finish_reason": null}]}
+
+data: {"id": "chatcmpl-bac1f2f03e0c", "object": "chat.completion.chunk", "created": 1796884896, "model": "qwen4-tuned", "choices": [{"index": 0, "delta": {"content": " you directly"}, "finish_reason": null}]}
+
+data: {"id": "chatcmpl-bac1f2f03e0c", "object": "chat.completion.chunk", "created": 1796884896, "model": "qwen4-tuned", "choices": [{"index": 0, "delta": {"content": ": the"}, "finish_reason": null}]}
+
+data: {"id": "chatcmpl-bac1f2f03e0c", "object": "chat.completion.chunk", "created": 1796884896, "model": "qwen4-tuned", "choices": [{"index": 0, "delta": {"content": " capital of France is"}, "finish_reason": null}]}
+
+data: {"id": "chatcmpl-bac1f2f03e0c", "object": "chat.completion.chunk", "created": 1796884896, "model": "qwen4-tuned", "choices": [{"index": 0, "delta": {"content": " **Paris**"}, "finish_reason": null}]}
+
+data: {"id": "chatcmpl-bac1f2f03e0c", "object": "chat.completion.chunk", "created": 1796884896, "model": "qwen4-tuned", "choices": [{"index": 0, "delta": {"content": " \u2014 though"}, "finish_reason": null}]}
+
+data: {"id": "chatcmpl-bac1f2f03e0c", "object": "chat.completion.chunk", "created": 1796884896, "model": "qwen4-tuned", "choices": [{"index": 0, "delta": {"content": " I'd"}, "finish_reason": null}]}
+
+data: {"id": "chatcmpl-bac1f2f03e0c", "object": "chat.completion.chunk", "created": 1796884896, "model": "qwen4-tuned", "choices": [{"index": 0, "delta": {"content": " note"}, "finish_reason": null}]}
+
+data: {"id": "chatcmpl-bac1f2f03e0c", "object": "chat.completion.chunk", "created": 1796884896, "model": "qwen4-tuned", "choices": [{"index": 0, "delta": {"content": " that"}, "finish_reason": null}]}
+
+data: {"id": "chatcmpl-bac1f2f03e0c", "object": "chat.completion.chunk", "created": 1796884896, "model": "qwen4-tuned", "choices": [{"index": 0, "delta": {}, "finish_reason": "length"}], "usage": {"prompt_tokens": 24, "completion_tokens": 64, "total_tokens": 88}}
+
+data: [DONE]
+
+
+http 200 first-byte 0.001439 wall 0.990692

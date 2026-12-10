@@ -1,0 +1,57 @@
+{
+  "reference": "\"\"\"Formatting for the sample display.\"\"\"\n\nUNIT = 'ms'\n\n\ndef clean_sample(raw):\n    return raw.strip().removesuffix(UNIT).strip()\n\n\ndef display(raw):\n    return '(' + clean_sample(raw) + ')'",
+  "prefix": "\"\"\"Formatting for the sample display.\"\"\"\n\nUNIT = 'ms'\n\n\ndef clean_sample(raw):\n",
+  "suffix": "\n\n\ndef display(raw):\n    return '(' + clean_sample(raw) + ')'",
+  "original": "\"\"\"Formatting for the sample display.\"\"\"\n\nUNIT = 'ms'\n\n\ndef clean_sample(raw):\n    return raw.strip().rstrip(UNIT)\n\n\ndef display(raw):\n    return '(' + clean_sample(raw) + ')'",
+  "cases": [
+    {
+      "call": "clean_sample",
+      "args": [
+        " 7 ms "
+      ],
+      "expected": "7"
+    },
+    {
+      "call": "clean_sample",
+      "args": [
+        "9s"
+      ],
+      "expected": "9s"
+    },
+    {
+      "call": "clean_sample",
+      "args": [
+        "12msms"
+      ],
+      "expected": "12ms"
+    },
+    {
+      "call": "clean_sample",
+      "args": [
+        " ms "
+      ],
+      "expected": ""
+    },
+    {
+      "call": "clean_sample",
+      "args": [
+        " msX "
+      ],
+      "expected": "msX"
+    },
+    {
+      "call": "clean_sample",
+      "args": [
+        "8MS"
+      ],
+      "expected": "8MS"
+    },
+    {
+      "call": "display",
+      "args": [
+        " x\tms\n"
+      ],
+      "expected": "(x)"
+    }
+  ]
+}

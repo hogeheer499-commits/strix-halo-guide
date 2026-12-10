@@ -1,0 +1,19 @@
+# Lines quoted from HawgAuto/HTR-XDNA2-server- at commit c7a6d9b282b29f4a0b99e4cb54b2ee5afc0d978c (MIT License).
+# Format: file:line: text. Source: https://github.com/HawgAuto/HTR-XDNA2-server-/tree/c7a6d9b282b29f4a0b99e4cb54b2ee5afc0d978c
+README.md:34: - **Wave 74 Hybrid GDN + QSA Sparse MoE Engine (`Qwen4-35B-A3B`, 40L 256xTop-8 MoE + PLE + Native MTP):** Dual-LUT `SO4-K5.0` backbone + `SO4-K3.0` 256x routed MoE (100% backward-compatible with pure `SO4-3.00`), 1-thread `io_uring` `QD=256` NVMe-streamed 40.96 GB BF16 PLE + bounded `2 GiB` O(1) hot-row LRU cache (`libqwen4_ple_ssd.so`), 0-barrier hybrid NPU‖CPU decode & batched prefill (`sc_qkvz` CCD-local NT unpack, zero-`K_tile` sparse QSA, BF16 GDN Gram), Native MTP + stacked lossless N-gram speculation, and server RAG burst coalescing — `LOADED_PSS = 16.25 GiB` (`15.34 GiB` K3), **`1,875.7 tok/s`** `PF3584` / **`1,829.8 tok/s`** cold 3.86K RAG prefill, **`44.2 tok/s`** `B=1` base (`60.4 tok/s` K3), **`71.4 tok/s`** multi-turn chat (`89.6–92.2 tok/s` K3 MTP `K=3`), **`137.6 tok/s`** stacked N-gram+MTP code edit, **`141.4 tok/s`** `B=4`, **`171.9 tok/s`** `B=4` Multi-Slot MTP, and **`228.2 tok/s`** `B=8` (`0.000e+00` `B=4` symmetry).
+README.md:46: | **`Qwen4-35B-A3B` (`SO4-K5bb-K3moe`, Wave 74)** | `16.04 GB` active (+`41 GB` NVMe PLE) | **`1,875.7 tok/s`** (`PF3584`) / **`1,829.8 tok/s`** (3.86K RAG) | **`44.2 tok/s`** (`60.4` K3) | **`71.4 tok/s`** (chat MTP) / **`137.6 tok/s`** (stacked) | **`WT2 6.921`** (`KL 0.0984`) | 40L GDN+QSA 256xTop-8 MoE, `16.25 GiB` PSS, `B=4 141.4` / `B=4 MTP 171.9` / `B=8 228.2 tok/s`, exact RAG |
+scripts/serve-qwen4-8102.sh:18:   --host 0.0.0.0 \
+scripts/serve-qwen4-8102.sh:23:   --max-batch "${MAX_BATCH:-8}" \
+src/qwen4_server.py:940:     temperature: float | None = 1.0
+src/qwen4_server.py:941:     top_p: float | None = 0.95
+src/qwen4_server.py:443:                 if len(cand.prompt_ids) >= self.max_seq - 1:
+src/qwen4_server.py:1409:     ap.add_argument("--host", default="0.0.0.0")
+src/qwen4_server.py:1413:     ap.add_argument("--max-seq", type=int, default=8192)
+src/qwen4_server.py:1414:     ap.add_argument("--max-batch", type=int, default=Q4_MAX_SLOTS)
+src/qwen4_runner.py:533:         # Clean ChatML fallback
+src/qwen4_runner.py:538:             parts.append(f"<|im_start|>{role}\n{content}<|im_end|>\n")
+src/qwen4_so4_engine.c:3087:   int npu_moe_pf_head_min_cc;// Wave 38B: min cc for i8_pf512 NPU head-steal (-1=auto 256@M>=4096, 0=off)
+src/qwen4_so4_engine.c:15533:     const int head_min_cc = (e->npu_moe_pf_head_min_cc >= 0) ? e->npu_moe_pf_head_min_cc : ((M >= 4096) ? 256 : 0);
+src/qwen4_so4_engine.c:15536:     const int use_pf_moe_lo = (n_work > 0 && M >= 1024 && e->has_bo_moe && e->res_dec_enabled &&
+src/qwen4_so4_engine.c:16367:   e->npu_pf_moe_mode  = (e->res_pf_moe_exec != NULL) ? 1 : 0;
+src/qwen4_so4_engine.c:16387:     if ((s = getenv("HTR_NPU_PF_MOE"))) e->npu_pf_moe_mode = (atoi(s) > 0 && e->res_pf_moe_exec) ? 1 : 0;

@@ -1,0 +1,119 @@
+#!/usr/bin/env python3
+"""Offline self-test. Put throwaway fixtures in TMPDIR if set."""
+from collections import Counter
+from fractions import Fraction
+import json
+from pathlib import Path
+import os
+import subprocess
+import sys
+
+ROOT = Path(__file__).resolve().parent
+sys.path.insert(0, str(ROOT))
+import grade
+
+
+def insist(ok, message):
+    if not ok:
+        raise AssertionError(message)
+
+
+def main():
+    directory = Path(os.environ.get('TMPDIR', str(ROOT / 'selftest-work')))
+    directory.mkdir(mode=0o700, parents=True, exist_ok=True)
+    tasks, keys = grade.load_suite()
+    by_id = {t['id']: t for t in tasks}
+    print('Offline tests; generated fixtures only. No inference.')
+    print('Sandbox preflight: read-only root, isolated namespaces, no home, proc, sys, network socket or accelerator.',
+          grade.sandbox({'probe': True}))
+
+    def classify(tid, text, expect, label, **metadata):
+        row = dict(id=tid, text=text, tokens=1, finish_reason='stop') | metadata
+        status, reason = grade.verdict(by_id[tid], keys[tid], row)
+        insist(status == expect, (tid, label, status, reason, expect))
+        print(f'{label} [{tid}] {status} ({reason})')
+
+    refs_file = directory / 'selftest-reference.jsonl'
+    refs_file.write_text(''.join(json.dumps(dict(id=t['id'], text=keys[t['id']]['reference'],
+                                                 tokens=1, finish_reason='stop')) + '\n' for t in tasks))
+    # Exercise the actual CLI and its file validation, sandbox launcher and summary.
+    proc = subprocess.run([sys.executable, '-IB', str(ROOT / 'grade.py'), str(refs_file)],
+                          text=True, capture_output=True, check=True)
+    report = json.loads(proc.stdout)
+    insist(len(report['tasks']) == len(tasks), 'reference report incomplete')
+    for s in report['tasks']:
+        insist(s['status'] == 'pass', s)
+        print(f"reference [{s['id']}] pass")
+    counts = Counter(t['kind'] for t in tasks)
+    insist(len(tasks) >= 36 and len(counts) == 5 and min(counts.values()) >= 6, counts)
+    ncases = sum(len(key.get('cases', [])) for key in keys.values())
+    print('Reference totals:', json.dumps(report['totals'], sort_keys=True), f'({ncases} isolated code cases)')
+    for kind, n in counts.items():
+        insist(report['totals'][kind] == {'pass': n, 'fail': 0, 'truncated': 0}, kind)
+
+    math_check = {
+        'chairs': (26-3)*(18-2), 'vat': (360 + 240*Fraction(85,100))*Fraction(9,8),
+        'shifts': (22*60+47+2*60+38+26+31) % (24*60), 'crates': (19-7*4*13) % 24,
+        'blend': 100*Fraction(30,100)*(40-10)/40,
+        'meters': (Fraction('18.4')-5*Fraction('1.65')-Fraction('0.35'))*100,
+        'tokens': ((-12+7)*2*2*2 + 7*2*2 + 7*2)-9, 'batches': (7*18+5*14-12) % 8,
+    }
+    for slug, number in math_check.items():
+        insist(Fraction(keys['math-'+slug]['reference']) == number, slug)
+    print('All eight numeric keys agree with independent exact arithmetic.')
+
+    negatives = [
+        ('fact-flux', 'tesla', 'related unit'), ('fact-base', 'cytosine or thymine', 'conflicting answer'),
+        ('math-chairs','369','off by one'), ('math-vat','634.51','wrong last cent'),
+        ('math-meters','9,80','malformed thousands'), ('math-batches','false','boolean is not zero'),
+        ('json-repair','{"tag":"P-09","paid":12,"repair_approved":0,"return_date":null}','number for boolean'),
+        ('json-badges','{"envelope":"A-0","colors":["lime","orange"],"second_envelope":null}','array order'),
+        ('json-shipment','{"bay":"C7","seal":"0041","bay":"C7","shipped":["Fern","Pine"]}','duplicate key'),
+        ('json-reading','{"unit":"dB","readings":[-3,0,null],"extra":false}','extra field'),
+        ('python-quiet', keys['python-quiet']['reference'].replace('>= gap','> gap'), 'wrong exact-boundary comparison'),
+        ('python-spares', keys['python-spares']['reference'].replace('remaining = stock.copy()','remaining = stock'), 'mutated input'),
+        ('python-wheel', keys['python-wheel']['reference'].replace('return marks','return tuple(marks)'), 'tuple for list'),
+        ('python-valves','def valve_pick(readings, target):\n    return False','wrong sentinel'),
+        ('edit-routes',keys['edit-routes']['reference'].split('\n\n\ndef route_card')[0],'missing rest of file'),
+        ('edit-parcel',keys['edit-parcel']['reference'].replace('Counter tariff','Counter fee'),'changed protected docstring'),
+        ('edit-badges',keys['edit-badges']['reference'].replace('\n\n\ndef batch_label','\n\nx = 0\n\n\ndef batch_label'),'extra top-level statement'),
+    ]
+    for t in tasks:
+        if t['kind'] == 'edit':
+            negatives.append((t['id'], keys[t['id']]['original'], 'unchanged original behavior'))
+    for tid, text, label in negatives:
+        classify(tid, text, 'fail', label)
+    neg_counts = Counter(by_id[tid]['kind'] for tid, _, _ in negatives)
+    insist(min(neg_counts.get(kind, 0) for kind in counts) >= 2, neg_counts)
+    print('Deliberately wrong answers rejected:', dict(sorted(neg_counts.items())))
+
+    classify('fact-flux', '<think>\ntesla?\n</think>\n  WEBER. ', 'pass', 'reasoning and typography')
+    classify('math-chairs', '\x60\x60\x60text\n+3.680e2\n\x60\x60\x60','pass','scientific notation')
+    classify('json-reading','\x60\x60\x60json\n{ "readings": [-3, 0.0, null], "unit": "dB" }\n\x60\x60\x60','pass','JSON number spelling and key order')
+    classify('edit-ribbon', '\x60\x60\x60python\r\n'+keys['edit-ribbon']['reference'].replace('\n','\r\n')+'\r\n\x60\x60\x60', 'pass','complete fenced CRLF file')
+    classify('math-vat','634.5','truncated','explicit length despite correct text',finish_reason='length')
+    classify('python-wheel','','truncated','context cutoff without finish reason',finish_reason=None,truncated=True)
+    classify('fact-flux','weber','truncated','cap reached with ambiguous stop',tokens=by_id['fact-flux']['max_tokens'])
+    classify('fact-base','<think>cytosine','fail','unterminated reasoning without boundary signal')
+    classify('python-sacks','def sack_peaks(entries):\n    return len(bytearray(200 * 1024**2))','fail','address-space limit')
+    classify('python-wheel','def wheel_marks(size, moves):\n    while True:\n        pass','fail','CPU limit')
+    classify('python-quiet','def quiet_labels(events, gap):\n    import time\n    time.sleep(8)','fail','wall timeout')
+
+    rows = refs_file.read_text().splitlines()
+    for label, bad in [
+        ('duplicate', rows+[rows[0]]), ('omitted', rows[:-1]),
+        ('unknown', rows+[json.dumps({'id':'unknown'})]),
+        ('API error', [rows[0].replace('"stop"','"error"'), *rows[1:]]),
+    ]:
+        path = directory / ('selftest-bad-' + label.replace(' ','-') + '.jsonl')
+        path.write_text('\n'.join(bad)+'\n')
+        check = subprocess.run([sys.executable,'-IB',str(ROOT/'grade.py'),str(path)],
+                               capture_output=True, text=True)
+        insist(check.returncode != 0 and 'INVALID RUN' in check.stderr and not check.stdout, label)
+        print('Invalid run rejected:', label)
+    print(f'PASS: {len(tasks)} reference answers, {ncases} hidden code tests, {len(negatives)} deliberate wrong answers, truncation and sandbox checks.')
+
+
+if __name__ == '__main__':
+    main()
+

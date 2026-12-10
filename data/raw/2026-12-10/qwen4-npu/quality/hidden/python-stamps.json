@@ -1,0 +1,119 @@
+{
+  "reference": "def stamp_runs(width, stamps):\n    cells = ['.'] * width\n    for start, stop, mark in stamps:\n        for i in range(max(0, start), min(width, stop)):\n            cells[i] = mark\n    return ''.join(cells)",
+  "cases": [
+    {
+      "call": "stamp_runs",
+      "args": [
+        0,
+        [
+          [
+            -1,
+            3,
+            "x"
+          ]
+        ]
+      ],
+      "expected": ""
+    },
+    {
+      "call": "stamp_runs",
+      "args": [
+        5,
+        []
+      ],
+      "expected": "....."
+    },
+    {
+      "call": "stamp_runs",
+      "args": [
+        5,
+        [
+          [
+            -2,
+            3,
+            "a"
+          ],
+          [
+            2,
+            8,
+            "b"
+          ]
+        ]
+      ],
+      "expected": "aabbb"
+    },
+    {
+      "call": "stamp_runs",
+      "args": [
+        4,
+        [
+          [
+            3,
+            1,
+            "x"
+          ],
+          [
+            -5,
+            -1,
+            "a"
+          ],
+          [
+            4,
+            9,
+            "b"
+          ]
+        ]
+      ],
+      "expected": "...."
+    },
+    {
+      "call": "stamp_runs",
+      "args": [
+        6,
+        [
+          [
+            0,
+            6,
+            "r"
+          ],
+          [
+            1,
+            5,
+            "."
+          ],
+          [
+            2,
+            4,
+            "G"
+          ]
+        ]
+      ],
+      "expected": "r.GG.r"
+    },
+    {
+      "call": "stamp_runs",
+      "args": [
+        1,
+        [
+          [
+            0,
+            0,
+            "z"
+          ],
+          [
+            0,
+            1,
+            "1"
+          ],
+          [
+            -2,
+            0,
+            "x"
+          ]
+        ]
+      ],
+      "expected": "1"
+    }
+  ],
+  "unchanged_args": false
+}

@@ -1,0 +1,9 @@
+{
+  "reference": "{\"tag\":\"P-09\",\"paid\":12,\"repair_approved\":false,\"return_date\":null}",
+  "expected": {
+    "tag": "P-09",
+    "paid": 12,
+    "repair_approved": false,
+    "return_date": null
+  }
+}

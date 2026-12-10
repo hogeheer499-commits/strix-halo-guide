@@ -1,0 +1,104 @@
+[
+  {
+    "request": "request-01",
+    "keys": [
+      "max_completion_tokens",
+      "max_tokens",
+      "messages",
+      "model",
+      "stream",
+      "stream_options",
+      "tools"
+    ],
+    "temperature_sent": false,
+    "top_p_sent": false,
+    "max_tokens": 2048,
+    "tools": 11,
+    "stream": true
+  },
+  {
+    "request": "request-02",
+    "keys": [
+      "max_completion_tokens",
+      "max_tokens",
+      "messages",
+      "model",
+      "stream",
+      "stream_options",
+      "tools"
+    ],
+    "temperature_sent": false,
+    "top_p_sent": false,
+    "max_tokens": 2048,
+    "tools": 11,
+    "stream": true
+  },
+  {
+    "request": "request-03",
+    "keys": [
+      "max_completion_tokens",
+      "max_tokens",
+      "messages",
+      "model",
+      "stream",
+      "stream_options",
+      "tools"
+    ],
+    "temperature_sent": false,
+    "top_p_sent": false,
+    "max_tokens": 2048,
+    "tools": 11,
+    "stream": true
+  },
+  {
+    "request": "request-04",
+    "keys": [
+      "max_completion_tokens",
+      "max_tokens",
+      "messages",
+      "model",
+      "stream",
+      "stream_options",
+      "tools"
+    ],
+    "temperature_sent": false,
+    "top_p_sent": false,
+    "max_tokens": 2048,
+    "tools": 11,
+    "stream": true
+  },
+  {
+    "request": "request-05",
+    "keys": [
+      "max_completion_tokens",
+      "max_tokens",
+      "messages",
+      "model",
+      "stream",
+      "stream_options",
+      "tools"
+    ],
+    "temperature_sent": false,
+    "top_p_sent": false,
+    "max_tokens": 2048,
+    "tools": 11,
+    "stream": true
+  },
+  {
+    "request": "request-06",
+    "keys": [
+      "max_completion_tokens",
+      "max_tokens",
+      "messages",
+      "model",
+      "stream",
+      "stream_options",
+      "tools"
+    ],
+    "temperature_sent": false,
+    "top_p_sent": false,
+    "max_tokens": 2048,
+    "tools": 11,
+    "stream": true
+  }
+]

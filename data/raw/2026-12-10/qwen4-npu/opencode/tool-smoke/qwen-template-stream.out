@@ -1,0 +1,20 @@
+data: {"id": "chatcmpl-2c84a2ae5738", "object": "chat.completion.chunk", "created": 1796885064, "model": "qwen4-tuned", "choices": [{"index": 0, "delta": {"content": "I"}, "finish_reason": null}]}
+
+data: {"id": "chatcmpl-2c84a2ae5738", "object": "chat.completion.chunk", "created": 1796885064, "model": "qwen4-tuned", "choices": [{"index": 0, "delta": {"content": "'ll"}, "finish_reason": null}]}
+
+data: {"id": "chatcmpl-2c84a2ae5738", "object": "chat.completion.chunk", "created": 1796885064, "model": "qwen4-tuned", "choices": [{"index": 0, "delta": {"content": " look"}, "finish_reason": null}]}
+
+data: {"id": "chatcmpl-2c84a2ae5738", "object": "chat.completion.chunk", "created": 1796885064, "model": "qwen4-tuned", "choices": [{"index": 0, "delta": {"content": " up the capital of"}, "finish_reason": null}]}
+
+data: {"id": "chatcmpl-2c84a2ae5738", "object": "chat.completion.chunk", "created": 1796885064, "model": "qwen4-tuned", "choices": [{"index": 0, "delta": {"content": " France for"}, "finish_reason": null}]}
+
+data: {"id": "chatcmpl-2c84a2ae5738", "object": "chat.completion.chunk", "created": 1796885064, "model": "qwen4-tuned", "choices": [{"index": 0, "delta": {"content": " you."}, "finish_reason": null}]}
+
+data: {"id": "chatcmpl-2c84a2ae5738", "object": "chat.completion.chunk", "created": 1796885064, "model": "qwen4-tuned", "choices": [{"index": 0, "delta": {"tool_calls": [{"index": 0, "id": "call_8bf054dc35774594a2907fc3", "type": "function", "function": {"name": "lookup_capital", "arguments": "{\"country\": \"France\"}"}}]}, "finish_reason": null}]}
+
+data: {"id": "chatcmpl-2c84a2ae5738", "object": "chat.completion.chunk", "created": 1796885064, "model": "qwen4-tuned", "choices": [{"index": 0, "delta": {}, "finish_reason": "tool_calls"}], "usage": {"prompt_tokens": 180, "completion_tokens": 38, "total_tokens": 218}}
+
+data: [DONE]
+
+
+http 200 first-byte 0.001533 wall 0.468561

@@ -1,0 +1,11 @@
+{
+  "reference": "{\"unit\":\"dB\",\"readings\":[-3,0,null]}",
+  "expected": {
+    "unit": "dB",
+    "readings": [
+      -3,
+      0,
+      null
+    ]
+  }
+}

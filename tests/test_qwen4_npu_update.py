@@ -1,5 +1,6 @@
-"""Tie the December 10 NPU section to its raw data in data/raw/2026-12-10/qwen4-npu (first run, runtime 0e96acd)
-and data/raw/2026-12-10/qwen4-npu/c7a6d9b (the newer runtime that the main table uses)."""
+"""Tie the December 10 NPU section to its raw data in data/raw/2026-12-10/qwen4-npu (first run, runtime 0e96acd),
+data/raw/2026-12-10/qwen4-npu/c7a6d9b (the newer runtime that the main table uses), quality/ (40 short tasks)
+and opencode/ (the coding-agent test against the runtime's HTTP server)."""
 
 from datetime import datetime
 import hashlib
@@ -20,11 +21,18 @@ RAW = ROOT / "data/raw/2026-12-10/qwen4-npu"
 RAW_README = (RAW / "README.md").read_text()
 NEW = RAW / "c7a6d9b"
 NEW_README = (NEW / "README.md").read_text()
+QUAL = RAW / "quality"
+QUAL_README = (QUAL / "README.md").read_text()
+OC = RAW / "opencode"
+OC_README = (OC / "README.md").read_text()
+UPSTREAM = (NEW / "upstream-lines.txt").read_text()
 HEADING = "## Qwen4 on the NPU (December 10)\n"
 SECTION = PAGE.split(HEADING, 1)[1].split("\n## ", 1)[0]
 LINES = SECTION.splitlines()
 STEPS = SECTION.split("### How to get it working\n", 1)[1].split("\n### ", 1)[0]
 SAFETY = SECTION.split("### Safety notes for c7a6d9b\n", 1)[1].split("\n### ", 1)[0]
+QUALITY = SECTION.split("### Answer quality and a coding agent\n", 1)[1].split("\n### ", 1)[0]
+NOT_TESTED = SECTION.split("### What we did not test\n", 1)[1].split("\n### ", 1)[0]
 LIMIT = SECTION.split("### Why the older runtime stayed near 40 tok/s\n", 1)[1].split("\n### ", 1)[0]
 OVERLAP = SECTION.split("### NPU and GPU at the same time\n", 1)[1].split("\n### ", 1)[0]
 # The maker's published figures (README of HawgAuto/HTR-xdna-server, lines 34 and 46, the same at 0e96acd and c7a6d9b).
@@ -34,6 +42,12 @@ MAKER_README = "https://github.com/HawgAuto/HTR-XDNA2-server-/blob/c7a6d9b282b29
 EDIT_LAST_LINE = "    out.write_text(json.dumps(summarize(readings), indent=2))"
 # The settings the wrapper passes to every run (maker's 16-thread settings plus the four options that stay off).
 SAFE_OFF = ("HTR_PLE_UMA=0", "HTR_PLE_UMA_WARM=0", "HTR_PLE_FP8G=0", "HTR_SAM_RING=0")
+# Claims that the quality review ruled out for the public text (KWALITEIT, December 10). Lower case.
+FORBIDDEN = ("same quality", "lossless", "identical outputs", "proves non-inferiority", "zero regressions",
+             "zero math ability", "directly parseable json", "works out of the box", "all attempts passed",
+             "tested at temperature 0", "npu-only", "no cpu work", "faster than the gpu", "best coding model")
+QUALITY_ROWS = ("a1", "a2", "b0", "bm", "bs")
+KINDS = ("fact", "math", "json", "python", "edit")
 
 
 # ---- first run (0e96acd, parent folder) ----
@@ -157,7 +171,7 @@ class NewRuntimeTableTests(unittest.TestCase):
 
     def test_best_row(self):
         fig = figures()
-        row = table_row("c7a6d9b with model f60bd1c, best settings we found")
+        row = table_row("c7a6d9b with model f60bd1c, fastest settings we measured")
         chat, edit = conversations("d-prefix"), edit_speeds("c-k6-m08-best")
         self.assertEqual((len(chat), len(edit)), (7, 7))
         self.assertIn(f"| {span(fig['base'].values())} | {f1(fig['chat'])} · {span(chat)} | {f1(fig['edit'])} · "
@@ -206,6 +220,13 @@ class NewRuntimeTableTests(unittest.TestCase):
         longer = new_counted("g-base-complete", "code")
         self.assertGreater(max(r["tokens_out"] for r in longer), 256)
         self.assertIn(f"(512-token cap), new code ran at {f1(median(r['decode_tps'] for r in longer))} tok/s", SECTION)
+        for label in ("b-new-base", "b-old-base"):
+            edits = new_counted(label, "code_edit")
+            self.assertEqual({r["tokens_out"] for r in edits}, {256})
+            self.assertEqual(LAUNCHES[label]["args"], ["--samples", "5"])  # the script's default cap of 256
+        self.assertIn('parser.add_argument("--max-tokens", type=nonnegative_int, default=256)',
+                      (NEW / "scripts/measure_chat.py").read_text())
+        self.assertIn("Every base reply to the code-edit prompt stopped at the 256-token cap, on both commits.", SECTION)
 
     def test_chat_notes(self):
         for label in ("d-prefix", "d-direct-new", "d-direct-old"):
@@ -226,6 +247,19 @@ class NewRuntimeTableTests(unittest.TestCase):
         self.assertTrue(all(s < median(conversations("d-prefix")) for s in speeds))
         self.assertEqual({r["prefix_cache_mb"] for label in others for r in new_rows(label)}, {3072})
         self.assertIn(f"Six other chat settings we tried with the prefix cache were slower ({span(speeds)})", SECTION)
+        best = new_counted("d-prefix")
+        self.assertEqual((len(best), sum(r["tokens_out"] == 256 for r in best)), (28, 28))
+        self.assertIn("All 28 measured replies reached the 256-token limit.", SECTION)
+        first_turns = [r for r in best if r["turn"] == 1]
+        self.assertEqual(len(first_turns), 7)
+        self.assertTrue(all(r["prefix_hits"] > 0 for r in first_turns))
+        self.assertIn("the prefix cache stayed warm across the seven conversations", SECTION)
+        self.assertIn("The 73.7 tok/s figure measures decode after the first token.", SECTION)
+        per_reply = f1(median(r["decode_tps"] for r in best))
+        self.assertNotEqual(per_reply, f1(median(conversations("d-prefix"))))
+        self.assertIn("the median of the 28 separate `decode_tps` values is a different number", SECTION)
+        self.assertEqual(sum(r["tokens_out"] == 256 for r in new_counted("d-direct-old")), 27)
+        self.assertIn("(on 0e96acd 27 of 28)", NEW_README)
 
     def test_code_edit_notes(self):
         best = new_counted("c-k6-m08-best", "code_edit")
@@ -244,8 +278,15 @@ class NewRuntimeTableTests(unittest.TestCase):
         self.assertTrue(all(complete_edit(r["output_text"]) for r in every))
         self.assertEqual({r["tokens_out"] for r in every}, {268})
         self.assertEqual(len({r["output_sha256"] for r in every}), 1)
-        self.assertIn("In all 70 counted runs of the ten code-edit settings on both commits, the reply was the same complete "
-                      "file with identical tokens (268), with the class renamed everywhere and `min(values)` added.", SECTION)
+        caps = {LAUNCHES[p.name[4:-6]]["args"][LAUNCHES[p.name[4:-6]]["args"].index("--max-tokens") + 1]
+                for p in NEW.glob("run-c-*.jsonl")}
+        caps.add(LAUNCHES["b-old-k4"]["args"][LAUNCHES["b-old-k4"]["args"].index("--max-tokens") + 1])
+        self.assertEqual(caps, {"512"})
+        self.assertEqual({LAUNCHES[p.name[4:-6]]["mode"] for p in NEW.glob("run-c-*.jsonl")} | {LAUNCHES["b-old-k4"]["mode"]},
+                         {"stacked"})
+        self.assertIn("All 70 measured runs of the stacked edit with a 512-token limit, ten settings on both commits, "
+                      "returned the same complete file with the same 268 tokens, with the class renamed everywhere and "
+                      "`min(values)` added.", SECTION)
         labels = [p.name[4:-6] for p in NEW.glob("run-c-*.jsonl")]
         self.assertEqual(len(labels), 9)
         speeds = [median(edit_speeds(label)) for label in labels]
@@ -292,23 +333,32 @@ class NpuHeadlineTests(unittest.TestCase):
                       f"MTP and {f1(fig['edit'])} tok/s on the code edit with stacked speculation. That is {shares[0]}, "
                       f"{shares[1]} and {shares[2]} above the maker's published figures for those tasks; the maker does "
                       "not publish the prompts behind them.", SECTION)
-        self.assertIn(f"{f1(fig['edit'])} is the speed of one small Python edit, not of chat: our four-turn chat reached "
-                      f"{f1(fig['chat'])} tokens per second once the model started answering.", SECTION)
-        self.assertIn("all three of our tests came out above the maker's published figures", SECTION)
+        chat_only = median(r["decode_tps"] for r in new_counted("e-base", "chat"))
+        self.assertIn(f"On one 128 GB Beelink, Qwen4 generated {f1(fig['edit'])} tokens per second on one small Python "
+                      f"edit and {f1(fig['chat'])} in a four-turn chat. Our best results in all three categories exceeded "
+                      "the figures in the runtime's README. The maker does not publish the prompts behind those figures. "
+                      f"A separate base-chat run reached {f1(chat_only)} tokens per second, below the maker's "
+                      f"{MAKER['base']}.", SECTION.split("\n- ", 1)[0])
+        self.assertTrue(min(fig["base"].values()) > MAKER["base"] and fig["chat"] > MAKER["chat"]
+                        and fig["edit"] > MAKER["edit"])
 
     def test_older_runtime_line(self):
         fig = figures()
+        head = replay("old_split_full_head", "lm_head") - replay("default_open", "lm_head")
+        step = replay("old_split_full_head") - replay("default_open")
+        self.assertEqual((f1(head), f2(step)), ("3.1", "3.45"))
         self.assertIn(f"- Older runtime: with identical settings, the older commit 0e96acd gave "
                       f"{span(fig['old_base'].values())}, {f1(fig['chat_old'])} and {f1(fig['edit_old'])} tok/s the same "
                       f"morning, against {span(fig['base'].values())}, {f1(fig['chat_same'])} and {f1(fig['edit_same'])} "
-                      f"on c7a6d9b. For base decode, almost all of the gain comes from a 2-bit preselection that cut the "
-                      f"step picking each next token from {f2(replay('old_split_full_head', 'lm_head'))} to "
-                      f"{f2(replay('default_open', 'lm_head'))} ms.", SECTION)
+                      f"on c7a6d9b. In a replay on the newer commit, a 2-bit preselection cut the step picking each next "
+                      f"token from {f2(replay('old_split_full_head', 'lm_head'))} to "
+                      f"{f2(replay('default_open', 'lm_head'))} ms, about {f1(head)} of the {f2(step)} ms per token between "
+                      "the older settings and the defaults.", SECTION)
 
     def test_it_works_line(self):
         self.assertIn("- It works: Qwen4 ran on the NPU and the processor cores, and the Radeon reported 0% busy in our "
-                      "once-per-second samples during these runs. On the code edit, all 70 runs across both commits and ten "
-                      "settings returned the same complete file.", SECTION)
+                      "once-per-second samples during these runs. All 70 measured runs of the stacked edit with a "
+                      "512-token limit returned the same complete file.", SECTION)
 
     def test_every_maker_percentage_says_the_prompts_are_unpublished(self):
         for text in (SECTION, README):
@@ -399,14 +449,25 @@ class LimitTests(unittest.TestCase):
     def test_limit_text(self):
         saved = replay("old_dense_split") - replay("default_open")
         self.assertIn(f"the re-tuned split of work between NPU and processor saves only {f2(saved)} ms", LIMIT)
-        self.assertIn(f"With the older commit's split of work and the full LM head, it took "
-                      f"{f2(replay('old_split_full_head', 'lm_head'))} ms of each "
-                      f"{f2(replay('old_split_full_head'))} ms token", LIMIT)
-        self.assertIn(f"{f1(replay('default_open', 'gdn_linear'))} ms for the linear-attention projections and "
-                      f"{f1(replay('default_open', 'moe_routed'))} ms for the routed experts", LIMIT)
+        self.assertIn(f"the final token-selection step took {f2(replay('old_split_full_head', 'lm_head'))} ms with the "
+                      f"older settings and {f2(replay('default_open', 'lm_head'))} ms with the defaults", LIMIT)
+        self.assertIn(f"The timers recorded {f1(replay('default_open', 'gdn_linear'))} ms in the linear-attention "
+                      f"projections and {f1(replay('default_open', 'moe_routed'))} ms in the full expert block, including "
+                      "synchronization.", LIMIT)
+        self.assertIn("These are elapsed phase times, not pure processor time", LIMIT)
+        head = replay("old_split_full_head", "lm_head") - replay("default_open", "lm_head")
+        step = replay("old_split_full_head") - replay("default_open")
+        self.assertIn(f"a token took {f2(replay('old_split_full_head'))} ms against {f2(replay('default_open'))} ms with "
+                      f"the defaults: the head accounts for about {f1(head)} of those {f2(step)} ms", LIMIT)
         settings = {r["setting"] for r in REPLAYS}
         self.assertEqual(len(settings), 12)
-        self.assertIn("with twelve settings in one process (two rounds of three prompts)", LIMIT)
+        configs = {json.dumps(r["config"], sort_keys=True) for r in REPLAYS}
+        self.assertEqual(len(configs), 11)  # default_open and default_close are the same configuration
+        self.assertEqual({json.dumps(r["config"], sort_keys=True) for r in REPLAYS if r["setting"] == "default_open"},
+                         {json.dumps(r["config"], sort_keys=True) for r in REPLAYS if r["setting"] == "default_close"})
+        self.assertIn("We tested 11 configurations, measuring the default at both the start and the end", LIMIT)
+        self.assertIn("in one process (two rounds of three prompts)", LIMIT)
+        self.assertNotIn("twelve settings", SECTION + NEW_README)
 
     def test_token_differences(self):
         per_setting = {}
@@ -422,7 +483,16 @@ class LimitTests(unittest.TestCase):
                  if r["kind"] == "paired_tokens" and r["prompt"] == "code_edit"]
         self.assertEqual(len(pairs), 2)
         self.assertTrue(all(set(p["mismatches_to_screen_off"].values()) == {0} for p in pairs))
-        self.assertIn("On the code edit, every setting matched the full LM head exactly.", LIMIT)
+        self.assertEqual(sum(p["steps"] for p in pairs), 192)
+        self.assertIn("On the fixed code-edit replay, every configuration agreed with the full head on all 192 "
+                      "predictions.", LIMIT)
+        others = [r for r in map(json.loads, (NEW / "grens-base.jsonl").read_text().splitlines())
+                  if r["kind"] == "paired_tokens" and r["prompt"] in ("chat", "code")]
+        self.assertEqual(len(others), 4)
+        self.assertTrue(any(p["mismatches_to_screen_off"]["default_open"] != p["mismatches_to_screen_off"]["default_close"]
+                            for p in others))
+        self.assertIn("Chat and new-code predictions varied, including when we repeated the default.", LIMIT)
+        self.assertNotIn("added no measurable", SECTION)
 
 
 class ThreadFindingTests(unittest.TestCase):
@@ -558,15 +628,27 @@ class SetupStepTests(unittest.TestCase):
         for lib in ("libxdna_hal.so", "libqwen4_so4.so", "libqwen4_ple_ssd.so"):
             self.assertRegex(sums, rf"\n[0-9a-f]{{64}}  {lib}\n")
         self.assertIn("test \"$(gcc -dumpfullversion)\" = 13.3.0", build)
-        self.assertIn("We built with GCC 13.3.0 inside Bubblewrap, without network and without access to the NPU or GPU.",
-                      STEPS)
+        self.assertIn("These are the inner build commands. Our full build ran in an isolated shell that stopped on the "
+                      "first failed check: GCC 13.3.0 inside Bubblewrap, without network and without access to the NPU or "
+                      "GPU, with `bash -euxo pipefail`.", STEPS)
         self.assertIn("check out commit `c7a6d9b282b29f4a0b99e4cb54b2ee5afc0d978c`", STEPS)
-        self.assertIn("hrx-system](https://github.com/ROCm/hrx-system) v0.3.0", STEPS)
+        self.assertIn("hrx-system](https://github.com/ROCm/hrx-system) v0.3.0, [commit `e2c41a7`]"
+                      "(https://github.com/ROCm/hrx-system/tree/e2c41a720363911c04606ce0f4417e2d55630352/runtime/src)", STEPS)
+        wheel = ("[hrx-loom 0.3.0 wheel](https://github.com/ROCm/hrx-system/releases/download/v0.3.0/"
+                 "hrx_loom-0.3.0-py3-none-manylinux_2_39_x86_64.whl)")
+        digest = "6252bb0df262351175bdb2c4aaca22ffa63d80d791659aa4d2fa5c92a0af426f"
+        for text in (STEPS, NEW_README):
+            self.assertIn(wheel, text)
+            self.assertIn(digest, text)
         self.assertIn("leave `venv/` where it was during the build", STEPS)
+        self.assertIn("The HAL records the absolute path to libiree.so, so building in a different folder changes its hash.",
+                      STEPS)
+        self.assertIn("Return to your benchmark folder before running the measurements.", STEPS)
+        self.assertIn("set `P` to that path in your shell", STEPS)
 
     def test_run_commands_match_the_launch_records(self):
         commands = self.run_commands()
-        self.assertEqual(len(commands), 3)
+        self.assertEqual(len(commands), 4)
         for command in commands:
             with self.subTest(command=command[:60]):
                 words = command.split()[2:]
@@ -580,7 +662,61 @@ class SetupStepTests(unittest.TestCase):
                 self.assertEqual(args, launch["args"])
                 base_env = LAUNCHES["b-new-base"]["env"]
                 self.assertEqual(launch["env"], base_env + extra)
-        self.assertEqual([c.split()[2] for c in commands], ["b-new-base", "d-prefix", "c-k6-m08-best"])
+        self.assertEqual([c.split()[2] for c in commands], ["a-smoke", "b-new-base", "d-prefix", "c-k6-m08-best"])
+        smoke = new_counted("a-smoke")
+        self.assertEqual(len(new_rows("a-smoke")), 1)
+        self.assertEqual((len(smoke), smoke[0]["tokens_out"], smoke[0]["workload"]), (1, 12, "chat"))
+        self.assertEqual(LAUNCHES["a-smoke"]["exit"], 0)
+        self.assertEqual(min(LAUNCHES, key=lambda label: LAUNCHES[label]["launch_unix"]), "a-smoke")
+        self.assertIn("ours had 12 output tokens", STEPS)
+
+    def test_run_commands_are_separate_blocks_after_cd(self):
+        # One benchmark per block, so a failure is visible before the next one starts.
+        run_blocks = [b for b in self.blocks() if "run-measure.sh" in b]
+        self.assertEqual(len(run_blocks), 4)
+        self.assertEqual(run_blocks[0].splitlines()[0], 'cd "$P"')
+        for block in run_blocks:
+            self.assertEqual(sum(line.startswith("bash scripts/run-measure.sh ") for line in block.splitlines()), 1)
+        self.assertLess(STEPS.index("Run one command at a time."), STEPS.index('cd "$P"'))
+        for text in ("check the exit code and that file before you start the next",
+                     "Stop if memory pressure rises, progress stops, or the NPU or storage reports an error.",
+                     "Check that the job has exited before continuing.",
+                     "After a driver timeout or reset, stop the series and investigate before retrying.",
+                     "The time limit stops the process; it does not guarantee that a stalled driver recovers.",
+                     "We required at least 45 GiB of available memory before and during the run.",
+                     "Before each run, verify the pinned runtime and kernel hashes, check the library paths and make sure "
+                     "the NPU is free.",
+                     "These are start settings, not build options.",
+                     "The wrapper uses a private home and temporary directory.",
+                     "These commands use the settings recorded for each workload. The published scripts are the final "
+                     "versions from the session. Some earlier runs used an earlier script revision and recorded fewer "
+                     "fields"):
+            with self.subTest(text=text[:40]):
+                self.assertIn(text, STEPS)
+        self.assertIn("then disabled four options when running the benchmarks", SECTION)
+        self.assertNotIn("with four new options switched off", SECTION)
+
+    def test_wrapper_keeps_the_checks_we_ran(self):
+        wrapper = (NEW / "scripts/run-measure.sh").read_text()
+        order = ["exec 9>> \"$logs/npu.lock\"", "flock -n 9", '[[ "$(git rev-parse HEAD)" == "$commit" ]]',
+                 'sha256sum --strict -c <<< "$kernels"', "(NEEDED)", 'bash "$work/preflight.sh"',
+                 '"$work/guard.py" "$stem"', "/usr/bin/timeout --signal=TERM --kill-after=15s 1500"]
+        positions = [wrapper.index(item) for item in order]
+        self.assertEqual(positions, sorted(positions))
+        self.assertIn('"$root/build-sha256.txt"', wrapper)
+        self.assertIn("iree_sha=" + re.search(r"([0-9a-f]{64})  venv/bin/libiree\.so",
+                                              (NEW / "build-sha256.txt").read_text()).group(1), wrapper)
+        self.assertIn('> "$logs/stop.txt"', wrapper)
+        self.assertIn('[[ ! -e "$logs/stop.txt" ]]', wrapper)
+        guard = (NEW / "scripts/guard.py").read_text()
+        for limit in ("MIN_KIB = 45 * 1024**2", "initial_swap - swap > 64 * 1024", ">= 1.0", "now - last_progress > 90",
+                      '"/usr/bin/journalctl", "-k"', "if initial_avail < MIN_KIB:"):
+            self.assertIn(limit, guard)
+        preflight = (NEW / "scripts/preflight.sh").read_text()
+        self.assertIn("min_kib=$((45 * 1024 * 1024))", preflight)
+        self.assertIn('if [[ "$fd" -ef "$device" ]]', preflight)
+        self.assertIn("logs/stop.txt", STEPS)
+        self.assertIn("We have not run the published copies on the NPU itself.", NEW_README)
 
     def test_safe_environment(self):
         env = re.search(r"```text\n(.*?)\n```", STEPS, re.S).group(1).split()
@@ -613,7 +749,9 @@ class SetupStepTests(unittest.TestCase):
         for folder in ("`runtime/`", "`model/`", "`venv/`", "`headers/runtime/src/`", "`scripts/`"):
             self.assertIn(folder, STEPS)
         self.assertIn("We did not test a fresh install from these files", STEPS)
-        self.assertIn("each writes `logs/run-<label>.jsonl`", STEPS)
+        self.assertIn("Each writes `logs/run-<label>.jsonl`", STEPS)
+        self.assertIn("a copy of [`build-sha256.txt`](data/raw/2026-12-10/qwen4-npu/c7a6d9b/build-sha256.txt) in `$P` itself",
+                      STEPS)
 
     def test_grub_block_keeps_the_backup_and_reboot_is_separate(self):
         blocks = self.blocks()
@@ -621,10 +759,19 @@ class SetupStepTests(unittest.TestCase):
         self.assertLess(guarded.index("sudo test ! -e"), guarded.index("sudo cp -a"))
         self.assertLess(guarded.index("sudo cp -a"), guarded.index("sudo cmp"))
         self.assertLess(guarded.index("sudo cmp"), guarded.index("sudo sed"))
-        self.assertIn("sudo systemctl reboot", blocks)  # a block of its own
-        update = blocks.index("sudo update-grub && sudo grep -c 'amd_iommu=off' /boot/grub/grub.cfg")
-        self.assertEqual(blocks[update + 1], "sudo systemctl reboot")
-        self.assertIn("Restart only after `update-grub` succeeded", STEPS)
+        update = "sudo update-grub && sudo grep -c 'amd_iommu=off' /boot/grub/grub.cfg"
+        restore = "sudo cp -a /etc/default/grub.voor-npu-2026-12-09 /etc/default/grub"
+        # Both routes: update and restart are blocks of their own, in this order, with the check in between.
+        self.assertEqual([i for i, b in enumerate(blocks) if b == update], [4, 7])
+        self.assertEqual([i for i, b in enumerate(blocks) if b == "sudo systemctl reboot"], [5, 8])
+        self.assertEqual(blocks[6], restore)
+        fences = [m.start() for m in re.finditer(r"```bash\n", STEPS)]
+        between_there = STEPS[fences[4]:fences[5]]
+        between_back = STEPS[fences[7]:fences[8]]
+        self.assertIn("The last line should print `0`. Restart only after `update-grub` succeeded", between_there)
+        self.assertIn("Continue only after the backup has been restored, the boot menu has updated successfully and the "
+                      "check prints at least 1. If any step fails, stop here.", between_back)
+        self.assertIn("If this reports an error, stop here.", STEPS[fences[6]:fences[7]])
         self.assertIn("if a backup with that name already exists, the whole block stops and changes nothing", STEPS)
         self.assertIn("press `e`, add ` amd_iommu=off` after `splash` on the line that starts with `linux`", STEPS)
         self.assertIn("A `0` on the first line means this boot has no `amd_iommu=off` option", STEPS)
@@ -644,7 +791,8 @@ class SetupStepTests(unittest.TestCase):
                      "We did not test changing Secure Boot.",
                      "Way back, only for a link you created in this step:",
                      "We did not save the version readout right after the reload; a readout later in the same boot, "
-                     "after all runs, showed `1.1.2.65`.",
+                     "after all runs, showed `1.1.2.65`, and the kernel log shows no later driver reload "
+                     "([`c7a6d9b/fw-readout.txt`](data/raw/2026-12-10/qwen4-npu/c7a6d9b/fw-readout.txt)).",
                      "We did not test whether the link still loads after a cold start",
                      "Our notes recorded `libamdf FIRMWARE status 0x00000001`.",
                      "Ubuntu's own firmware package did not put it there"):
@@ -666,8 +814,17 @@ class SetupStepTests(unittest.TestCase):
         self.assertIn("Our notes recorded the error as `libamdf FIRMWARE status 0x00000001`; no file here contains it.",
                       RAW_README)
         self.assertIn("We did not save the version readout right after the reload", RAW_README)
-        self.assertIn("at 07:41 CET, after all runs, `cat /sys/class/accel/accel0/device/fw_version` printed `1.1.2.65`",
-                      NEW_README)
+        readout = (NEW / "fw-readout.txt").read_text()
+        self.assertIn("$ cat /sys/class/accel/accel0/device/fw_version\n1.1.2.65\n", readout)
+        boot = datetime.fromisoformat(re.search(r"\$ uptime -s\n(.+)\n", readout).group(1) + "+01:00")
+        when = datetime.fromisoformat(re.search(r"\$ date -Is\n(.+)\n", readout).group(1))
+        loads = [line for line in readout.splitlines() if "Load firmware" in line]
+        self.assertTrue(loads[-1].startswith("2026-12-10T04:37:30+01:00 ") and loads[-1].endswith("npu_7.sbin"))
+        for launch in LAUNCHES.values():
+            self.assertLess(boot.timestamp(), launch["launch_unix"])
+            self.assertLess(launch["launch_unix"], when.timestamp())
+        self.assertNotIn("07:41", NEW_README + RAW_README + SECTION)
+        self.assertIn("(c7a6d9b/fw-readout.txt)", RAW_README)
 
 
 class SafetyTests(unittest.TestCase):
@@ -680,9 +837,23 @@ class SafetyTests(unittest.TestCase):
                       SAFETY)
         self.assertIn("The newer commit adds six prebuilt NPU programs.", SAFETY)
         self.assertIn("The host waits for the NPU without a deadline of its own.", SAFETY)
-        self.assertIn("at least 45 GB of memory available", SAFETY)
+        self.assertIn("at least 45 GiB of memory available and stopped it if that dropped during the run", SAFETY)
         self.assertIn("one NPU job at a time, your own text prompts only", SAFETY)
-        self.assertIn("let it listen on `127.0.0.1` only", SAFETY)
+        self.assertIn("For the HTTP test, bind to 127.0.0.1 on an unused high port, set `--no-vision` and `--max-batch 1`, "
+                      "and send one request at a time with your own text as a string.", STEPS)
+        self.assertIn("For the maker's HTTP server, follow the rules at the end of step 4.", SAFETY)
+        self.assertIn("The runner loads this prebuilt program at startup. The runtime can select it for eligible prefill "
+                      "blocks of 1,024 tokens or more. A separate scheduling option becomes eligible at 4,096 tokens. We "
+                      "compared the binary hashes across commits. Rebuilding the new Qwen4 program from source remains "
+                      "unverified.", SAFETY)
+        self.assertIn("M >= 1024 && e->has_bo_moe", UPSTREAM)
+        self.assertIn("((M >= 4096) ? 256 : 0)", UPSTREAM)
+        self.assertIn("--host 0.0.0.0", UPSTREAM)
+        self.assertIn('--max-batch "${MAX_BATCH:-8}"', UPSTREAM)
+        self.assertIn("with up to eight requests at once by default", STEPS)
+        self.assertIn("that limit does not guarantee that a stalled driver recovers", SAFETY)
+        self.assertIn("we compared their hashes across commits, but did not rebuild them from source", NOT_TESTED)
+        self.assertNotIn("we did not rebuild them from source or compare them", SECTION)
         self.assertIn("Heavy work on both at the same time can hang some Strix Halo hosts", SAFETY)
         self.assertIn("Gufo's install guide warns that heavy GPU and NPU work at the same time can hang", OVERLAP)
         self.assertEqual(len([line for line in sums.splitlines() if re.match(r"[0-9a-f]{64}  kernels/", line)]), 110)
@@ -692,7 +863,7 @@ class NpuLinksAndBundleTests(unittest.TestCase):
     def test_anchors_and_readme_lines(self):
         headings = {validator.github_slug(m) for m in re.findall(r"^#{1,6}\s+(.+?)\s*$", PAGE, re.M)}
         for anchor in ("qwen4-on-the-npu-december-10", "how-to-get-it-working", "npu-and-gpu-at-the-same-time",
-                       "what-we-did-not-test", "safety-notes-for-c7a6d9b"):
+                       "what-we-did-not-test", "safety-notes-for-c7a6d9b", "answer-quality-and-a-coding-agent"):
             self.assertIn(anchor, headings)
         self.assertIn("(#how-to-get-it-working)", SECTION)
         self.assertEqual(README.count("(QWEN4_STRIX_HALO.md#qwen4-on-the-npu-december-10)"), 2)
@@ -737,9 +908,16 @@ class NpuLinksAndBundleTests(unittest.TestCase):
                 digest, name = line.split("  ", 1)
                 with self.subTest(file=f"{folder.name}/{name}"):
                     self.assertEqual(hashlib.sha256((folder / name).read_bytes()).hexdigest(), digest)
-        listed = {line.split("  ", 1)[1] for line in (NEW / "SHA256SUMS").read_text().splitlines()}
-        present = {p.relative_to(NEW).as_posix() for p in NEW.rglob("*") if p.is_file()} - {"README.md", "SHA256SUMS"}
-        self.assertEqual(listed, present)
+        for folder in (NEW, QUAL, OC):
+            with self.subTest(folder=folder.name):
+                lines = (folder / "SHA256SUMS").read_text().splitlines()
+                for line in lines:
+                    digest, name = line.split("  ", 1)
+                    self.assertEqual(hashlib.sha256((folder / name).read_bytes()).hexdigest(), digest)
+                listed = {line.split("  ", 1)[1] for line in lines}
+                present = {p.relative_to(folder).as_posix() for p in folder.rglob("*") if p.is_file()} - {"README.md",
+                                                                                                         "SHA256SUMS"}
+                self.assertEqual(listed, present)
 
     def test_evidence_window_ends_with_the_last_run(self):
         self.assertFalse((RAW / "end.txt").exists())
@@ -784,25 +962,31 @@ class SiteMirrorTests(unittest.TestCase):
         "New · December 10, 2026",
         "Qwen4 on the Strix Halo NPU: 160.0 tok/s on a Python code edit, with the Radeon idle",
         "If you want the Radeon free for another job, Qwen4 can generate text on the NPU and the processor cores of "
-        "the Ryzen AI Max+ 395. With the runtime's newer commit, all three of our tests came out above the maker's "
-        "published figures. 160.0 is the speed of one small Python edit, not of chat: our four-turn chat reached 73.7 "
-        "tokens per second once the model started answering. We used HawgAuto's third-party runtime and measured it "
-        "on our Beelink.",
+        "the Ryzen AI Max+ 395. On one 128 GB Beelink, Qwen4 generated 160.0 tokens per second on one small Python "
+        "edit and 73.7 in a four-turn chat. Our best results in all three categories exceeded the figures in the "
+        "runtime's README. The maker does not publish the prompts behind those figures. A separate base-chat run "
+        "reached 43.1 tokens per second, below the maker's 44.2. We used HawgAuto's third-party runtime at its newer "
+        "commit.",
         "It works: Qwen4 ran on the NPU and the processor cores, and the Radeon reported 0% busy in our "
-        "once-per-second samples during these runs. On the code edit, all 70 runs across both commits and ten settings "
+        "once-per-second samples during these runs. All 70 measured runs of the stacked edit with a 512-token limit "
         "returned the same complete file.",
         "Speed: 45.2–46.3 tok/s without speculation, 73.7 tok/s in a four-turn chat with MTP and 160.0 tok/s on the "
         "code edit with stacked speculation. That is 2–5%, 3% and 16% above the maker's published figures for those "
         "tasks; the maker does not publish the prompts behind them.",
+        "Quality: in 40 short tasks at temperature 0, the chat and code-edit settings each passed 28/40, against 27/40 "
+        "and 26/40 in two runs on the older runtime, and every setting scored 0/8 on arithmetic. In three completed "
+        "OpenCode runs of one JavaScript repair on the NPU server, all four tests passed each time; an earlier attempt "
+        "was stopped under memory pressure.",
         "Older runtime: with identical settings, the older commit 0e96acd gave 39.5–39.8, 63.9 and 137.1 tok/s the "
-        "same morning, against 45.2–46.3, 73.4 and 154.9 on c7a6d9b. For base decode, almost all of the gain comes "
-        "from a 2-bit preselection that cut the step picking each next token from 3.65 to 0.51 ms.",
+        "same morning, against 45.2–46.3, 73.4 and 154.9 on c7a6d9b. In a replay on the newer commit, a 2-bit "
+        "preselection cut the step picking each next token from 3.65 to 0.51 ms, about 3.1 of the 3.45 ms per token "
+        "between the older settings and the defaults.",
         "GPU cost: on the older runtime, in one 17-second overlap with our earlier eight-thread setup and a repetitive "
         "NPU prompt, Qwen4 on the Radeon fell from 50.6 to 43.2 tok/s (−15%) and the NPU fell from 58.9 to 37.3 tok/s "
         "(−37%). We have not repeated this on c7a6d9b.",
-        "To get it working we turned IOMMU on, linked the newer NPU firmware and built the runtime at commit c7a6d9b "
-        "with four new options switched off. For speed, keep the maker's 16-thread settings: on the older runtime, "
-        "eight threads reached about half the base speed, and 32 threads was also slower.",
+        "To get it working we turned IOMMU on, linked the newer NPU firmware and built runtime c7a6d9b, then disabled "
+        "four options when running the benchmarks. For speed, keep the maker's 16-thread settings: on the older "
+        "runtime, eight threads reached about half the base speed, and 32 threads was also slower.",
         "Base: five runs per prompt; chat: seven four-turn conversations; code edit: seven runs, each after a warm-up. "
         "Temperature 0, thinking off, up to 256 new tokens (512 for the code edit). One machine, one morning.",
         "A separate chat-only series on c7a6d9b gave 43.1 tok/s, below the maker's 44.2, so base speed depends on the "
@@ -814,8 +998,8 @@ class SiteMirrorTests(unittest.TestCase):
         "Gufo's install guide warns that heavy GPU and NPU work at the same time can hang some Strix Halo hosts "
         "until power-cycled. AMD reports a BIOS fix tested on one Halo system; check your manufacturer's release "
         "notes. Our 17-second test does not establish long-run stability.",
-        "Not tested: real documents over 1,000 tokens, two clients sharing the NPU, long sessions and the maker's "
-        "HTTP server.",
+        "Not tested: real documents over 1,000 tokens, two clients sharing the NPU, long sessions and speed through "
+        "the maker's HTTP server.",
     )
     HOME_LINE = "New · December 10: Qwen4 on the NPU, measured. 160.0 tok/s on a Python code edit, with the Radeon idle."
 
@@ -832,6 +1016,296 @@ class SiteMirrorTests(unittest.TestCase):
         figure = re.search(r"[0-9]+(?:\.[0-9]+)? tok/s", news)[0]
         self.assertIn(figure, heading)
         self.assertIn(news.rsplit(". ", 1)[-1].removesuffix("."), heading)
+
+
+# ---- answer quality (quality/) and the OpenCode test (opencode/) ----
+
+def quality_rows(name):
+    return {r["id"]: r for r in map(json.loads, (QUAL / "runs" / name).read_text().splitlines())}
+
+
+def quality_grade(name):
+    return json.loads((QUAL / "runs" / name).read_text())
+
+
+def passed(row):
+    return {t["id"] for t in quality_grade(f"{row}.supplemented.grade.json")["tasks"] if t["status"] == "pass"}
+
+
+def oc_runs():
+    return [r for r in map(json.loads, (OC / "scores.jsonl").read_text().splitlines()) if "run" in r]
+
+
+def thousands(value):
+    return f"{value:,}"
+
+
+class QualityDataTests(unittest.TestCase):
+    def test_task_set_grader_and_self_test(self):
+        tasks = [json.loads(line) for line in (QUAL / "tasks.jsonl").read_text().splitlines()]
+        self.assertEqual(len(tasks), 40)
+        self.assertEqual({k: sum(t["kind"] == k for t in tasks) for k in KINDS}, {k: 8 for k in KINDS})
+        hidden = {kind: sum(len(json.loads((QUAL / "hidden" / f"{t['id']}.json").read_text())["cases"])
+                            for t in tasks if t["kind"] == kind) for kind in ("python", "edit")}
+        self.assertEqual(hidden, {"python": 52, "edit": 55})
+        self.assertIn("52 hidden tests for the eight Python functions and 55 for the eight edits", QUAL_README)
+        self.assertEqual({p.stem for p in (QUAL / "hidden").glob("*.json")}, {t["id"] for t in tasks})
+        log = (QUAL / "selftest.log").read_text()
+        self.assertIn("PASS: 40 reference answers, 107 hidden code tests, 25 deliberate wrong answers", log)
+        self.assertEqual(sum(1 for line in log.splitlines() if line.startswith("reference [") and line.endswith("] pass")),
+                         40)
+        self.assertIn("all 40 reference answers pass, all 25 deliberately wrong answers fail", QUAL_README)
+
+    def test_settings_of_each_row(self):
+        expected = {"a1": ("old-base", "base", "none", 0), "a2": ("old-base", "base", "none", 0),
+                    "b0": ("new-base", "base", "none", 0), "bm": ("new-mtp", "mtp", "none", 3),
+                    "bs": ("new-stacked", "stacked", "dualsam", 6)}
+        for row, (config, mode, drafter, k) in expected.items():
+            for run in (row, f"{row}-budget2"):
+                with self.subTest(run=run):
+                    line = next(json.loads(x) for x in (QUAL / "runs" / f"{run}.stderr").read_text().splitlines()
+                                if x.startswith('{"config"'))
+                    self.assertEqual((line["config"], line["mode"], line["drafter"], line["mtp_k"]),
+                                     (config, mode, drafter, k))
+                    self.assertEqual((line["temperature"], line["seed"], line["enable_thinking"], line["max_seq"]),
+                                     (0, 42, False, 4096))
+                    self.assertEqual(line["margin"], 0.8 if row == "bs" else 1.2)
+                    answers = quality_rows(f"{run}.jsonl").values()
+                    self.assertEqual({r["config"] for r in answers}, {config})
+                    self.assertEqual({r["counters"]["prefix_hits"] for r in answers}, {0})
+        # The two faster rows use the decoding settings of the chat and code-edit speed rows.
+        self.assertEqual((LAUNCHES["d-prefix"]["mode"], LAUNCHES["d-prefix"]["args"][2:6]),
+                         ("mtp", ["--mtp-k", "3", "--margin", "1.2"]))
+        self.assertEqual((LAUNCHES["c-k6-m08-best"]["mode"], LAUNCHES["c-k6-m08-best"]["env"][-1],
+                          LAUNCHES["c-k6-m08-best"]["args"][4:8]),
+                         ("stacked", "DRAFTER=dualsam", ["--mtp-k", "6", "--margin", "0.8"]))
+        self.assertIn("The two faster settings are the decoding settings of the chat and code-edit rows above", QUALITY)
+        prompts = {row: {i: (r["prompt_tokens"], r["prompt_token_sha256"]) for i, r in quality_rows(f"{row}.jsonl").items()}
+                   for row in QUALITY_ROWS}
+        self.assertEqual(len({json.dumps(v, sort_keys=True) for v in prompts.values()}), 1)
+        sizes = [n for n, _ in prompts["a1"].values()]
+        self.assertEqual((min(sizes), max(sizes)), (38, 188))
+        self.assertIn("(38 to 188 prompt tokens, the same prompt-token hash per task)", QUAL_README)
+
+    def test_grades_belong_to_the_published_answers(self):
+        tasks_sha = hashlib.sha256((QUAL / "tasks.jsonl").read_bytes()).hexdigest()
+        for row in QUALITY_ROWS:
+            for name in (row, f"{row}.supplemented"):
+                with self.subTest(file=name):
+                    grade = quality_grade(f"{name}.grade.json")
+                    self.assertEqual(grade["input_sha256"],
+                                     hashlib.sha256((QUAL / "runs" / f"{name}.jsonl").read_bytes()).hexdigest())
+                    self.assertEqual(grade["tasks_sha256"], tasks_sha)
+                    self.assertEqual(len(grade["tasks"]), 40)
+
+    def test_double_budget_rerun(self):
+        ids = {"edit-folders", "fact-dactyl", "math-blend", "math-shifts", "math-tokens"}
+        truncated = set()
+        for row in QUALITY_ROWS:
+            first, again, merged = (quality_rows(f"{row}.jsonl"), quality_rows(f"{row}-budget2.jsonl"),
+                                    quality_rows(f"{row}.supplemented.jsonl"))
+            with self.subTest(row=row):
+                self.assertEqual(set(again), ids)
+                self.assertFalse(any(r["truncated"] for r in again.values()))
+                for task_id, answer in merged.items():
+                    self.assertEqual(answer, again[task_id] if task_id in ids else first[task_id])
+                self.assertEqual(quality_grade(f"{row}.supplemented.grade.json")["totals"]["all"]["truncated"], 0)
+                truncated |= {t["id"] for t in quality_grade(f"{row}.grade.json")["tasks"] if t["status"] == "truncated"}
+        self.assertEqual(truncated, {"math-tokens", "math-shifts", "edit-folders"})
+        self.assertIn("Three of the five IDs were cut short in the rows here", QUAL_README)
+        self.assertIn("Five tasks were rerun in every configuration with twice the output budget after at least one "
+                      "initial answer was cut short.", QUALITY)
+        self.assertEqual(passed("a1") & {"edit-folders"}, set())
+        self.assertIn("edit-folders", {t["id"] for t in quality_grade("a1.grade.json")["tasks"] if t["status"] == "pass"})
+
+    def test_scores_and_the_quality_block(self):
+        totals = {row: quality_grade(f"{row}.supplemented.grade.json")["totals"] for row in QUALITY_ROWS}
+        count = {row: totals[row]["all"]["pass"] for row in QUALITY_ROWS}
+        self.assertEqual(count, {"a1": 27, "a2": 26, "b0": 27, "bm": 28, "bs": 28})
+        stable = passed("a1") & passed("a2")
+        self.assertEqual(len(stable), 26)
+        for row in ("b0", "bm", "bs"):
+            self.assertLessEqual(stable, passed(row))
+        for row in ("bm", "bs"):
+            self.assertLessEqual(passed("b0"), passed(row))
+        self.assertEqual({totals[row]["math"]["pass"] for row in QUALITY_ROWS}, {0})
+        self.assertFalse([row for row in QUALITY_ROWS if all(totals[row][k]["pass"] >= 6 for k in KINDS)])
+        for row in QUALITY_ROWS:
+            line = f"| `{row}` | " + " | ".join(str(totals[row][k]["pass"]) for k in KINDS) + f" | {count[row]} |"
+            self.assertIn(line, QUAL_README)
+        olds = [quality_rows(f"{row}.supplemented.jsonl")["math-meters"]["text"] for row in ("a1", "a2")]
+        news = [quality_rows(f"{row}.supplemented.jsonl")["math-meters"]["text"] for row in ("b0", "bm", "bs")]
+        self.assertTrue(all("980 cm" in text for text in olds))
+        self.assertTrue(all("9.8 m = 1000 cm" in text and "980" not in text for text in news))
+        block = (f"We measured Qwen4 on one Beelink using 40 short English tasks at temperature 0. With the current "
+                 f"weights, the old runtime passed {count['a1']}/40 and {count['a2']}/40 in two runs. On the new runtime, "
+                 f"base decoding passed {count['b0']}/40, MTP alone passed {count['bm']}/40, and MTP with Dual-SAM passed "
+                 f"{count['bs']}/40. Both faster settings retained all {len(stable)} tasks passed by both old runs, with "
+                 "zero new failures against the new base run. Five tasks were rerun in every configuration with twice the "
+                 "output budget after at least one initial answer was cut short.\n\nAll of these configurations scored "
+                 "0/8 on arithmetic under the required number-only format. We saw both formatting errors and wrong "
+                 "calculations. On one conversion, both old runs eventually corrected their answer to 980 cm, while all "
+                 "three new settings said 9.8 m was 1,000 cm. None met our predeclared requirement of at least 75% in "
+                 "every category. We tested short, independent prompts. The separate speed runs used different "
+                 "workloads, and the runtime author has not published the prompts used for their figures.")
+        self.assertIn(block, QUALITY)
+        a1, a2 = quality_rows("a1.jsonl"), quality_rows("a2.jsonl")
+        self.assertEqual(sum(a1[i]["token_sha256"] == a2[i]["token_sha256"] for i in a1), 15)
+        self.assertIn("only 15 of the 40 first answers of `a1` and `a2` had identical tokens", QUAL_README)
+
+    def test_quality_line_at_the_top(self):
+        count = {row: quality_grade(f"{row}.supplemented.grade.json")["totals"]["all"]["pass"] for row in QUALITY_ROWS}
+        runs = oc_runs()
+        self.assertEqual(count["bm"], count["bs"])
+        self.assertIn(f"- Quality: in 40 short tasks at temperature 0, the chat and code-edit settings each passed "
+                      f"{count['bm']}/40, against {count['a1']}/40 and {count['a2']}/40 in two runs on the older runtime, "
+                      f"and every setting scored 0/8 on arithmetic. In {['zero', 'one', 'two', 'three'][len(runs)]} "
+                      "completed OpenCode runs of one JavaScript repair on the NPU server, all four tests passed each "
+                      "time; an earlier attempt was stopped under memory pressure.", SECTION)
+
+    def test_radeon_idle_during_the_quality_runs(self):
+        for row in QUALITY_ROWS:
+            for name in (f"{row}.gpu.jsonl", f"{row}-budget2.gpu.jsonl"):
+                with self.subTest(file=name):
+                    samples = [json.loads(line)["gpu_busy_pct"] for line in (QUAL / "runs" / name).read_text().splitlines()]
+                    self.assertGreater(len(samples), 5)
+                    self.assertEqual(set(samples), {0})
+
+
+class OpenCodeDataTests(unittest.TestCase):
+    def test_runs_and_the_opencode_block(self):
+        runs = oc_runs()
+        self.assertEqual([r["run"] for r in runs], ["run-1", "run-2", "run-3"])
+        self.assertEqual({(r["pass"], r["tests"], r["versie"]) for r in runs}, {(True, 4, "opencode v2.4.5")})
+        self.assertEqual([r["beurten"] for r in runs], [6, 5, 6])
+        tools = sum(r["tool_calls"] for r in runs)
+        self.assertEqual((tools, sum(r["tool_err"] for r in runs)), (21, 0))
+        gpu = sum(r["gpu_samples"] for r in runs)
+        self.assertEqual(({v for r in runs for v in r["gpu_values_pct"]}, gpu), ({0}, 40))
+        longest = max(max(r["prompt_tokens"]) for r in runs)
+        self.assertEqual({r["prompt_tokens"][0] for r in runs}, {4416})
+        self.assertEqual({reason for r in runs for reason in r["stop_reasons"]}, {"tool_calls", "stop"})
+        command = (OC / "server-command.txt").read_text()
+        context = int(re.search(r"--max-seq (\d+)", command).group(1))
+        for flag in ("--host 127.0.0.1", "--no-vision", "--max-batch 1", "--mtp-k 3 --mtp-min-margin 1.2", "env -i",
+                     "setpriv --no-new-privs", *SAFE_OFF):
+            self.assertIn(flag, command)
+        times = [f"{r['tijd_s']:.3f}" for r in runs]
+        block = ("We ran OpenCode 2.4.5 on one Beelink against the local Qwen4 NPU server with the current weights. Across "
+                 "three completed runs of the same two-file JavaScript repair, all four unchanged tests passed each time "
+                 "in a separate container. The agent tested before and after the edit in every run and recorded zero tool "
+                 f"errors across {tools} tool calls. An earlier attempt was stopped under memory pressure before the agent "
+                 "finished its final turn.\n\nThe stock fallback template omitted the tool definitions. We loaded Qwen's "
+                 "official compatibility chat template, verified structured tool calls in both streaming and "
+                 "non-streaming responses, and used the server defaults of temperature 1.0 and top-p 0.95 for the agent "
+                 f"runs. The client took {times[0]}, {times[1]} and {times[2]} seconds with one server shared across the "
+                 f"three runs. The longest prompt contained {thousands(longest)} tokens with the server context set to "
+                 f"{thousands(context)}. All {gpu} once-per-second Radeon samples during those runs read 0%. We tested "
+                 "this setup on a prepared machine.")
+        self.assertIn(block, QUALITY)
+        self.assertEqual(len({r["reeks"] for r in map(json.loads, (OC / "scores.jsonl").read_text().splitlines())}), 1)
+        self.assertIn("This is an observation, not a setup recipe", QUALITY)
+
+    def test_each_run_tested_before_and_after_and_changed_only_the_two_files(self):
+        for run in ("run-1", "run-2", "run-3"):
+            with self.subTest(run=run):
+                summary = json.loads((OC / run / "summary.json").read_text())
+                self.assertEqual((summary["changed"], summary["test_untouched"], summary["passed"],
+                                  summary["tests_passed"], summary["tool_errors"]),
+                                 (["ledger.mjs", "report.mjs"], True, True, 4, 0))
+                sequence = json.loads((OC / run / "tool-sequence.json").read_text())
+                self.assertEqual({t["status"] for t in sequence}, {"completed"})
+                tests = [i for i, t in enumerate(sequence) if t["tool"] == "shell" and "node --test" in t["input"]]
+                edits = [i for i, t in enumerate(sequence) if t["tool"] in ("edit", "write")]
+                self.assertTrue(tests and edits and tests[0] < edits[0] and tests[-1] > edits[-1])
+                self.assertEqual({t["input"].rsplit("/", 1)[-1] for t in sequence if t["tool"] in ("edit", "write")},
+                                 {"ledger.mjs", "report.mjs"})
+                output = (OC / run / "verification.stdout").read_text()
+                self.assertIn("# tests 4\n", output)
+                self.assertIn("# pass 4\n", output)
+                self.assertIn("# fail 0\n", output)
+
+    def test_sampling_defaults_and_template(self):
+        for run in ("run-1", "run-2", "run-3"):
+            params = json.loads((OC / run / "request-params.json").read_text())
+            self.assertTrue(params)
+            self.assertFalse(any(p["temperature_sent"] or p["top_p_sent"] for p in params))
+            self.assertEqual({p["tools"] for p in params}, {11})
+            self.assertEqual({p["max_tokens"] for p in params}, {2048})
+        self.assertIn("src/qwen4_server.py:940:     temperature: float | None = 1.0", UPSTREAM)
+        self.assertIn("src/qwen4_server.py:941:     top_p: float | None = 0.95", UPSTREAM)
+        smoke = OC / "tool-smoke"
+        self.assertEqual(json.loads((smoke / "request.json").read_text())["temperature"], 0)
+        fallback = (smoke / "fallback-template.out").read_text()
+        self.assertNotIn("tool_calls", fallback)
+        self.assertIn("I don't have a tool called `lookup_capital`", fallback)
+        self.assertIn('"prompt_tokens":24', fallback)
+        self.assertNotIn('"tool_calls"', (smoke / "fallback-template-stream.out").read_text())
+        with_template = (smoke / "qwen-template.out").read_text()
+        self.assertIn('"name":"lookup_capital","arguments":"{\\"country\\": \\"France\\"}"', with_template)
+        self.assertIn('"finish_reason":"tool_calls"', with_template)
+        self.assertIn('"prompt_tokens":180', with_template)
+        stream = (smoke / "qwen-template-stream.out").read_text()
+        self.assertIn('"name": "lookup_capital"', stream)
+        self.assertIn('"finish_reason": "tool_calls"', stream)
+        config = json.loads((OC / "opencode.json").read_text())
+        model = config["provider"]["qwen4"]["models"]["qwen4-tuned"]
+        self.assertEqual((config["provider"]["qwen4"]["options"]["body"]["max_tokens"], model["limit"]["context"],
+                          model["tool_call"]), (2048, 33792, True))
+        self.assertIn("e45bb9529f2e6c3f4c2c91984926a3e1619f296d/tokenizer-compat/chat_template.jinja", QUALITY)
+        self.assertIn("33d8fe1cbc49b3320af4afe54b00b9cb14dbf26745e2284fa601bbf46eb958e0", OC_README)
+
+    def test_aborted_attempt(self):
+        stop = json.loads((OC / "aborted-attempt/stop.json").read_text())
+        self.assertIn("some avg10=7.36", stop["guard_failure"])
+        self.assertIn("103104916 KiB", stop["guard_failure"])
+        self.assertEqual(round(103104916 / 1024**2), 98)
+        self.assertIn("(`some avg10=7.36`, with about 98 GiB still available and no swap growth)", OC_README)
+        self.assertIn("# pass 4\n", (OC / "aborted-attempt/verification.stdout").read_text())
+        self.assertIn("some avg10=2.35", json.loads((OC / "server-start-stop.json").read_text())["guard_failure"])
+
+
+class PublicTextTests(unittest.TestCase):
+    TEXTS = {"section": SECTION, "readme line": README.split("**Other RAM size")[0], "raw README": RAW_README,
+             "c7a6d9b README": NEW_README, "quality README": QUAL_README, "opencode README": OC_README}
+
+    def test_no_claim_beyond_the_quality_review(self):
+        texts = dict(self.TEXTS, site=" ".join(SiteMirrorTests.SITE_TEXT + (SiteMirrorTests.HOME_LINE,)))
+        for where, text in texts.items():
+            for phrase in FORBIDDEN:
+                with self.subTest(where=where, phrase=phrase):
+                    self.assertNotIn(phrase, text.lower())
+        self.assertNotIn("recommend", SECTION.lower())
+        self.assertIn("fastest settings we measured", SECTION)
+
+    def test_the_other_weights_stay_out(self):
+        texts = dict(self.TEXTS, site=" ".join(SiteMirrorTests.SITE_TEXT + (SiteMirrorTests.HOME_LINE,)))
+        for where, text in texts.items():
+            with self.subTest(where=where):
+                self.assertIsNone(re.search(r"\bK3\b", text))
+                self.assertNotIn("ff8a8b0", text)
+
+    def test_script_versions_per_run(self):
+        published = {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in (NEW / "scripts").glob("measure_*.py")}
+        versions = {v["label"]: v for v in map(json.loads, (NEW / "script-versions.jsonl").read_text().splitlines())}
+        self.assertEqual(set(versions), set(LAUNCHES))
+        for label, v in versions.items():
+            with self.subTest(label=label):
+                self.assertEqual(v["script"], LAUNCHES[label]["script"])
+                if v["script_sha256"] is None:
+                    self.assertIsNone(v["same_as_published_script"])
+                else:
+                    self.assertEqual(v["same_as_published_script"], v["script_sha256"] == published[v["script"]])
+        self.assertEqual([versions[label]["same_as_published_script"] for label in ("d-prefix", "c-k6-m08-best")],
+                         [True, True])
+        self.assertTrue(versions["c-k6-m08-best"]["script_sha256"].startswith("8b6887cd"))
+        self.assertTrue(versions["c-k4-ngram"]["script_sha256"].startswith("17a6fe07"))
+        self.assertIn(False, {v["same_as_published_script"] for v in versions.values()})
+        short = {label for label in LAUNCHES if "max_tokens" not in new_rows(label)[0]}
+        self.assertEqual(short, {"a-smoke", "b-new-base", "b-old-base", "b-old-k4", "c-k4-ngram", "c-k4-dualsam"})
+        self.assertIn("the rows of " + ", ".join(f"`{x}`" for x in ("a-smoke", "b-new-base", "b-old-base", "b-old-k4",
+                                                                   "c-k4-ngram")) + " and `c-k4-dualsam` have no "
+                      "`max_tokens` field", NEW_README)
 
 
 if __name__ == "__main__":

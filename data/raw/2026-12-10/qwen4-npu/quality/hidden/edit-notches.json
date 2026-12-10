@@ -1,0 +1,114 @@
+{
+  "reference": "\"\"\"Color rules for printed tickets.\"\"\"\n\nDEFAULT_COLOR = 'plain'\n\n\ndef ticket_color(score, bands):\n    chosen = DEFAULT_COLOR\n    for threshold, color in bands:\n        if score >= threshold:\n            chosen = color\n    return chosen\n\n\ndef print_key(score, bands):\n    return '[' + ticket_color(score, bands) + ']'",
+  "prefix": "\"\"\"Color rules for printed tickets.\"\"\"\n\nDEFAULT_COLOR = 'plain'\n\n\ndef ticket_color(score, bands):\n",
+  "suffix": "\n\n\ndef print_key(score, bands):\n    return '[' + ticket_color(score, bands) + ']'",
+  "original": "\"\"\"Color rules for printed tickets.\"\"\"\n\nDEFAULT_COLOR = 'plain'\n\n\ndef ticket_color(score, bands):\n    for threshold, color in bands:\n        if score < threshold:\n            return color\n    return DEFAULT_COLOR\n\n\ndef print_key(score, bands):\n    return '[' + ticket_color(score, bands) + ']'",
+  "cases": [
+    {
+      "call": "ticket_color",
+      "args": [
+        2,
+        [
+          [
+            3,
+            "r"
+          ],
+          [
+            5,
+            "g"
+          ]
+        ]
+      ],
+      "expected": "plain"
+    },
+    {
+      "call": "ticket_color",
+      "args": [
+        3,
+        [
+          [
+            3,
+            "r"
+          ],
+          [
+            5,
+            "g"
+          ]
+        ]
+      ],
+      "expected": "r"
+    },
+    {
+      "call": "ticket_color",
+      "args": [
+        4,
+        [
+          [
+            3,
+            "first"
+          ],
+          [
+            3,
+            "second"
+          ],
+          [
+            6,
+            "x"
+          ]
+        ]
+      ],
+      "expected": "second"
+    },
+    {
+      "call": "ticket_color",
+      "args": [
+        10,
+        [
+          [
+            3,
+            "r"
+          ],
+          [
+            5,
+            "g"
+          ]
+        ]
+      ],
+      "expected": "g"
+    },
+    {
+      "call": "ticket_color",
+      "args": [
+        -5,
+        [
+          [
+            -6,
+            "a"
+          ],
+          [
+            -5,
+            "b"
+          ]
+        ]
+      ],
+      "expected": "b"
+    },
+    {
+      "call": "print_key",
+      "args": [
+        0,
+        [
+          [
+            0,
+            "x"
+          ],
+          [
+            0,
+            "y"
+          ]
+        ]
+      ],
+      "expected": "[y]"
+    }
+  ]
+}

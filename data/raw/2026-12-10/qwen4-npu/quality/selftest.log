@@ -1,0 +1,86 @@
+Offline tests; generated fixtures only. No inference.
+Sandbox preflight: read-only root, isolated namespaces, no home, proc, sys, network socket or accelerator. {'probe': True}
+reference [fact-flux] pass
+reference [math-chairs] pass
+reference [json-shipment] pass
+reference [python-wheel] pass
+reference [edit-ribbon] pass
+reference [fact-logic] pass
+reference [math-vat] pass
+reference [json-repair] pass
+reference [python-quiet] pass
+reference [edit-folders] pass
+reference [fact-phase] pass
+reference [math-shifts] pass
+reference [json-shelves] pass
+reference [python-sacks] pass
+reference [edit-notches] pass
+reference [fact-latitude] pass
+reference [math-crates] pass
+reference [json-roster] pass
+reference [python-stamps] pass
+reference [edit-parcel] pass
+reference [fact-base] pass
+reference [math-blend] pass
+reference [json-return] pass
+reference [python-spares] pass
+reference [edit-counters] pass
+reference [fact-prefix] pass
+reference [math-meters] pass
+reference [json-schedule] pass
+reference [python-valves] pass
+reference [edit-routes] pass
+reference [fact-dactyl] pass
+reference [math-tokens] pass
+reference [json-badges] pass
+reference [python-bars] pass
+reference [edit-samples] pass
+reference [fact-shape] pass
+reference [math-batches] pass
+reference [json-reading] pass
+reference [python-revisions] pass
+reference [edit-badges] pass
+Reference totals: {"all": {"fail": 0, "pass": 40, "truncated": 0}, "edit": {"fail": 0, "pass": 8, "truncated": 0}, "fact": {"fail": 0, "pass": 8, "truncated": 0}, "json": {"fail": 0, "pass": 8, "truncated": 0}, "math": {"fail": 0, "pass": 8, "truncated": 0}, "python": {"fail": 0, "pass": 8, "truncated": 0}} (107 isolated code cases)
+All eight numeric keys agree with independent exact arithmetic.
+related unit [fact-flux] fail (name differs from accepted answer)
+conflicting answer [fact-base] fail (name differs from accepted answer)
+off by one [math-chairs] fail (not the exact requested number)
+wrong last cent [math-vat] fail (not the exact requested number)
+malformed thousands [math-meters] fail (not the exact requested number)
+boolean is not zero [math-batches] fail (not the exact requested number)
+number for boolean [json-repair] fail (JSON keys, value, type or array order differ)
+array order [json-badges] fail (JSON keys, value, type or array order differ)
+duplicate key [json-shipment] fail (invalid answer: ValueError)
+extra field [json-reading] fail (JSON keys, value, type or array order differ)
+wrong exact-boundary comparison [python-quiet] fail (hidden case 2: wrong return value or type)
+mutated input [python-spares] fail (hidden case 2: input changed)
+tuple for list [python-wheel] fail (hidden case 1: TypeError)
+wrong sentinel [python-valves] fail (hidden case 1: wrong return value or type)
+missing rest of file [edit-routes] fail (changed or missing text outside the designated function body)
+changed protected docstring [edit-parcel] fail (changed or missing text outside the designated function body)
+extra top-level statement [edit-badges] fail (hidden case 1: ValueError)
+unchanged original behavior [edit-ribbon] fail (hidden case 4: wrong return value or type)
+unchanged original behavior [edit-folders] fail (hidden case 2: wrong return value or type)
+unchanged original behavior [edit-notches] fail (hidden case 1: wrong return value or type)
+unchanged original behavior [edit-parcel] fail (hidden case 2: wrong return value or type)
+unchanged original behavior [edit-counters] fail (hidden case 2: wrong return value or type)
+unchanged original behavior [edit-routes] fail (hidden case 2: wrong return value or type)
+unchanged original behavior [edit-samples] fail (hidden case 1: wrong return value or type)
+unchanged original behavior [edit-badges] fail (hidden case 2: wrong return value or type)
+Deliberately wrong answers rejected: {'edit': 11, 'fact': 2, 'json': 4, 'math': 4, 'python': 4}
+reasoning and typography [fact-flux] pass (all checks passed)
+scientific notation [math-chairs] pass (all checks passed)
+JSON number spelling and key order [json-reading] pass (all checks passed)
+complete fenced CRLF file [edit-ribbon] pass (all checks passed)
+explicit length despite correct text [math-vat] truncated (output/context limit indicated or token budget exhausted)
+context cutoff without finish reason [python-wheel] truncated (output/context limit indicated or token budget exhausted)
+cap reached with ambiguous stop [fact-flux] truncated (output/context limit indicated or token budget exhausted)
+unterminated reasoning without boundary signal [fact-base] fail (invalid answer: ValueError)
+address-space limit [python-sacks] fail (hidden case 1: MemoryError)
+CPU limit [python-wheel] fail (hidden case 1: worker exited during test (resource limit or exception))
+wall timeout [python-quiet] fail (hidden case 1: wall timeout)
+Invalid run rejected: duplicate
+Invalid run rejected: omitted
+Invalid run rejected: unknown
+Invalid run rejected: API error
+PASS: 40 reference answers, 107 hidden code tests, 25 deliberate wrong answers, truncation and sandbox checks.

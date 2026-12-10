@@ -562,41 +562,55 @@ Not working on your machine? [Setup Rescue](SERVICES.md#setup-rescue): one remot
 
 **Qwen4 on the Strix Halo NPU: 160.0 tok/s on a Python code edit, with the Radeon idle**
 
-If you want the Radeon free for another job, Qwen4 can generate text on the NPU and the processor cores of the Ryzen AI Max+ 395. With the runtime's newer commit, all three of our tests came out above the maker's published figures. 160.0 is the speed of one small Python edit, not of chat: our four-turn chat reached 73.7 tokens per second once the model started answering. We used HawgAuto's third-party runtime and measured it on our Beelink.
+If you want the Radeon free for another job, Qwen4 can generate text on the NPU and the processor cores of the Ryzen AI Max+ 395. On one 128 GB Beelink, Qwen4 generated 160.0 tokens per second on one small Python edit and 73.7 in a four-turn chat. Our best results in all three categories exceeded the figures in the runtime's README. The maker does not publish the prompts behind those figures. A separate base-chat run reached 43.1 tokens per second, below the maker's 44.2. We used HawgAuto's third-party runtime at its newer commit.
 
-- It works: Qwen4 ran on the NPU and the processor cores, and the Radeon reported 0% busy in our once-per-second samples during these runs. On the code edit, all 70 runs across both commits and ten settings returned the same complete file.
+- It works: Qwen4 ran on the NPU and the processor cores, and the Radeon reported 0% busy in our once-per-second samples during these runs. All 70 measured runs of the stacked edit with a 512-token limit returned the same complete file.
 - Speed: 45.2–46.3 tok/s without speculation, 73.7 tok/s in a four-turn chat with MTP and 160.0 tok/s on the code edit with stacked speculation. That is 2–5%, 3% and 16% above the maker's published figures for those tasks; the maker does not publish the prompts behind them.
-- Older runtime: with identical settings, the older commit 0e96acd gave 39.5–39.8, 63.9 and 137.1 tok/s the same morning, against 45.2–46.3, 73.4 and 154.9 on c7a6d9b. For base decode, almost all of the gain comes from a 2-bit preselection that cut the step picking each next token from 3.65 to 0.51 ms.
+- Quality: in 40 short tasks at temperature 0, the chat and code-edit settings each passed 28/40, against 27/40 and 26/40 in two runs on the older runtime, and every setting scored 0/8 on arithmetic. In three completed OpenCode runs of one JavaScript repair on the NPU server, all four tests passed each time; an earlier attempt was stopped under memory pressure.
+- Older runtime: with identical settings, the older commit 0e96acd gave 39.5–39.8, 63.9 and 137.1 tok/s the same morning, against 45.2–46.3, 73.4 and 154.9 on c7a6d9b. In a replay on the newer commit, a 2-bit preselection cut the step picking each next token from 3.65 to 0.51 ms, about 3.1 of the 3.45 ms per token between the older settings and the defaults.
 - GPU cost: on the older runtime, in one 17-second overlap with our earlier eight-thread setup and a repetitive NPU prompt, Qwen4 on the Radeon fell from 50.6 to 43.2 tok/s (−15%) and the NPU fell from 58.9 to 37.3 tok/s (−37%). We have not repeated this on c7a6d9b.
 
-To get it working we turned IOMMU on, linked the newer NPU firmware and built the runtime at commit c7a6d9b with four new options switched off. For speed, keep the maker's 16-thread settings: on the older runtime, eight threads reached about half the base speed, and 32 threads was also slower. [Steps below](#how-to-get-it-working).
+To get it working we turned IOMMU on, linked the newer NPU firmware and built runtime c7a6d9b, then disabled four options when running the benchmarks. For speed, keep the maker's 16-thread settings: on the older runtime, eight threads reached about half the base speed, and 32 threads was also slower. [Steps below](#how-to-get-it-working).
 
 Base: five runs per prompt; chat: seven four-turn conversations; code edit: seven runs, each after a warm-up. Temperature 0, thinking off, up to 256 new tokens (512 for the code edit). One machine, one morning.
 
-We measured on one Beelink GTR9 Pro (128 GB) on December 10, 2026, 06:02–06:47 CET: Ubuntu 24.04, kernel 7.0.0-44, IOMMU on, `balanced` power profile, `amdxdna` driver 0.7.0 with the NPU firmware file 1.1.2.65 ([step 2](#how-to-get-it-working)). Runtime: [HawgAuto/HTR-xdna-server](https://github.com/HawgAuto/HTR-XDNA2-server-/tree/c7a6d9b282b29f4a0b99e4cb54b2ee5afc0d978c) at commit `c7a6d9b` (the repository has since been renamed `HTR-XDNA2-server-`); the older commit `0e96acd` ran on the same machine, model and settings for comparison. Model: [hstolte/Qwen4-35B-A3B-HTR-SO4](https://huggingface.co/hstolte/Qwen4-35B-A3B-HTR-SO4/tree/f60bd1c5f1c6c09e07554c365e40201a6ee9fd72) at revision `f60bd1c`, the pre-quantized checkpoint listed in the runtime's README, not a GGUF file. We ran the model through the runtime's Python interface with our own scripts, not through the maker's HTTP server. During the runs in the table the Radeon stayed at 0% busy and its GTT memory did not change ([`c7a6d9b/gpu-busy.txt`](data/raw/2026-12-10/qwen4-npu/c7a6d9b/gpu-busy.txt)). That does not prove the GPU was never touched: the runtime's AMD library can open it briefly at start to read its properties.
+We measured on one Beelink GTR9 Pro (128 GB) on December 10, 2026, 06:02–06:47 CET: Ubuntu 24.04, kernel 7.0.0-44, IOMMU on, `balanced` power profile, `amdxdna` driver 0.7.0 with the NPU firmware file 1.1.2.65 ([step 2](#how-to-get-it-working)). Runtime: [HawgAuto/HTR-xdna-server](https://github.com/HawgAuto/HTR-XDNA2-server-/tree/c7a6d9b282b29f4a0b99e4cb54b2ee5afc0d978c) at commit `c7a6d9b` (the repository has since been renamed `HTR-XDNA2-server-`); the older commit `0e96acd` ran on the same machine, model and settings for comparison. Model: [hstolte/Qwen4-35B-A3B-HTR-SO4](https://huggingface.co/hstolte/Qwen4-35B-A3B-HTR-SO4/tree/f60bd1c5f1c6c09e07554c365e40201a6ee9fd72) at revision `f60bd1c`, the pre-quantized checkpoint listed in the runtime's README, not a GGUF file. For the speed table we ran the model through the runtime's Python interface with our own scripts, not through the maker's HTTP server; only the OpenCode test below used that server. During the runs in the table the Radeon stayed at 0% busy and its GTT memory did not change ([`c7a6d9b/gpu-busy.txt`](data/raw/2026-12-10/qwen4-npu/c7a6d9b/gpu-busy.txt)). That does not prove the GPU was never touched: the runtime's AMD library can open it briefly at start to read its properties.
 
 The GPU numbers elsewhere in this guide were measured with IOMMU off; compare these NPU numbers only with the GPU numbers from the same night.
 
 | Runtime and model (decode tok/s, temperature 0, thinking off) | Base, no speculation | Four-turn chat with MTP | Code edit, stacked speculation | Raw data |
 | --- | --- | --- | --- | --- |
-| **c7a6d9b with model f60bd1c, best settings we found** | **45.2–46.3** | **73.7** · 72.2–77.3 | **160.0** · 156.9–160.7 | [`run-b-new-base`](data/raw/2026-12-10/qwen4-npu/c7a6d9b/run-b-new-base.jsonl) · [`run-d-prefix`](data/raw/2026-12-10/qwen4-npu/c7a6d9b/run-d-prefix.jsonl) · [`run-c-k6-m08-best`](data/raw/2026-12-10/qwen4-npu/c7a6d9b/run-c-k6-m08-best.jsonl) |
+| **c7a6d9b with model f60bd1c, fastest settings we measured** | **45.2–46.3** | **73.7** · 72.2–77.3 | **160.0** · 156.9–160.7 | [`run-b-new-base`](data/raw/2026-12-10/qwen4-npu/c7a6d9b/run-b-new-base.jsonl) · [`run-d-prefix`](data/raw/2026-12-10/qwen4-npu/c7a6d9b/run-d-prefix.jsonl) · [`run-c-k6-m08-best`](data/raw/2026-12-10/qwen4-npu/c7a6d9b/run-c-k6-m08-best.jsonl) |
 | c7a6d9b with f60bd1c, same settings as the older commit | 45.2–46.3 | 73.4 · 69.8–76.3 | 154.9 · 153.8–157.2 | [`run-b-new-base`](data/raw/2026-12-10/qwen4-npu/c7a6d9b/run-b-new-base.jsonl) · [`run-d-direct-new`](data/raw/2026-12-10/qwen4-npu/c7a6d9b/run-d-direct-new.jsonl) · [`run-c-k4-ngram`](data/raw/2026-12-10/qwen4-npu/c7a6d9b/run-c-k4-ngram.jsonl) |
 | 0e96acd with f60bd1c, same morning | 39.5–39.8 | 63.9 · 62.0–66.8 | 137.1 · 136.6–137.2 | [`run-b-old-base`](data/raw/2026-12-10/qwen4-npu/c7a6d9b/run-b-old-base.jsonl) · [`run-d-direct-old`](data/raw/2026-12-10/qwen4-npu/c7a6d9b/run-d-direct-old.jsonl) · [`run-b-old-k4`](data/raw/2026-12-10/qwen4-npu/c7a6d9b/run-b-old-k4.jsonl) |
 | Maker's figure (README at `c7a6d9b`: "`B=1` base", "chat MTP", "stacked") | 44.2 | 71.4 | 137.6 | [line 34](https://github.com/HawgAuto/HTR-XDNA2-server-/blob/c7a6d9b282b29f4a0b99e4cb54b2ee5afc0d978c/README.md?plain=1#L34), [46](https://github.com/HawgAuto/HTR-XDNA2-server-/blob/c7a6d9b282b29f4a0b99e4cb54b2ee5afc0d978c/README.md?plain=1#L46) |
 
 What each column measures (median, then lowest–highest):
 
-- **Base:** one request without speculation, three prompts (chat 37 prompt tokens, new code 71, code edit 298), up to 256 new tokens, one warm-up and five runs each. The figure is the range of the three medians: chat 45.2, code 46.3 and code edit 46.1 on c7a6d9b; 39.5, 39.8 and 39.6 on 0e96acd. A separate chat-only series on c7a6d9b gave 43.1 tok/s, below the maker's 44.2, so base speed depends on the prompt and the run. With room for longer answers (512-token cap), new code ran at 46.1 tok/s. Raw data: [`run-e-base`](data/raw/2026-12-10/qwen4-npu/c7a6d9b/run-e-base.jsonl), [`run-g-base-complete`](data/raw/2026-12-10/qwen4-npu/c7a6d9b/run-g-base-complete.jsonl).
-- **Four-turn chat:** four questions in one conversation, each turn with the earlier answers in the context (up to 881 prompt tokens), up to 256 new tokens per turn, MTP only with the runtime's default `mtp_k=3` and margin 1.2. One warm-up and seven conversations; each conversation counts as its decode tokens divided by its decode time. The best row used the runtime's own request scheduler with a 3 GiB prefix cache, which reuses the earlier turns; the other rows read the whole prompt again every turn. Six other chat settings we tried with the prefix cache were slower (66.8–73.4).
-- **Code edit:** a 298-token prompt asks for a class rename and one extra summary field in a short Python file, up to 512 new tokens, one warm-up and seven runs. The best row used the newer Dual-SAM drafter with `mtp_k=6` and margin 0.8; the comparison rows used the older n-gram drafter with `mtp_k=4` and margin 1.2. All nine stacked settings we tried on c7a6d9b were above the maker's figure (148.6–160.0). In all 70 counted runs of the ten code-edit settings on both commits, the reply was the same complete file with identical tokens (268), with the class renamed everywhere and `min(values)` added.
+- **Base:** one request without speculation, three prompts (chat 37 prompt tokens, new code 71, code edit 298), up to 256 new tokens, one warm-up and five runs each. The figure is the range of the three medians: chat 45.2, code 46.3 and code edit 46.1 on c7a6d9b; 39.5, 39.8 and 39.6 on 0e96acd. A separate chat-only series on c7a6d9b gave 43.1 tok/s, below the maker's 44.2, so base speed depends on the prompt and the run. With room for longer answers (512-token cap), new code ran at 46.1 tok/s. Every base reply to the code-edit prompt stopped at the 256-token cap, on both commits. Raw data: [`run-e-base`](data/raw/2026-12-10/qwen4-npu/c7a6d9b/run-e-base.jsonl), [`run-g-base-complete`](data/raw/2026-12-10/qwen4-npu/c7a6d9b/run-g-base-complete.jsonl).
+- **Four-turn chat:** four questions in one conversation, each turn with the earlier answers in the context (up to 881 prompt tokens), up to 256 new tokens per turn, MTP only with the runtime's default `mtp_k=3` and margin 1.2. One warm-up and seven conversations; each conversation counts as its decode tokens divided by its decode time, and the figure is the median of the seven. The 73.7 tok/s figure measures decode after the first token. All 28 measured replies reached the 256-token limit. The fastest row used the runtime's own request scheduler with a 3 GiB prefix cache, which reuses the earlier turns; the prefix cache stayed warm across the seven conversations. The other rows read the whole prompt again every turn. Six other chat settings we tried with the prefix cache were slower (66.8–73.4). To check the figure, sum `tokens_out − 1` and `decode_s` per conversation, divide, and take the median of the seven; the median of the 28 separate `decode_tps` values is a different number.
+- **Code edit:** a 298-token prompt asks for a class rename and one extra summary field in a short Python file, up to 512 new tokens, one warm-up and seven runs. The fastest row used the newer Dual-SAM drafter with `mtp_k=6` and margin 0.8; the comparison rows used the older n-gram drafter with `mtp_k=4` and margin 1.2. All nine stacked settings we tried on c7a6d9b were above the maker's figure (148.6–160.0). All 70 measured runs of the stacked edit with a 512-token limit, ten settings on both commits, returned the same complete file with the same 268 tokens, with the class renamed everywhere and `min(values)` added.
 - The maker's README does not specify the prompts behind those figures, so our tests follow the README's labels, not the maker's exact workload. Speeds are decode speeds: tokens per second after the prompt has been read.
-- **Quality check so far:** besides the code edit, a token replay (next section) showed that the 2-bit preselection added no measurable change. We have not yet checked answer quality on a broader task set.
-- **Longer prompts on c7a6d9b:** a synthetic 1,733-token log took 1.06 s to read and a 5,933-token one 3.14 s, and every reply named the right number of log entries ([`run-g-long-default`](data/raw/2026-12-10/qwen4-npu/c7a6d9b/run-g-long-default.jsonl), [`run-g-4096-nohead`](data/raw/2026-12-10/qwen4-npu/c7a6d9b/run-g-4096-nohead.jsonl)). These prompts repeat one line, so they say nothing about real documents.
+- **Longer prompts on c7a6d9b:** a synthetic 1,733-token log took 1.06 s to read and a 5,933-token one 3.14 s, and every reply named the right number of log entries ([`run-g-long-default`](data/raw/2026-12-10/qwen4-npu/c7a6d9b/run-g-long-default.jsonl), [`run-g-4096-nohead`](data/raw/2026-12-10/qwen4-npu/c7a6d9b/run-g-4096-nohead.jsonl)). These prompts repeat one numbered log line, so they say nothing about real documents.
 - Our first NPU run earlier that night, on 0e96acd with other scripts, gave 39.8–40.0, 67.3 and 136.3 tok/s for the three tests. The thread, power-profile and overlap tests below come from that run; its raw data is in [`data/raw/2026-12-10/qwen4-npu/`](data/raw/2026-12-10/qwen4-npu/README.md).
+
+### Answer quality and a coding agent
+
+We measured Qwen4 on one Beelink using 40 short English tasks at temperature 0. With the current weights, the old runtime passed 27/40 and 26/40 in two runs. On the new runtime, base decoding passed 27/40, MTP alone passed 28/40, and MTP with Dual-SAM passed 28/40. Both faster settings retained all 26 tasks passed by both old runs, with zero new failures against the new base run. Five tasks were rerun in every configuration with twice the output budget after at least one initial answer was cut short.
+
+All of these configurations scored 0/8 on arithmetic under the required number-only format. We saw both formatting errors and wrong calculations. On one conversion, both old runs eventually corrected their answer to 980 cm, while all three new settings said 9.8 m was 1,000 cm. None met our predeclared requirement of at least 75% in every category. We tested short, independent prompts. The separate speed runs used different workloads, and the runtime author has not published the prompts used for their figures.
+
+The two faster settings are the decoding settings of the chat and code-edit rows above (MTP alone with `mtp_k=3` and margin 1.2; MTP with Dual-SAM at `mtp_k=6` and margin 0.8), without the prefix cache. Tasks, hidden tests, grader, every answer and the grading: [`quality/`](data/raw/2026-12-10/qwen4-npu/quality/README.md).
+
+We ran OpenCode 2.4.5 on one Beelink against the local Qwen4 NPU server with the current weights. Across three completed runs of the same two-file JavaScript repair, all four unchanged tests passed each time in a separate container. The agent tested before and after the edit in every run and recorded zero tool errors across 21 tool calls. An earlier attempt was stopped under memory pressure before the agent finished its final turn.
+
+The stock fallback template omitted the tool definitions. We loaded Qwen's official compatibility chat template, verified structured tool calls in both streaming and non-streaming responses, and used the server defaults of temperature 1.0 and top-p 0.95 for the agent runs. The client took 17.418, 10.413 and 13.016 seconds with one server shared across the three runs. The longest prompt contained 7,636 tokens with the server context set to 8,192. All 40 once-per-second Radeon samples during those runs read 0%. We tested this setup on a prepared machine.
+
+This is an observation, not a setup recipe: the server needs extra Python packages, a model folder with [Qwen's template at revision `e45bb95`](https://huggingface.co/Qwen/Qwen4-35B-A3B/blob/e45bb9529f2e6c3f4c2c91984926a3e1619f296d/tokenizer-compat/chat_template.jinja) and the HTTP rules at the end of [step 4](#how-to-get-it-working), and we did not test that route from a clean install. Server command, client configuration, scores, tool order and test output: [`opencode/`](data/raw/2026-12-10/qwen4-npu/opencode/README.md).
 
 ### Why the older runtime stayed near 40 tok/s
 
-We replayed the same 96 tokens of each base prompt with twelve settings in one process (two rounds of three prompts) and read the runtime's built-in timers ([`c7a6d9b/grens-base.jsonl`](data/raw/2026-12-10/qwen4-npu/c7a6d9b/grens-base.jsonl), script [`limit_profile.py`](data/raw/2026-12-10/qwen4-npu/c7a6d9b/scripts/limit_profile.py)):
+We replayed the same 96 tokens of each base prompt in one process (two rounds of three prompts) and read the runtime's built-in timers. We tested 11 configurations, measuring the default at both the start and the end ([`c7a6d9b/grens-base.jsonl`](data/raw/2026-12-10/qwen4-npu/c7a6d9b/grens-base.jsonl), script [`limit_profile.py`](data/raw/2026-12-10/qwen4-npu/c7a6d9b/scripts/limit_profile.py)):
 
 | Setting on c7a6d9b, base decode | ms per token | Of which: LM head |
 | --- | --- | --- |
@@ -605,9 +619,9 @@ We replayed the same 96 tokens of each base prompt with twelve settings in one p
 | Older split of work and full LM head, as on 0e96acd | 25.00 | 3.65 |
 | Older split of work only | 21.68 | 0.51 |
 
-The LM head is the last step of every token: it scores the whole vocabulary to pick the next token. With the older commit's split of work and the full LM head, it took 3.65 ms of each 25.00 ms token. The newer commit first narrows the candidates with a 2-bit preselection, which cuts that step to 0.51 ms. That is almost the whole gain; the re-tuned split of work between NPU and processor saves only 0.13 ms. Most of the remaining time is processor work, for example 7.9 ms for the linear-attention projections and 6.1 ms for the routed experts, so more base speed has to come from faster processor code, more memory bandwidth or a smaller model.
+The LM head is the last step of every token: it scores the whole vocabulary to pick the next token. On c7a6d9b, the final token-selection step took 3.65 ms with the older settings and 0.51 ms with the defaults, because the newer commit first narrows the candidates with a 2-bit preselection. With the older split of work and the full LM head, a token took 25.00 ms against 21.55 ms with the defaults: the head accounts for about 3.1 of those 3.45 ms, and the re-tuned split of work between NPU and processor saves only 0.13 ms. The timers recorded 7.9 ms in the linear-attention projections and 6.1 ms in the full expert block, including synchronization. These are elapsed phase times, not pure processor time: the expert timer covers the shared expert, processor and NPU work and the waiting between them.
 
-Every setting, the full LM head included, predicted 19 to 28 of the 576 replayed tokens differently from the reference run, because the NPU output varies between runs even at temperature 0. On the code edit, every setting matched the full LM head exactly. Within this sample the preselection added no measurable difference.
+Every setting, the full LM head included, predicted 19 to 28 of the 576 replayed tokens differently from the reference run, because the NPU output varies between runs even at temperature 0. On the fixed code-edit replay, every configuration agreed with the full head on all 192 predictions. Chat and new-code predictions varied, including when we repeated the default.
 
 ### Use the maker's thread settings: we got this wrong first
 
@@ -677,15 +691,23 @@ After the restart, run the three checks at the top of this step again: expect `0
 
 If the machine does not start normally: this needs the GRUB menu at boot (ours showed it for 5 seconds). Choose Ubuntu, press `e`, add ` amd_iommu=off` after `splash` on the line that starts with `linux` (at the end of that line if it has no `splash`), and boot with Ctrl+X. That applies to that one boot only. Then use the way back below.
 
-Way back:
+Way back. First restore the backup:
 
 ```bash
 sudo cp -a /etc/default/grub.voor-npu-2026-12-09 /etc/default/grub
-sudo update-grub && sudo grep -c 'amd_iommu=off' /boot/grub/grub.cfg
-sudo systemctl reboot
 ```
 
-The second command should print 1 or more before you restart.
+If this reports an error, stop here. Then update the boot menu and count the restored option:
+
+```bash
+sudo update-grub && sudo grep -c 'amd_iommu=off' /boot/grub/grub.cfg
+```
+
+Continue only after the backup has been restored, the boot menu has updated successfully and the check prints at least 1. If any step fails, stop here. Then restart:
+
+```bash
+sudo systemctl reboot
+```
 
 Both sides of our overlap test had IOMMU on. We did not measure the effect of this boot setting on GPU token speed. [lhl's memory test](README.md#step-12-choose-the-iommu-policy) read memory about 6% faster with IOMMU off (234 vs 221 GB/s); that is a memory-read test by someone else, not a token speed on this Beelink.
 
@@ -724,7 +746,7 @@ cat /sys/class/accel/accel0/device/fw_version
 journalctl -k -b | grep -i amdxdna
 ```
 
-Expect `1.1.2.65` and a new line `Load firmware amdnpu/17f0_11/npu_7.sbin`. After we linked the 1.1.2.65 file and reloaded the driver, our kernel logged `npu_7.sbin` and the run succeeded. We did not save the version readout right after the reload; a readout later in the same boot, after all runs, showed `1.1.2.65`. We did not test whether the link still loads after a cold start.
+Expect `1.1.2.65` and a new line `Load firmware amdnpu/17f0_11/npu_7.sbin`. After we linked the 1.1.2.65 file and reloaded the driver, our kernel logged `npu_7.sbin` and the run succeeded. We did not save the version readout right after the reload; a readout later in the same boot, after all runs, showed `1.1.2.65`, and the kernel log shows no later driver reload ([`c7a6d9b/fw-readout.txt`](data/raw/2026-12-10/qwen4-npu/c7a6d9b/fw-readout.txt)). We did not test whether the link still loads after a cold start.
 
 Way back, only for a link you created in this step:
 
@@ -735,15 +757,15 @@ cat /sys/class/accel/accel0/device/fw_version
 
 The version should be the one you had before (ours was `1.0.0.166`).
 
-**3. Build the runtime at `c7a6d9b`.** This step only adds files to a folder of your own; to undo it, delete that folder. Below, `$P` stands for that folder. Put in it:
+**3. Build the runtime at `c7a6d9b`.** This step only adds files to a folder of your own; to undo it, delete that folder. Choose an absolute path for it and set `P` to that path in your shell; below, `$P` stands for that folder. Put in it:
 
 - the runtime in `runtime/`: clone [HawgAuto/HTR-XDNA2-server-](https://github.com/HawgAuto/HTR-XDNA2-server-) and check out commit `c7a6d9b282b29f4a0b99e4cb54b2ee5afc0d978c`;
 - the 34 text-model files of the [model at revision `f60bd1c`](https://huggingface.co/hstolte/Qwen4-35B-A3B-HTR-SO4/tree/f60bd1c5f1c6c09e07554c365e40201a6ee9fd72) in `model/` (list in the [raw-data README](data/raw/2026-12-10/qwen4-npu/README.md#text-model-files)); we left out the other files, among them the vision files and the four `.py` files;
-- a Python 3.12 environment in `venv/` with `numpy`, `tokenizers` and `Jinja2` (we used 2.2.6, 0.23.3 and 3.1.6) and the hrx-loom 0.3.0 wheel installed, which puts `libiree.so` in `venv/bin/`;
-- the IREE runtime headers from [hrx-system](https://github.com/ROCm/hrx-system) v0.3.0 in `headers/runtime/src/`;
-- our measurement scripts from [`c7a6d9b/scripts/`](data/raw/2026-12-10/qwen4-npu/c7a6d9b/scripts/) in `scripts/`.
+- a Python 3.12 environment in `venv/` with `numpy`, `tokenizers` and `Jinja2` (we used 2.2.6, 0.23.3 and 3.1.6) and the [hrx-loom 0.3.0 wheel](https://github.com/ROCm/hrx-system/releases/download/v0.3.0/hrx_loom-0.3.0-py3-none-manylinux_2_39_x86_64.whl) (SHA-256 `6252bb0df262351175bdb2c4aaca22ffa63d80d791659aa4d2fa5c92a0af426f`) installed, which puts `libiree.so` in `venv/bin/`;
+- the IREE runtime headers from [hrx-system](https://github.com/ROCm/hrx-system) v0.3.0, [commit `e2c41a7`](https://github.com/ROCm/hrx-system/tree/e2c41a720363911c04606ce0f4417e2d55630352/runtime/src), in `headers/runtime/src/`;
+- our scripts from [`c7a6d9b/scripts/`](data/raw/2026-12-10/qwen4-npu/c7a6d9b/scripts/) in `scripts/`, and a copy of [`build-sha256.txt`](data/raw/2026-12-10/qwen4-npu/c7a6d9b/build-sha256.txt) in `$P` itself.
 
-We built with GCC 13.3.0 inside Bubblewrap, without network and without access to the NPU or GPU. These are the commands from our build log, with our folders replaced by `$P`:
+We did not test a fresh install from these files. These are the inner build commands. Our full build ran in an isolated shell that stopped on the first failed check: GCC 13.3.0 inside Bubblewrap, without network and without access to the NPU or GPU, with `bash -euxo pipefail`. In an ordinary terminal, run them one line at a time and stop at the first error. They are the commands from our build log, with our folders replaced by `$P`:
 
 ```bash
 cd "$P/runtime"
@@ -756,9 +778,9 @@ bash scripts/build_qwen4.sh
 sha256sum libxdna_hal.so libqwen4_so4.so libqwen4_ple_ssd.so
 ```
 
-`sha256sum --check` should print `OK`, and both build scripts should end without an error. Compare the last command with our hashes in [`build-sha256.txt`](data/raw/2026-12-10/qwen4-npu/c7a6d9b/build-sha256.txt); with another compiler or `libiree.so` they will differ. `libxdna_hal.so` records the full path of `libiree.so`, so leave `venv/` where it was during the build. The direct runner needs no other Python packages; the maker's HTTP server does.
+`sha256sum --check` should print `OK`, and both build scripts should end without an error. Compare the last command with our hashes in [`build-sha256.txt`](data/raw/2026-12-10/qwen4-npu/c7a6d9b/build-sha256.txt); with another compiler or `libiree.so` they will differ. The HAL records the absolute path to libiree.so, so building in a different folder changes its hash. Check that the HAL points to your verified library; the wrapper in step 4 does this before every run, so leave `venv/` where it was during the build. Return to your benchmark folder before running the measurements. The direct runner needs no other Python packages; the maker's HTTP server does.
 
-**4. Run it with the safe settings.** Our wrapper [`run-measure.sh`](data/raw/2026-12-10/qwen4-npu/c7a6d9b/scripts/run-measure.sh) starts each benchmark with an empty environment (`env -i`), without new privileges (`setpriv --no-new-privs`), under a 25-minute time limit, and with only these settings:
+**4. Run it with the safe settings.** Before each run, verify the pinned runtime and kernel hashes, check the library paths and make sure the NPU is free. We required at least 45 GiB of available memory before and during the run. Our wrapper [`run-measure.sh`](data/raw/2026-12-10/qwen4-npu/c7a6d9b/scripts/run-measure.sh) does this in the same order as in our runs: a lock file so only one NPU job runs at a time; the runtime commit, its source files, `libiree.so` and all 110 prebuilt NPU programs against `build-sha256.txt`; the HAL's link to your `venv/bin/libiree.so`; then [`preflight.sh`](data/raw/2026-12-10/qwen4-npu/c7a6d9b/scripts/preflight.sh) (at least 45 GiB available, the NPU not open in another process of yours). It starts the benchmark under [`guard.py`](data/raw/2026-12-10/qwen4-npu/c7a6d9b/scripts/guard.py), which stops it when available memory drops below 45 GiB, swap use grows, memory pressure rises, the NPU, driver or storage reports an error, or no output appears for 90 seconds. The benchmark itself starts with an empty environment (`env -i`), without new privileges (`setpriv --no-new-privs`), with a private home and temporary directory, under a 25-minute time limit, and with only these settings:
 
 ```text
 PATH=/usr/bin:/bin LC_ALL=C.UTF-8
@@ -768,30 +790,47 @@ HTR_PLE_UMA=0 HTR_PLE_UMA_WARM=0 HTR_PLE_FP8G=0 HTR_SAM_RING=0 HTR_NPU_PF_MOE_HE
 TOKENIZERS_PARALLELISM=false HF_HUB_OFFLINE=1 ROCR_VISIBLE_DEVICES= HIP_VISIBLE_DEVICES= CUDA_VISIBLE_DEVICES=
 ```
 
-These lines are for reference, not a shell recipe; the wrapper passes the values itself. The first two lines after `PATH` are the maker's 16-thread settings. Keep the four options `HTR_PLE_UMA=0 HTR_PLE_UMA_WARM=0 HTR_PLE_FP8G=0 HTR_SAM_RING=0` off: the first two stop the runtime from mapping all 41 GB of PLE files into memory and from asking the system to read them ahead, `HTR_PLE_FP8G=0` keeps it on the BF16 files this model ships with, and `HTR_SAM_RING=0` stops the server's drafter from reusing one request's output in the next. `HTR_NPU_PF_MOE_HEAD_MIN_CC=0` switches off a prefill option for prompts over 4,096 tokens; with a 5,933-token prompt, switching it on did not speed up prefill (3.14 s either way).
+These lines are for reference, not a shell recipe; the wrapper passes the values itself. The first two lines after `PATH` are the maker's 16-thread settings. These are start settings, not build options. Keep the four options `HTR_PLE_UMA=0 HTR_PLE_UMA_WARM=0 HTR_PLE_FP8G=0 HTR_SAM_RING=0` off: the first two stop the runtime from mapping all 41 GB of PLE files into memory and from asking the system to read them ahead, `HTR_PLE_FP8G=0` keeps it on the BF16 files this model ships with, and `HTR_SAM_RING=0` stops the server's drafter from reusing one request's output in the next. `HTR_NPU_PF_MOE_HEAD_MIN_CC=0` switches off a prefill scheduling option that the runtime otherwise turns on for prefill blocks of 4,096 tokens or more; with a 5,933-token prompt, switching it on did not speed up prefill (3.14 s either way).
 
-The three best settings per task, as we ran them from `$P` (each writes `logs/run-<label>.jsonl`, one row per reply; the speed is `decode_tps`):
+Run one command at a time. Stop if memory pressure rises, progress stops, or the NPU or storage reports an error. Check that the job has exited before continuing. After a driver timeout or reset, stop the series and investigate before retrying. The time limit stops the process; it does not guarantee that a stalled driver recovers. After a failed run the wrapper writes `logs/stop.txt` and refuses the next run until you have looked at the cause and moved that file away. It also refuses a label that already has results, so choose a new label to measure again.
+
+Go to your benchmark folder and start with the short first test we also ran first: one reply of at most 12 tokens to the chat prompt, with one more prefill option switched off:
+
+```bash
+cd "$P"
+bash scripts/run-measure.sh a-smoke new measure_chat.py base HTR_NPU_PF_MOE=0 -- --no-warmup --samples 1 --max-tokens 12 --workload chat
+```
+
+It should exit with code 0 and write one row to `logs/run-a-smoke.jsonl`; ours had 12 output tokens ([`run-a-smoke.jsonl`](data/raw/2026-12-10/qwen4-npu/c7a6d9b/run-a-smoke.jsonl)). Then the fastest settings we measured, one task at a time. Each writes `logs/run-<label>.jsonl`, one row per reply, with the speed in `decode_tps`; check the exit code and that file before you start the next. Base:
 
 ```bash
 bash scripts/run-measure.sh b-new-base new measure_chat.py base -- --samples 5
+```
+
+Four-turn chat with MTP only (`mtp_k=3`, margin 1.2, the defaults) and a 3 GiB prefix cache:
+
+```bash
 bash scripts/run-measure.sh d-prefix new measure_prefix.py mtp -- --rounds 7 --mtp-k 3 --margin 1.2 --prefix-cache-mb 3072
+```
+
+Code edit with stacked speculation, the Dual-SAM drafter, `mtp_k=6`, margin 0.8 and a 512-token cap:
+
+```bash
 bash scripts/run-measure.sh c-k6-m08-best new measure_chat.py stacked DRAFTER=dualsam -- --samples 7 --workload code_edit --mtp-k 6 --margin 0.8 --max-tokens 512
 ```
 
-- Base: no speculation, the runtime's default settings.
-- Four-turn chat: MTP only, `mtp_k=3`, margin 1.2 (the defaults) and a 3 GiB prefix cache.
-- Code edit: stacked speculation with the Dual-SAM drafter, `mtp_k=6`, margin 0.8 and a 512-token cap.
+These commands use the settings recorded for each workload. The published scripts are the final versions from the session. Some earlier runs used an earlier script revision and recorded fewer fields; [`script-versions.jsonl`](data/raw/2026-12-10/qwen4-npu/c7a6d9b/script-versions.jsonl) lists, per run, the hash of the benchmark script where we recorded it. The wrapper uses a private home and temporary directory. The wrapper, preflight and guard are our own scripts with the parts for our shared machine removed (see the [raw-data README](data/raw/2026-12-10/qwen4-npu/c7a6d9b/README.md)). These settings only apply to the process you start; there is nothing to undo. The maker's own layout (`.venv/`, `models/`) is a separate path we did not test.
 
-The wrapper is our own script with the checks for our shared machine removed (see the [raw-data README](data/raw/2026-12-10/qwen4-npu/c7a6d9b/README.md)). We did not test a fresh install from these files, and the maker's own layout (`.venv/`, `models/`) and HTTP server are separate paths we did not test. These settings only apply to the process you start; there is nothing to undo.
+We used the maker's HTTP server only for the OpenCode test. For the HTTP test, bind to 127.0.0.1 on an unused high port, set `--no-vision` and `--max-batch 1`, and send one request at a time with your own text as a string. The maker's start script listens on all network interfaces with up to eight requests at once by default ([`upstream-lines.txt`](data/raw/2026-12-10/qwen4-npu/c7a6d9b/upstream-lines.txt)).
 
 ### Safety notes for c7a6d9b
 
 A static review of all changes from 0e96acd to c7a6d9b found no new network functions or downloads in the Linux path. Two points matter most. One new NPU program has no published source code, and the runtime waits for the NPU without a time limit of its own, so we ran every test under an outer time limit. In detail:
 
-- **One NPU program without source.** The newer commit adds six prebuilt NPU programs. For `kernels/qwen4/resident_so4_pf_moe.xdna` the repository contains no source code or generator, so only its hash is known ([`build-sha256.txt`](data/raw/2026-12-10/qwen4-npu/c7a6d9b/build-sha256.txt)). The Qwen4 runner loads it at every start; it does prefill work for prompts of 1,024 tokens or more.
-- **No time limit inside the runtime.** The host waits for the NPU without a deadline of its own. If the NPU stalls, the process hangs until something outside stops it, and a driver reset can affect other programs on the NPU. Run it under an outer time limit, as the wrapper does.
-- **Memory.** Some new buffers are used without checking that the memory was available, so a failed allocation can crash the process. We started each run only with at least 45 GB of memory available.
-- **Our rules for every run:** one NPU job at a time, your own text prompts only, an ordinary user account, `env -i`, `setpriv --no-new-privs`, an outer time limit and the four options above switched off. Leave out the path options for a screen cache, a cost calibration and extra draft weights (`HTR_TGT_LM_SCREEN_CACHE`, `HTR_SPEC_COST_JSON`, `HTR_MTP_DRAFT_LM_K3`); the wrapper refuses them. If you try the maker's HTTP server, which we did not, let it listen on `127.0.0.1` only.
+- **One NPU program without source.** The newer commit adds six prebuilt NPU programs. For `kernels/qwen4/resident_so4_pf_moe.xdna` the repository contains no source code or generator, so only its hash is known ([`build-sha256.txt`](data/raw/2026-12-10/qwen4-npu/c7a6d9b/build-sha256.txt)). The runner loads this prebuilt program at startup. The runtime can select it for eligible prefill blocks of 1,024 tokens or more. A separate scheduling option becomes eligible at 4,096 tokens. We compared the binary hashes across commits. Rebuilding the new Qwen4 program from source remains unverified. The two conditions are in [`upstream-lines.txt`](data/raw/2026-12-10/qwen4-npu/c7a6d9b/upstream-lines.txt).
+- **No time limit inside the runtime.** The host waits for the NPU without a deadline of its own. If the NPU stalls, the process hangs until something outside stops it, and a driver reset can affect other programs on the NPU. Run it under an outer time limit, as the wrapper does; that limit does not guarantee that a stalled driver recovers.
+- **Memory.** Some new buffers are used without checking that the memory was available, so a failed allocation can crash the process. We started each run only with at least 45 GiB of memory available and stopped it if that dropped during the run.
+- **Our rules for every run:** one NPU job at a time, your own text prompts only, an ordinary user account, `env -i`, `setpriv --no-new-privs`, an outer time limit and the four options above switched off. Leave out the path options for a screen cache, a cost calibration and extra draft weights (`HTR_TGT_LM_SCREEN_CACHE`, `HTR_SPEC_COST_JSON`, `HTR_MTP_DRAFT_LM_K3`); the wrapper refuses them. For the maker's HTTP server, follow the rules at the end of step 4.
 - **GPU and NPU together.** Heavy work on both at the same time can hang some Strix Halo hosts; see the warning in the next section.
 
 ### NPU and GPU at the same time
@@ -811,18 +850,18 @@ We ran Qwen4 on the Radeon (`Q4_K_M`, llama.cpp `b13023`, Vulkan, no MTP, 128-to
 
 ### What we did not test
 
-Not tested: real documents over 1,000 tokens, two clients sharing the NPU, long sessions and the maker's HTTP server. In more detail:
+Not tested: real documents over 1,000 tokens, two clients sharing the NPU, long sessions and speed through the maker's HTTP server. In more detail:
 
-- Long prompts: on 0e96acd our longest NPU prompt was 881 tokens (turn 4 of the chat), and our first script, `bench.py`, refuses prompts over 1,000 tokens. On c7a6d9b the synthetic 1,733- and 5,933-token prompts above worked; we did not test real documents of that length.
+- Long prompts: on 0e96acd our longest NPU prompt was 881 tokens (turn 4 of the chat), and our first script, `bench.py`, refuses prompts over 1,000 tokens. On c7a6d9b the synthetic 1,733- and 5,933-token prompts above worked; we did not test real documents of that length. The OpenCode prompts reached 7,636 tokens.
 - Two clients sharing the NPU (the maker's `B=4` and `B=8` figures). One GPU request next to one NPU request is the overlap test above.
 - Long sessions: each of our runs lasted minutes, not hours.
-- The maker's HTTP server; the start script listens on all network interfaces (`--host 0.0.0.0`).
-- Answer quality on a broad task set; we checked the code edit and the token replay.
-- Where the runtime's prebuilt NPU programs (`.xdna` files) come from: we did not rebuild them from source or compare them.
+- Speed through the maker's HTTP server: the speed table used the runtime's Python interface. The OpenCode test used the server, which reports no decode speed per turn. The maker's start script listens on all network interfaces (`--host 0.0.0.0`).
+- Answer quality beyond 40 short tasks and one small coding-agent task; see [Answer quality and a coding agent](#answer-quality-and-a-coding-agent).
+- Where the runtime's prebuilt NPU programs (`.xdna` files) come from: we compared their hashes across commits, but did not rebuild them from source.
 - Why the output is not repeatable: at temperature 0 with a fixed seed, the same question gave three different answers in three runs, in all three modes ([`chat-*.jsonl`](data/raw/2026-12-10/qwen4-npu/)). We did not look into the cause.
 - Power use, other machines, other kernels and other runtime commits.
 
-[How to get it working](#how-to-get-it-working) · [Raw data and scripts](data/raw/2026-12-10/qwen4-npu/c7a6d9b/)
+[How to get it working](#how-to-get-it-working) · [Raw data and scripts](data/raw/2026-12-10/qwen4-npu/c7a6d9b/) · [Quality data](data/raw/2026-12-10/qwen4-npu/quality/) · [OpenCode data](data/raw/2026-12-10/qwen4-npu/opencode/)
 
 ## Measured on our Beelink
 

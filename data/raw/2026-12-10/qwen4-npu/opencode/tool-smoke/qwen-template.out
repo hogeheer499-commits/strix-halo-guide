@@ -1,0 +1,2 @@
+{"id":"chatcmpl-ad655308163e","object":"chat.completion","created":1796885063,"model":"qwen4-tuned","choices":[{"index":0,"message":{"role":"assistant","content":"I'll look up the capital of France for you.","tool_calls":[{"id":"call_46b64f931605412b9763825f","type":"function","function":{"name":"lookup_capital","arguments":"{\"country\": \"France\"}"}}]},"finish_reason":"tool_calls"}],"usage":{"prompt_tokens":180,"completion_tokens":38,"total_tokens":218}}
+http 200 first-byte 0.637971 wall 0.638041

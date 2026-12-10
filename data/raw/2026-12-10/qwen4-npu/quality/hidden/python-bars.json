@@ -1,0 +1,84 @@
+{
+  "reference": "def card_fields(card):\n    fields = ['']\n    escaped = False\n    for ch in card:\n        if escaped:\n            fields[-1] += ch\n            escaped = False\n        elif ch == '~':\n            escaped = True\n        elif ch == '|':\n            fields.append('')\n        else:\n            fields[-1] += ch\n    if escaped:\n        fields[-1] += '~'\n    return fields",
+  "cases": [
+    {
+      "call": "card_fields",
+      "args": [
+        ""
+      ],
+      "expected": [
+        ""
+      ]
+    },
+    {
+      "call": "card_fields",
+      "args": [
+        "|"
+      ],
+      "expected": [
+        "",
+        ""
+      ]
+    },
+    {
+      "call": "card_fields",
+      "args": [
+        "a~|b||c|"
+      ],
+      "expected": [
+        "a|b",
+        "",
+        "c",
+        ""
+      ]
+    },
+    {
+      "call": "card_fields",
+      "args": [
+        " ~~|~ "
+      ],
+      "expected": [
+        " ~",
+        " "
+      ]
+    },
+    {
+      "call": "card_fields",
+      "args": [
+        "end~"
+      ],
+      "expected": [
+        "end~"
+      ]
+    },
+    {
+      "call": "card_fields",
+      "args": [
+        "~~~|"
+      ],
+      "expected": [
+        "~|"
+      ]
+    },
+    {
+      "call": "card_fields",
+      "args": [
+        "~~~"
+      ],
+      "expected": [
+        "~~"
+      ]
+    },
+    {
+      "call": "card_fields",
+      "args": [
+        "A~z|É"
+      ],
+      "expected": [
+        "Az",
+        "É"
+      ]
+    }
+  ],
+  "unchanged_args": false
+}
