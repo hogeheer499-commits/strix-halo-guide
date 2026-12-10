@@ -719,7 +719,8 @@ class SetupStepTests(unittest.TestCase):
         self.assertIn("We have not run the published copies on the NPU itself.", NEW_README)
 
     def test_safe_environment(self):
-        env = re.search(r"```text\n(.*?)\n```", STEPS, re.S).group(1).split()
+        # The environment block is the text block that starts with PATH= (step 1 also has a llama-bench text block).
+        env = re.search(r"```text\n(PATH=.*?)\n```", STEPS, re.S).group(1).split()
         self.assertEqual(env, LAUNCHES["b-new-base"]["env"])
         wrapper = (NEW / "scripts/run-measure.sh").read_text()
         for setting in env:
@@ -827,6 +828,146 @@ class SetupStepTests(unittest.TestCase):
         self.assertIn("(c7a6d9b/fw-readout.txt)", RAW_README)
 
 
+class IommuCostTests(unittest.TestCase):
+    """Step 1 weighs IOMMU on against Radeon speed with llama-bench rows from data/raw/2026-12-10/qwen4-iommu-gpu."""
+    IOMMU = ROOT / "data/raw/2026-12-10/qwen4-iommu-gpu"
+    ON = ("iommu-on-2026-12-10-run1.jsonl", "iommu-on-2026-12-10-run2.jsonl", "iommu-on-2026-12-10-run3.jsonl")
+    OFF = ("iommu-off-2026-12-09-r1.jsonl", "iommu-off-2026-12-09-r2.jsonl")
+    SETTINGS = ("build_commit", "build_number", "model_filename", "n_batch", "n_ubatch", "type_k", "type_v",
+                "n_gpu_layers", "flash_attn", "devices", "load_mode", "lazy_mode", "split_mode", "n_threads")
+
+    def bench(self, names):
+        out = {"pp": [], "tg": [], "rows": []}
+        for name in names:
+            for row in map(json.loads, (self.IOMMU / name).read_text().splitlines()):
+                out["rows"].append(row)
+                self.assertEqual(len(row["samples_ts"]), 5)
+                if (row["n_prompt"], row["n_gen"]) == (512, 0):
+                    out["pp"].append(row["avg_ts"])
+                elif (row["n_prompt"], row["n_gen"]) == (0, 128):
+                    out["tg"].append(row["avg_ts"])
+        return out
+
+    def test_same_build_file_and_flags_on_both_days(self):
+        on, off = self.bench(self.ON), self.bench(self.OFF)
+        self.assertEqual((len(on["pp"]), len(on["tg"]), len(off["pp"]), len(off["tg"])), (3, 3, 2, 2))
+        reference = {k: off["rows"][0][k] for k in self.SETTINGS}
+        self.assertEqual(reference["build_commit"], "7258196bf")
+        self.assertEqual((reference["n_batch"], reference["n_ubatch"], reference["flash_attn"], reference["load_mode"]),
+                         (256, 128, 1, "mmap"))
+        for row in on["rows"] + off["rows"]:
+            self.assertEqual({k: row[k] for k in self.SETTINGS}, reference)
+        command = (self.IOMMU / "iommu-off-2026-12-09-r1-command.txt").read_text().splitlines()[0]
+        block = re.search(r"```text\n(\./llama-b13023/llama-bench .*?)\n```", STEPS, re.S).group(1)
+        self.assertEqual(block, command)
+        self.assertEqual((self.IOMMU / "iommu-off-2026-12-09-r2-command.txt").read_text().splitlines()[0], command)
+        for flag in ("-b 256", "-ub 128", "-fa on", "-lm mmap", "-lzm auto", "-p 512", "-n 128", "-r 5"):
+            self.assertIn(f" {flag} ", command + " ")
+
+    def test_table_and_percentages(self):
+        on, off = self.bench(self.ON), self.bench(self.OFF)
+        rows_md = {line.split("|")[1].strip(): [c.strip() for c in line.split("|")[2:4]]
+                   for line in STEPS.splitlines() if line.startswith("| IOMMU ")}
+        self.assertEqual(rows_md["IOMMU off, December 9 (2 runs)"],
+                         [" · ".join(f"{v:.1f}" for v in off["pp"]), " · ".join(f"{v:.1f}" for v in off["tg"])])
+        self.assertEqual(rows_md["IOMMU on, December 10 (3 runs)"],
+                         [" · ".join(f"{v:.1f}" for v in on["pp"]), " · ".join(f"{v:.1f}" for v in on["tg"])])
+        self.assertEqual(min(on["pp"]), on["pp"][0])  # the lower first run
+        # All runs first; the run without the lower first IOMMU-on run only as a second figure.
+        pp_all, pp_two, pp_off = sum(on["pp"]) / 3, sum(on["pp"][1:]) / 2, sum(off["pp"]) / 2
+        tg_on, tg_off = sum(on["tg"]) / 3, sum(off["tg"]) / 2
+
+        def lower(a, b):
+            return f"{100 * (1 - a / b):.1f}"
+
+        self.assertEqual((lower(pp_all, pp_off), lower(pp_two, pp_off), lower(tg_on, tg_off)), ("8.6", "6.5", "2.1"))
+        self.assertIn(f"Across all runs, prompt reading averaged {pp_all:.1f} tok/s with IOMMU on and {pp_off:.1f} with "
+                      f"it off ({lower(pp_all, pp_off)}% lower). Using only the last two IOMMU-on runs gives "
+                      f"{pp_two:.1f} tok/s ({lower(pp_two, pp_off)}% lower). Writing averaged {tg_on:.1f} versus "
+                      f"{tg_off:.1f} tok/s ({lower(tg_on, tg_off)}% lower).", STEPS)
+        self.assertIn(f"Even the two December 9 prompt-reading runs differed by about "
+                      f"{round(100 * (off['pp'][0] / off['pp'][1] - 1)):.0f}%.", STEPS)
+        # No full attribution to IOMMU: the setting, the day and a reboot changed together.
+        self.assertIn("**Radeon speed with IOMMU on and off.**", STEPS)
+        self.assertIn("Our NPU driver required IOMMU. The Radeon ran slower in the IOMMU-on tests, but these runs "
+                      "cannot isolate the effect of that setting.", STEPS)
+        self.assertIn("The table at the top of this step shows the Radeon speeds we observed with each setting.", STEPS)
+        for text in ("costs the Radeon", "accepting this cost", "For the effect of IOMMU on Radeon speed"):
+            self.assertNotIn(text, STEPS)
+        self.assertIn("(data/raw/2026-12-10/qwen4-iommu-gpu/)", STEPS)
+        self.assertNotIn("We did not measure the effect of this boot setting", STEPS)
+        readme = (self.IOMMU / "README.md").read_text()
+        self.assertIn(f"{pp_all:.2f} tok/s with IOMMU on (mean of all three runs) against {pp_off:.2f} with IOMMU off "
+                      f"(mean of r1 and r2), {lower(pp_all, pp_off)}% lower. Without run 1, the mean with IOMMU on is "
+                      f"{pp_two:.2f} ({lower(pp_two, pp_off)}% lower).", readme)
+        self.assertIn(f"{tg_on:.2f} tok/s with IOMMU on (mean of all three runs) against {tg_off:.2f}", readme)
+        self.assertIn("These runs cannot separate the effect of the IOMMU setting from the change of day and the reboot.",
+                      readme)
+
+    def test_npu_intro_names_only_runs_the_boot_check_covers(self):
+        """The IOMMU sentence in the NPU intro names dated runs whose boot the kernel journal extract covers."""
+        boot = (self.IOMMU / "boot-check.txt").read_text()
+        self.assertIn("-1 <boot-id> Sun 2026-12-06 21:47:55 CET Thu 2026-12-10 04:31:31 CET", boot)
+        self.assertIn("  0 <boot-id> Thu 2026-12-10 04:31:51 CET Thu 2026-12-10 16:19:18 CET", boot)
+        off_from, off_to = datetime.fromisoformat("2026-12-06T21:47:55+01:00"), datetime.fromisoformat("2026-12-10T04:31:31+01:00")
+        on_from = datetime.fromisoformat("2026-12-10T04:31:51+01:00")
+        on_to = datetime.fromisoformat("2026-12-10T16:19:18+01:00")
+        # December 9 MTP runs: inside the boot with amd_iommu=off.
+        dec9 = sorted((ROOT / "data/raw/2026-12-09/qwen4-mtp-update/runs").iterdir())
+        self.assertEqual(len(dec9), 7)
+        for run in dec9:
+            result = json.loads((run / "result.json").read_text())
+            times = [datetime.strptime(run.name[:15], "%Y%m%dT%H%M%S").replace(tzinfo=off_from.tzinfo)]
+            times += [datetime.fromisoformat(result[key]) for key in ("started", "ended") if key in result]
+            for when in times:
+                self.assertTrue(off_from < when < off_to, (run.name, when))
+        # December 10 draft-depth runs: inside the current boot without amd_iommu=off.
+        depth = [json.loads(p.read_text()) for p in sorted((ROOT / "data/raw/2026-12-10/qwen4-mtp-draft-depth/runs").glob("*/result.json"))]
+        self.assertEqual(len(depth), 10)
+        for result in depth:
+            for key in ("started", "ended"):
+                self.assertTrue(on_from < datetime.fromisoformat(result[key]) < on_to, result[key])
+        # Overnight Radeon runs in this folder (gpu-*.jsonl): also inside the current boot, which host-before.txt
+        # confirms at 04:32 with no amd_iommu=off and 35 IOMMU groups.
+        starts = [row["start_unix"] for name in ("gpu-solo-voor.jsonl", "gpu-overlap.jsonl", "gpu-solo-na.jsonl")
+                  for row in map(json.loads, (RAW / name).read_text().splitlines()) if "start_unix" in row]
+        self.assertGreater(len(starts), 30)
+        for start in starts:
+            self.assertTrue(on_from.timestamp() < start < on_to.timestamp(), start)
+        host = (RAW / "host-before.txt").read_text()
+        self.assertIn("== 2026-12-10T04:32:36+01:00", host)
+        self.assertIn("-- amd_iommu=off in cmdline (verwacht 0):\n0\n", host)
+        self.assertIn("-- IOMMU-groepen (verwacht > 0):\n35\n", host)
+        sentence = ("We ran our December 9 MTP tests with IOMMU off, and our December 10 draft-depth tests and overnight "
+                    "Radeon runs with it on.")
+        self.assertIn(sentence + " The table in [step 1](#how-to-get-it-working) has runs with both settings. For a "
+                      "same-night Radeon comparison, see [NPU and GPU at the same time](#npu-and-gpu-at-the-same-time).",
+                      SECTION)
+        self.assertIn(sentence + " The `gpu-*.jsonl` files here contain the overnight Radeon measurements.", RAW_README)
+        self.assertNotIn("elsewhere in this guide were measured with IOMMU off", PAGE)
+        self.assertNotIn("elsewhere in this guide were measured with IOMMU off", RAW_README)
+
+    def test_iommu_state_comes_from_the_boot_log(self):
+        boot = (self.IOMMU / "boot-check.txt").read_text()
+        before, after = boot.split("-- boot 0 (covers the December 10 runs", 1)
+        self.assertIn("-1 <boot-id> Sun 2026-12-06 21:47:55 CET Thu 2026-12-10 04:31:31 CET", before)
+        self.assertIn(" amd_iommu=off ", before)
+        self.assertIn("SVA bind device failed", before)
+        self.assertNotIn("amd_iommu=off ", after.split("-- boot 0, now:", 1)[0])
+        self.assertIn("ls /sys/kernel/iommu_groups | wc -l\n35\n", after)
+        times = [row["test_time"] for name in self.OFF for row in map(json.loads, (self.IOMMU / name).read_text().splitlines())]
+        self.assertTrue(all("2026-12-06T20:47:55Z" < t < "2026-12-10T03:31:31Z" for t in times), times)
+        times = [row["test_time"] for name in self.ON for row in map(json.loads, (self.IOMMU / name).read_text().splitlines())]
+        self.assertTrue(all(t > "2026-12-10T03:31:51Z" for t in times), times)
+        meta = (self.IOMMU / "iommu-on-2026-12-10-meta.txt").read_text()
+        self.assertIn("cmdline-iommu-off=0 groepen=35", meta)
+        self.assertIn("schoon start 2026-12-10T15:28:00+01:00", meta)
+        for name in self.OFF:
+            result = json.loads((self.IOMMU / name.replace(".jsonl", "-result.json")).read_text())
+            self.assertFalse(result["other_gpu_work_seen"])
+            self.assertEqual(result["runs"][0], {"name": "pp512_tg128", "returncode": 0, "wall_s": result["runs"][0]["wall_s"]})
+
+
 class SafetyTests(unittest.TestCase):
     def test_safety_notes(self):
         sums = (NEW / "build-sha256.txt").read_text()
@@ -866,7 +1007,8 @@ class NpuLinksAndBundleTests(unittest.TestCase):
                        "what-we-did-not-test", "safety-notes-for-c7a6d9b", "answer-quality-and-a-coding-agent"):
             self.assertIn(anchor, headings)
         self.assertIn("(#how-to-get-it-working)", SECTION)
-        self.assertEqual(README.count("(QWEN4_STRIX_HALO.md#qwen4-on-the-npu-december-10)"), 2)
+        # The Qwen4 teaser line, and since December 10 also the "New, December 10" line at the top of the start block.
+        self.assertEqual(README.count("(QWEN4_STRIX_HALO.md#qwen4-on-the-npu-december-10)"), 3)
         fig = figures()
         self.assertIn(f"{f1(fig['chat'])} tok/s in a four-turn chat with MTP and {f1(fig['edit'])} tok/s on a Python code "
                       "edit on our Beelink, with the Radeon idle.", README)
@@ -989,8 +1131,8 @@ class SiteMirrorTests(unittest.TestCase):
         "runtime, eight threads reached about half the base speed, and 32 threads was also slower.",
         "Base: five runs per prompt; chat: seven four-turn conversations; code edit: seven runs, each after a warm-up. "
         "Temperature 0, thinking off, up to 256 new tokens (512 for the code edit). One machine, one morning.",
-        "The GPU numbers elsewhere in this guide were measured with IOMMU off; compare these NPU numbers only with "
-        "the GPU numbers from the same night.",
+        "We ran our December 9 MTP tests with IOMMU off, and our December 10 draft-depth tests and overnight Radeon "
+        "runs with it on.",
         "One new NPU program has no published source code, and the runtime waits for the NPU without a time limit "
         "of its own, so we ran every test under an outer time limit.",
         "Gufo's install guide warns that heavy GPU and NPU work at the same time can hang some Strix Halo hosts "

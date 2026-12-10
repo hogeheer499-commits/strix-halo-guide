@@ -4,7 +4,7 @@
 
 This folder holds our first run, on runtime `0e96acd`. The run with the newer runtime `c7a6d9b` from later that morning, which the guide's main table uses, is in [`c7a6d9b/`](c7a6d9b/README.md). The answer-quality test on 40 short tasks is in [`quality/`](quality/README.md) and the OpenCode test against the runtime's HTTP server in [`opencode/`](opencode/README.md).
 
-The GPU numbers elsewhere in this guide were measured with IOMMU off. The only GPU numbers in this folder (`gpu-*.jsonl`) were measured the same night with IOMMU on.
+We ran our December 9 MTP tests with IOMMU off, and our December 10 draft-depth tests and overnight Radeon runs with it on. The `gpu-*.jsonl` files here contain the overnight Radeon measurements.
 
 ## Files
 

@@ -556,6 +556,59 @@ We have not tested the new file with the `Q8_0` recipe 3 yet. The local setup he
 
 Not working on your machine? [Setup Rescue](SERVICES.md#setup-rescue): one remote session of up to 90 minutes on your own 128 GB Strix Halo with Ubuntu 24.04. Launch price: €229 excluding VAT (€277.09 including VAT) for the first three customers, then €299 excluding VAT (€361.79 including VAT).
 
+## MTP draft depth
+
+<sub>New · December 10, 2026</sub>
+
+**December 10: deeper MTP drafts for code**
+
+With the new MTP file, guessing up to 4 tokens instead of 2 raised output from 81.7 to 91.1 tok/s (+11.5%) on our Beelink's Python prompt. Our prose and short-answer prompts both ran slower at depth 4, so we keep depth 2 as the default. The older MTP file also slowed down on the Python prompt at depth 4.
+
+- Python prompt, new MTP file: 91.1 tok/s at depth 4 and 91.8 at depth 5, against 81.7 at depth 2 (+11.5% and +12.4%). At depth 7 it fell back to 86.6.
+- Python prompt, old MTP file: 65.3 tok/s at depth 4 against 77.9 at depth 2 (−16.1%). Its draft acceptance fell from 84.1% to 48.8%; with the new file it fell from 91.7% to 80.4%.
+- Prose and short-answer prompts: depth 2 was the fastest depth we tested, with both files. At depth 4, the new file slowed from 55.0 to 46.1 tok/s on our prose prompt (−16.3%) and from 63.2 to 54.4 on our short-answer prompt (−13.9%).
+
+Depth is `--spec-draft-n-max`: the most tokens the MTP file may guess per step. We used the [recipe 2](#try-the-new-mtp-file-with-the-q4-recipe) server settings for both MTP files, with llama.cpp `b13023`, Vulkan and the ggml-org `Q4_K_M` main model. We sent the same three prompts as on December 9 (one Python, one prose and one short-answer prompt), at temperature 0 with a fixed seed, a 256-token limit and thinking off. Each server start ran one warm-up round and two measured rounds. Depth 2 (both files) and depth 4 with the old file had two starts each; the other depths one. The new-file starts ran first (15:10–15:14 CET), then the old file (15:14–15:16), on one Beelink on December 10. IOMMU was on for these runs and off on December 9, so compare depths within this table, not with the December 9 table.
+
+| Depth (`--spec-draft-n-max`) | Runs (server starts) | Code, new MTP file | Code, old MTP file | Prose, new | Prose, old | Short answer, new | Short answer, old |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 2 (recipe 2) | 4 (2) | 81.70 · 81.38–81.88 · 91.7% (308/336) | **77.87** · 76.78–78.38 · 84.1% (296/352) | **55.05** · 54.59–55.52 · 42.2% (376/892) | **52.41** · 52.26–52.79 · 37.4% (338/904) | **63.16** · 62.71–63.67 · 58.8% (188/320) | **61.20** · 60.67–61.69 · 53.6% (180/336) |
+| 3 | 2 (1) | 88.35 · 87.79–88.92 · 85.9% (170/198) | not tested | 52.39 · 52.33–52.44 · 33.5% (176/525) | not tested | 61.79 · 61.54–62.04 · 47.2% (102/216) | not tested |
+| 4 | new 2 (1), old 4 (2) | 91.10 · 90.93–91.27 · 80.4% (180/224) | 65.33 · 65.24–65.39 · 48.8% (312/640) | 46.06 · 45.94–46.17 · 25.2% (206/816) | 43.07 · 42.91–43.13 · 21.7% (396/1,824) | 54.37 · 54.18–54.56 · 36.1% (104/288) | 48.90 · 48.60–49.11 · 29.4% (188/640) |
+| 5 | 2 (1) | **91.83** · 91.29–92.38 · 78.3% (188/240) | not tested | 40.90 · 40.87–40.93 · 20.6% (202/980) | not tested | 46.13 · 45.77–46.49 · 27.0% (100/370) | not tested |
+| 7 | 2 (1) | 86.61 · 86.18–87.04 · 66.0% (194/294) | not tested | 32.05 · 31.95–32.16 · 13.4% (180/1,344) | not tested | 37.76 · 37.33–38.20 · 19.3% (100/518) | not tested |
+
+Each cell: median tok/s · lowest–highest · draft acceptance (accepted/drafted tokens). Code is our Python prompt. Medians are taken from the unrounded speeds, then rounded. Bold: the fastest depth in each column. We ran the old file only at depths 2 and 4.
+
+- Every measured answer to our Python prompt was 119 tokens long. Prose answers were 176–214 tokens long, so the prose speeds compare slightly different texts.
+- llama.cpp reports accepted and drafted tokens per request, not per draft position.
+
+**Consistent with Fail-Safe's guess.** In [issue #35](https://github.com/hogeheer499-commits/strix-halo-guide/issues/35#issuecomment-7572839914), Fail-Safe saw a much larger code gain from the new MTP file in Gufo, which drafts up to 7 tokens per step, and guessed that the update mainly improves the later draft positions. Our runs are consistent with that: on our Python prompt, the new file was 4.9% faster than the old one at depth 2 and 39.4% faster at depth 4. We counted only total accepted tokens, not acceptance per position, so this does not show where the gain comes from. [Our reply in issue #35](https://github.com/hogeheer499-commits/strix-halo-guide/issues/35#issuecomment-7590275818)
+
+[Code recipe](#code-recipe-with-draft-depth-4) · [Raw logs](data/raw/2026-12-10/qwen4-mtp-draft-depth/)
+
+### Code recipe with draft depth 4
+
+This is [recipe 2 with the new MTP file](#try-the-new-mtp-file-with-the-q4-recipe) with one change: `--spec-draft-n-max 4` instead of `2`. Download and check the new file with step 1 there first. It is the server command we measured above, with the guide's folder names and port 8080 (we measured on port 18743). We chose 4 over 5: depth 5 was 0.8% faster on our Python prompt, but slower on our prose (40.9 against 46.1 tok/s) and short-answer prompts (46.1 against 54.4).
+
+```bash
+./llama-b13023/llama-server \
+  -m qwen4-35b-a3b-gguf/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf \
+  --alias qwen4-tuned --offline --host 127.0.0.1 --port 8080 \
+  --device Vulkan0 --gpu-layers all --fit off --ctx-size 33792 --parallel 1 \
+  --batch-size 2048 --ubatch-size 2048 --flash-attn on \
+  --cache-type-k f16 --cache-type-v f16 --load-mode mmap --lazy-mode auto \
+  --cache-ram 0 --no-mmproj --no-webui --jinja \
+  --spec-type draft-mtp --spec-draft-model qwen4-mtp-a13293c9/mtp-Qwen4-35B-A3B-Q8_0.gguf \
+  --spec-draft-device Vulkan0 --spec-draft-ngl all --spec-draft-n-max 4 \
+  --reasoning off --temp 0.7 --top-p 0.80 --top-k 20 --min-p 0 \
+  --presence-penalty 1.5 --repeat-penalty 1.0
+```
+
+Check it with the recipe 2 test request, as in step 3 there. We did not send that test request at depth 4; with the new file at depth 4, all six measured requests ended normally (`finish_reason` `stop`). For mostly prose or chat, keep depth 2.
+
+We tested one prompt per task. We did not test a fresh 32K document, Ollama, the `Q8_0` recipe 3 or thinking mode at these depths. As of December 10, Ollama's `qwen4:35b-a3b` tag still points to the manifest we tested on December 6 (`2590105c1e3f`). [Reference manifest][ollmanifest] The local setup helper and the recipes above still use depth 2.
+
 ## Qwen4 on the NPU (December 10)
 
 <sub>New · December 10, 2026</sub>
@@ -576,7 +629,7 @@ Base: five runs per prompt; chat: seven four-turn conversations; code edit: seve
 
 We measured on one Beelink GTR9 Pro (128 GB) on December 10, 2026, 06:02–06:47 CET: Ubuntu 24.04, kernel 7.0.0-44, IOMMU on, `balanced` power profile, `amdxdna` driver 0.7.0 with the NPU firmware file 1.1.2.65 ([step 2](#how-to-get-it-working)). Runtime: [HawgAuto/HTR-xdna-server](https://github.com/HawgAuto/HTR-XDNA2-server-/tree/c7a6d9b282b29f4a0b99e4cb54b2ee5afc0d978c) at commit `c7a6d9b` (the repository has since been renamed `HTR-XDNA2-server-`); the older commit `0e96acd` ran on the same machine, model and settings for comparison. Model: [hstolte/Qwen4-35B-A3B-HTR-SO4](https://huggingface.co/hstolte/Qwen4-35B-A3B-HTR-SO4/tree/f60bd1c5f1c6c09e07554c365e40201a6ee9fd72) at revision `f60bd1c`, the pre-quantized checkpoint listed in the runtime's README, not a GGUF file. For the speed table we ran the model through the runtime's Python interface with our own scripts, not through the maker's HTTP server; only the OpenCode test below used that server. During the runs in the table the Radeon stayed at 0% busy and its GTT memory did not change ([`c7a6d9b/gpu-busy.txt`](data/raw/2026-12-10/qwen4-npu/c7a6d9b/gpu-busy.txt)). That does not prove the GPU was never touched: the runtime's AMD library can open it briefly at start to read its properties.
 
-The GPU numbers elsewhere in this guide were measured with IOMMU off; compare these NPU numbers only with the GPU numbers from the same night.
+We ran our December 9 MTP tests with IOMMU off, and our December 10 draft-depth tests and overnight Radeon runs with it on. The table in [step 1](#how-to-get-it-working) has runs with both settings. For a same-night Radeon comparison, see [NPU and GPU at the same time](#npu-and-gpu-at-the-same-time).
 
 | Runtime and model (decode tok/s, temperature 0, thinking off) | Base, no speculation | Four-turn chat with MTP | Code edit, stacked speculation | Raw data |
 | --- | --- | --- | --- | --- |
@@ -648,7 +701,22 @@ id -Gn | grep -ow render
 
 The second command should print `render`. If your account cannot read and write the device, resolve device access with your administrator before you start the benchmark.
 
-**1. Turn IOMMU on.** The NPU driver does not work with IOMMU off. Check the current boot:
+**1. Turn IOMMU on.** The NPU driver does not work with IOMMU off.
+
+**Radeon speed with IOMMU on and off.** We tested our Beelink with IOMMU off on December 9 and on after a reboot on December 10. The logs show the same build, model and benchmark settings on both days. Here is the December 9 command:
+
+```text
+./llama-b13023/llama-bench -m qwen4-35b-a3b-gguf/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf -dev Vulkan0 -ngl 99 -fa on -ctk f16 -ctv f16 -lm mmap -lzm auto -b 256 -ub 128 -p 512 -n 128 -r 5 -v -o jsonl
+```
+
+| `llama-bench`, `b13023` Vulkan, ggml-org `Q4_K_M` | Reading a 512-token prompt (`pp512`, tok/s) | Writing 128 tokens (`tg128`, tok/s) |
+| --- | --- | --- |
+| IOMMU off, December 9 (2 runs) | 926.0 · 898.9 | 50.3 · 51.1 |
+| IOMMU on, December 10 (3 runs) | 794.7 · 852.4 · 854.4 | 49.3 · 49.8 · 49.9 |
+
+Across all runs, prompt reading averaged 833.8 tok/s with IOMMU on and 912.5 with it off (8.6% lower). Using only the last two IOMMU-on runs gives 853.4 tok/s (6.5% lower). Writing averaged 49.7 versus 50.7 tok/s (2.1% lower). Our NPU driver required IOMMU. The Radeon ran slower in the IOMMU-on tests, but these runs cannot isolate the effect of that setting. We ran the tests on consecutive days on one machine, with a reboot in between. Even the two December 9 prompt-reading runs differed by about 3%. [Raw data](data/raw/2026-12-10/qwen4-iommu-gpu/)
+
+Check the current boot:
 
 ```bash
 grep -c amd_iommu=off /proc/cmdline
@@ -709,7 +777,7 @@ Continue only after the backup has been restored, the boot menu has updated succ
 sudo systemctl reboot
 ```
 
-Both sides of our overlap test had IOMMU on. We did not measure the effect of this boot setting on GPU token speed. [lhl's memory test](README.md#step-12-choose-the-iommu-policy) read memory about 6% faster with IOMMU off (234 vs 221 GB/s); that is a memory-read test by someone else, not a token speed on this Beelink.
+Both sides of our overlap test had IOMMU on. The table at the top of this step shows the Radeon speeds we observed with each setting. [lhl's memory test](README.md#step-12-choose-the-iommu-policy) read memory about 6% faster with IOMMU off (234 vs 221 GB/s); that is a memory-read test by someone else, not a token speed on this Beelink.
 
 **2. Load the newer NPU firmware.** Check the version:
 
@@ -1072,6 +1140,23 @@ If you want to explore beyond stock `llama.cpp` and Ollama on a 128 GB Strix Hal
 In the same report, `CiruHaloUltra` retrieved an exact code at 31,994 prompt tokens in **13.09 s** TTFT (`12.39 s` on stock Loom), identified a test image, and passed a tool-calling check. These builds require the `hrx-loom` runtime rather than stock `llama.cpp` or Ollama and have not yet been independently reproduced on our Beelink.
 
 **How does that compare to a discrete 32 GB RTX 5090?** In a companion December 6 benchmark, **Ciru.ai (`@ciruai`)** ran a custom Blackwell Edition on one RTX 5090 (SGLang, MTP-3) at **563.9 tok/s** decode and **20,254 tok/s** prefill at 69K tokens (3.32× faster decode than stock RadixArk NVFP4 without MTP), hitting an exact retrieval needle at **990,555** tokens in **76.23 s** (**368.4 tok/s** decode). [Ciru.ai Blackwell report][ciru-5090] That sets a clear buyer boundary: a discrete 32 GB 5090 delivers roughly 6–9× the decode speed of a Strix Halo mini-PC, while a 128 GB Strix Halo keeps 49–60 GB `Q8_0` weights plus long context in one quiet, low-power box.
+
+#### Ciru MASTERCLASS
+
+**Ciru MASTERCLASS v6.0** ([`ciruai/Qwen4-35B-A3B-Ciru-MASTERCLASS`](https://huggingface.co/ciruai/Qwen4-35B-A3B-Ciru-MASTERCLASS/tree/dc001c12c613709035cf9ea5185a0a2a48781c21)) is a Qwen4-35B-A3B release by Ciru.ai (`@ciruai`), published on Hugging Face on December 9, 2026 and tuned for Strix Halo. Ciru packages the model for HRX/Loom and gives setup instructions for Loom 0.3.0 on Linux ([`hrx-loom` 0.3.0](https://pypi.org/project/hrx-loom/0.3.0/)). The release includes both DFlash2 and MTP draft models. We have not measured it on our Beelink yet, so everything below is the maker's claim, not our result.
+
+What the maker reports ([model card](https://huggingface.co/ciruai/Qwen4-35B-A3B-Ciru-MASTERCLASS/blob/dc001c12c613709035cf9ea5185a0a2a48781c21/README.md) · [`v60-dflash2-sozo.json`](https://huggingface.co/ciruai/Qwen4-35B-A3B-Ciru-MASTERCLASS/blob/dc001c12c613709035cf9ea5185a0a2a48781c21/benchmarks/v60-dflash2-sozo.json)):
+
+- On a 128 GB Ryzen AI Max+ 395 with Loom 0.3.0, one request at a time, temperature 0, thinking off and 256 output tokens per prompt: 185.16 tok/s with the DFlash2 preset (`vision-dflash-1m-c8`), 148.36 with the MTP-3 preset and 79.78 without drafting (`vision-ar`), pooled over six prompts and counting the tokens after the first one. Per prompt, the DFlash2 figure ranged from 131.66 tok/s (prose) to 290.15 (a code refactor).
+- The card calls the release "100% 0-ULP lossless" and says every v6.0 output in that six-prompt test matched decoding without drafting and the MTP-3 preset bit for bit (6/6).
+
+What the maker's own files show about that claim:
+
+- For each of the six 256-token outputs, the v6.0 file reports two matches: one against decoding without drafting and one against MTP-3. It does not include the output text, token IDs or hashes, so others cannot check the matches from it.
+- An earlier benchmark file in the same repository, [`mtp-1207-sozo.json`](https://huggingface.co/ciruai/Qwen4-35B-A3B-Ciru-MASTERCLASS/blob/dc001c12c613709035cf9ea5185a0a2a48781c21/benchmarks/mtp-1207-sozo.json), reports exact matches with decoding without drafting at MTP draft depth 3 (4 of 4 prompts) and no match at depths 4 and 5 (0 of 4 each). Ciru credits a change in calculation order for the v6.0 DFlash2 matches. The v6.0 file gives no separate results for MTP at depths 4 and 5.
+- The model card and benchmark file describe the six tasks but omit the prompt text needed to repeat them word for word.
+
+These figures come from a different runtime, quantization and prompt set than our `llama.cpp` tables, so they are not a like-for-like comparison with our numbers.
 
 #### What Qwen4 can actually build unattended — Box Wrench (`@boxwrenchx`)
 

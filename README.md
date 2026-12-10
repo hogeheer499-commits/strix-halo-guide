@@ -10,6 +10,8 @@
 
 ## Run Qwen4 on your Strix Halo
 
+**New, December 10:** [Qwen4 on the NPU](QWEN4_STRIX_HALO.md#qwen4-on-the-npu-december-10) · [deeper MTP drafts for code](QWEN4_STRIX_HALO.md#mtp-draft-depth) · [Compare your Qwen4 results](https://github.com/hogeheer499-commits/strix-halo-guide/discussions/36)
+
 **128 GB + Ubuntu 24.04?** Run this in a terminal to launch the setup helper. [Check the prerequisites](#qwen4-launcher-prerequisites).
 
 ```bash
