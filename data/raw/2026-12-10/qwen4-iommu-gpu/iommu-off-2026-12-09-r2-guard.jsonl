@@ -1,0 +1,2 @@
+{"phase": "before-start", "power_profile": "balanced", "time": "2026-12-09T19:58:57+01:00", "gpu_busy": 0, "mem_available_gib": 114.036}
+{"phase": "after-stop", "power_profile": "balanced", "time": "2026-12-09T20:00:38+01:00", "gpu_busy": 72, "mem_available_gib": 114.041}

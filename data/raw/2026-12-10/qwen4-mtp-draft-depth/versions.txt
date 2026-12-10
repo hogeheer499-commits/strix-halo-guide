@@ -1,0 +1,16 @@
+# llama-server: the same binary as on 2026-12-09 (version text recorded then)
+version: 1.1.1-dev (build 13023, commit 7258196bf)
+built with GNU 11.4.0 for Linux x86_64
+# llama-server file on 2026-12-10: bytes=30840  modified=2026-12-05 23:33:09.000000000 +0100
+
+# SHA-256 recomputed on 2026-12-09 before the December 9 runs (../../2026-12-09/qwen4-mtp-update/versions.txt),
+# with the size and modification time of the same files read on 2026-12-10 after these runs (not rehashed).
+26cf4dec3de9cbca3ed3f5a72278b091f86ab90320d4eaffc2b1557b744f7eb2  qwen4-mtp-a13293c9/mtp-Qwen4-35B-A3B-Q8_0.gguf  bytes=2006806176  modified=2026-12-09 16:23:13.114788419 +0100
+665a2bdff3350c3fece326cb27c93d181ef1a24eeaf7490cc07b9127714ab0e4  qwen4-35b-a3b-gguf/mtp-Qwen4-35B-A3B-Q8_0.gguf  bytes=2006806176  modified=2026-12-04 22:35:27.064748212 +0100
+3541f3a49fa532033534566924d059f408365636fb0bb7e43743e3a1868e972c  qwen4-35b-a3b-gguf/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf  bytes=10948032  modified=2026-12-04 21:30:33.542611785 +0100
+5adee87dac6970b651dae0221d822f8ffbe99f3dbd49b9f654c750ae091a0634  qwen4-35b-a3b-gguf/Qwen4-35B-A3B-Q4_K_M-00002-of-00003.gguf  bytes=27989660224  modified=2026-12-05 00:33:30.719416192 +0100
+70d8ede707bb6c36bdd91c3d728b76378e61a991177cdcc7b65bee70dde5f5e7  qwen4-35b-a3b-gguf/Qwen4-35B-A3B-Q4_K_M-00003-of-00003.gguf  bytes=4897230240  modified=2026-12-04 22:34:42.942990113 +0100
+
+# ggml-org/Qwen4-35B-A3B-GGUF revisions
+new MTP file: a13293c9b6e09d4a3d767b3f5cad8e0b8491eb11
+old MTP file and the three Q4_K_M parts: 06c1bf24df22f0045948928730f4ac8169a81f30

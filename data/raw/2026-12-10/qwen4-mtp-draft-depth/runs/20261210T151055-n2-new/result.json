@@ -1,0 +1,16 @@
+{
+ "which": "new",
+ "label": "n2",
+ "mtp_file": "qwen4-mtp-a13293c9/mtp-Qwen4-35B-A3B-Q8_0.gguf",
+ "ready_s": 6.00585167400277,
+ "started": "2026-12-10T15:10:55+01:00",
+ "stop": {
+  "time": "2026-12-10T15:11:22+01:00",
+  "returncode_before": null,
+  "returncode": 0,
+  "pid_gone": true,
+  "port_free": true
+ },
+ "other_gpu_work_seen": false,
+ "ended": "2026-12-10T15:11:22+01:00"
+}

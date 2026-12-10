@@ -1,0 +1,37 @@
+{
+ "kind": "bench",
+ "build": "b13023",
+ "label": "r2",
+ "started": "2026-12-09T19:58:57+01:00",
+ "runs": [
+  {
+   "name": "pp512_tg128",
+   "returncode": 0,
+   "wall_s": 19.9
+  },
+  {
+   "name": "pp16384",
+   "returncode": 0,
+   "wall_s": 80.8
+  }
+ ],
+ "stderr_scan": {
+  "pp512_tg128": {
+   "lines": 3472,
+   "flagged_count": 2,
+   "flagged_head": [
+    "set_abort_callback: call",
+    "set_abort_callback: call"
+   ]
+  },
+  "pp16384": {
+   "lines": 2373,
+   "flagged_count": 1,
+   "flagged_head": [
+    "set_abort_callback: call"
+   ]
+  }
+ },
+ "other_gpu_work_seen": false,
+ "ended": "2026-12-09T20:00:38+01:00"
+}

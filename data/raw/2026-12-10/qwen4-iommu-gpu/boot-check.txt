@@ -1,0 +1,20 @@
+# Boot check, read on 2026-12-10T16:19:20+01:00 (journalctl -k and /proc, no root needed)
+# Hostname, boot IDs and the root file-system UUID are redacted.
+
+-- journalctl --list-boots (last two boots): index, first entry, last entry
+ -1 <boot-id> Sun 2026-12-06 21:47:55 CET Thu 2026-12-10 04:31:31 CET
+  0 <boot-id> Thu 2026-12-10 04:31:51 CET Thu 2026-12-10 16:19:18 CET
+
+-- boot -1 (covers the December 9 IOMMU-off runs at 19:25 and 19:58 CET), kernel command line:
+Dec 06 21:47:55 <host> kernel: Command line: BOOT_IMAGE=/boot/vmlinuz-7.0.0-44-generic root=UUID=<redacted> ro quiet splash amd_iommu=off amdgpu.gttsize=131072 ttm.pages_limit=31457280 amdgpu.cwsr_enable=0 amdgpu.cwsr_enable=0 amdgpu.cwsr_enable=0 vt.handoff=7
+
+-- boot -1, amdxdna lines with 'SVA bind device failed' (first of 3):
+Dec 06 21:48:06 <host> kernel: amdxdna 0000:c7:00.1: [drm] *ERROR* amdxdna_drm_open: SVA bind device failed, ret -19
+
+-- boot 0 (covers the December 10 runs: MTP draft depth 15:10-15:16, llama-bench 15:28-15:29 CET), kernel command line:
+Dec 10 04:31:51 <host> kernel: Command line: BOOT_IMAGE=/boot/vmlinuz-7.0.0-44-generic root=UUID=<redacted> ro quiet splash amdgpu.gttsize=131072 ttm.pages_limit=31457280 amdgpu.cwsr_enable=0 amdgpu.cwsr_enable=0 amdgpu.cwsr_enable=0 vt.handoff=7
+
+-- boot 0, now: grep -c amd_iommu=off /proc/cmdline
+0
+-- boot 0, now: ls /sys/kernel/iommu_groups | wc -l
+35
