@@ -238,8 +238,14 @@ class NewRuntimeTableTests(unittest.TestCase):
         self.assertTrue(all(complete_edit(r["output_text"]) for r in best))
         self.assertEqual({r["tokens_out"] for r in best}, {268})
         self.assertEqual(len({r["output_sha256"] for r in best}), 1)
-        self.assertIn("In all seven runs of the best setting the reply was the same complete file (268 tokens), with the "
-                      "class renamed everywhere and `min(values)` added.", SECTION)
+        every = [r for p in sorted(NEW.glob("run-c-*.jsonl")) for r in new_counted(p.name[4:-6], "code_edit")]
+        every += new_counted("b-old-k4", "code_edit")
+        self.assertEqual(len(every), 70)
+        self.assertTrue(all(complete_edit(r["output_text"]) for r in every))
+        self.assertEqual({r["tokens_out"] for r in every}, {268})
+        self.assertEqual(len({r["output_sha256"] for r in every}), 1)
+        self.assertIn("In all 70 counted runs of the ten code-edit settings on both commits, the reply was the same complete "
+                      "file with identical tokens (268), with the class renamed everywhere and `min(values)` added.", SECTION)
         labels = [p.name[4:-6] for p in NEW.glob("run-c-*.jsonl")]
         self.assertEqual(len(labels), 9)
         speeds = [median(edit_speeds(label)) for label in labels]
@@ -301,8 +307,8 @@ class NpuHeadlineTests(unittest.TestCase):
 
     def test_it_works_line(self):
         self.assertIn("- It works: Qwen4 ran on the NPU and the processor cores, and the Radeon reported 0% busy in our "
-                      "once-per-second samples during these runs. All seven runs of the code edit returned the same "
-                      "complete file.", SECTION)
+                      "once-per-second samples during these runs. On the code edit, all 70 runs across both commits and ten "
+                      "settings returned the same complete file.", SECTION)
 
     def test_every_maker_percentage_says_the_prompts_are_unpublished(self):
         for text in (SECTION, README):
@@ -393,7 +399,8 @@ class LimitTests(unittest.TestCase):
     def test_limit_text(self):
         saved = replay("old_dense_split") - replay("default_open")
         self.assertIn(f"the re-tuned split of work between NPU and processor saves only {f2(saved)} ms", LIMIT)
-        self.assertIn(f"On the older commit it took {f2(replay('old_split_full_head', 'lm_head'))} ms of each "
+        self.assertIn(f"With the older commit's split of work and the full LM head, it took "
+                      f"{f2(replay('old_split_full_head', 'lm_head'))} ms of each "
                       f"{f2(replay('old_split_full_head'))} ms token", LIMIT)
         self.assertIn(f"{f1(replay('default_open', 'gdn_linear'))} ms for the linear-attention projections and "
                       f"{f1(replay('default_open', 'moe_routed'))} ms for the routed experts", LIMIT)
@@ -782,7 +789,8 @@ class SiteMirrorTests(unittest.TestCase):
         "tokens per second once the model started answering. We used HawgAuto's third-party runtime and measured it "
         "on our Beelink.",
         "It works: Qwen4 ran on the NPU and the processor cores, and the Radeon reported 0% busy in our "
-        "once-per-second samples during these runs. All seven runs of the code edit returned the same complete file.",
+        "once-per-second samples during these runs. On the code edit, all 70 runs across both commits and ten settings "
+        "returned the same complete file.",
         "Speed: 45.2–46.3 tok/s without speculation, 73.7 tok/s in a four-turn chat with MTP and 160.0 tok/s on the "
         "code edit with stacked speculation. That is 2–5%, 3% and 16% above the maker's published figures for those "
         "tasks; the maker does not publish the prompts behind them.",
