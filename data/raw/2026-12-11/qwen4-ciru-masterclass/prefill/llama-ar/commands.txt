@@ -1,0 +1,5 @@
+# command.txt
+./bin/llama-server -m ./models/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf --alias qwen4-tuned --offline --host 127.0.0.1 --port '<PORT>' --device Vulkan0 --gpu-layers all --fit off --ctx-size 33792 --parallel 1 --batch-size 2048 --ubatch-size 2048 --flash-attn on --cache-type-k f16 --cache-type-v f16 --load-mode mmap --lazy-mode auto --cache-ram 0 --no-mmproj --no-webui --jinja --reasoning off --temp 0.7 --top-p 0.80 --top-k 20 --min-p 0 --presence-penalty 1.5 --repeat-penalty 1.0
+
+# client-command.txt
+/usr/bin/python3 -B ./harness/stream_measure.py llama ./runs/llama-ar '<PROCESS>'

@@ -1,0 +1,27 @@
+--- c73767c2/program/shared/program/text/qwen3_8/chat.loom
++++ dc001c12/program/shared/program/text/qwen3_8/chat.loom
+@@ -669,9 +669,9 @@
+ // Advertise trained policies, not the additional accepted effort aliases.
+ func.def public @text_chat_reasoning_v2() -> (i32, i32, i32) {
+   %enabled = scalar.constant 1 : i32
+-  // Protocol bits: none=0, low=2, medium=3, xhigh=5.
+-  %efforts = scalar.constant 45 : i32
+-  %default = scalar.constant 0 : i32
++  // Protocol bits: none=0, low=2, high=4, xhigh=5 (matches Qwen4 off/low/high/xhigh, default high).
++  %efforts = scalar.constant 53 : i32
++  %default = scalar.constant 4 : i32
+   func.return %enabled, %efforts, %default : i32, i32, i32
+ }
+
+@@ -1628,7 +1628,10 @@
+   %consistent32 = scalar.extui %consistent : i1 to i32
+   %effort_error = global.load @chat_effort_error : buffer
+   func.call @require(%consistent32, %effort_error) : (i32, buffer)
+-  %thinking = scf.select %has_effort, %effort_enabled, %enabled : i1
++  // Match official Qwen4ChatEncoder.THINKING_MAPPING: (None, None) -> 'high' (thinking ON).
++  %default_thinking = scalar.constant true : i1
++  %thinking_or_default = scf.select %has_thinking, %enabled, %default_thinking : i1
++  %thinking = scf.select %has_effort, %effort_enabled, %thinking_or_default : i1
+   // Qwen4 default effort when thinking is on is 'high' (3); when off is 'off' (1).
+   %effort_on = scf.select %has_effort, %effort_option, %three64 : i64
+   %effort = scf.select %thinking, %effort_on, %one64 : i64

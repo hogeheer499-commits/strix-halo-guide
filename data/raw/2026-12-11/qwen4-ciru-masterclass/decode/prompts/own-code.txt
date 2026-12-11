@@ -1,0 +1,1 @@
+Write a Python function `merge_intervals(intervals)` that merges overlapping closed intervals and returns them sorted. Include a short docstring and no explanation outside the code.

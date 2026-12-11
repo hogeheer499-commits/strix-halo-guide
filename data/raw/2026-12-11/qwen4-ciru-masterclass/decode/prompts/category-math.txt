@@ -1,0 +1,1 @@
+Derive the closed-form ridge regression estimator for minimizing ||Xw - y||² + λ||w||² with λ > 0. Show the gradient, normal equations, and why the matrix is invertible even if the columns of X are dependent.

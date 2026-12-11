@@ -1,0 +1,2 @@
+# command.txt
+/usr/bin/python3 -I -B ./harness/grade.py ./runs/run1/answers-for-grade.jsonl

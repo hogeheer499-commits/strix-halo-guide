@@ -1,0 +1,1 @@
+Inspect ledger.mjs, report.mjs, and test-ledger.mjs. Run node --test. Fix the expense ledger and report so only positive cents count, empty input has no top category (null), ties are alphabetical, the report lines are sorted, and the unused DEBUG_MARKER is removed. Edit ledger.mjs and report.mjs only. Run node --test again and summarize the result.

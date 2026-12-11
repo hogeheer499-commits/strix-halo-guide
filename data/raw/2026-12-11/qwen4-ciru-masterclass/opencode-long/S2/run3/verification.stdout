@@ -1,0 +1,64 @@
+TAP version 13
+# Subtest: 01 policy keeps zero and validates explicit values
+ok 1 - 01 policy keeps zero and validates explicit values
+  ---
+  duration_ms: 0.880286
+  type: 'test'
+  ...
+# Subtest: 02 UTC day handles a timestamp crossing midnight
+ok 2 - 02 UTC day handles a timestamp crossing midnight
+  ---
+  duration_ms: 1.63697
+  type: 'test'
+  ...
+# Subtest: 03 quantities are exact integers
+ok 3 - 03 quantities are exact integers
+  ---
+  duration_ms: 0.176266
+  type: 'test'
+  ...
+# Subtest: 04 replay deduplicates IDs, retaining independent events for one SKU
+ok 4 - 04 replay deduplicates IDs, retaining independent events for one SKU
+  ---
+  duration_ms: 0.132981
+  type: 'test'
+  ...
+# Subtest: 05 correction resets balance, and deltas still work
+ok 5 - 05 correction resets balance, and deltas still work
+  ---
+  duration_ms: 0.133452
+  type: 'test'
+  ...
+# Subtest: 06 a later applicable window can be active
+ok 6 - 06 a later applicable window can be active
+  ---
+  duration_ms: 0.090267
+  type: 'test'
+  ...
+# Subtest: 07 low boundary is inclusive and held rows keep their units
+ok 7 - 07 low boundary is inclusive and held rows keep their units
+  ---
+  duration_ms: 3.798377
+  type: 'test'
+  ...
+# Subtest: 08 CSV quotes special SKUs and preserves ordinary ones
+ok 8 - 08 CSV quotes special SKUs and preserves ordinary ones
+  ---
+  duration_ms: 0.14301
+  type: 'test'
+  ...
+# Subtest: 09 dispatch joins the full stockroom flow
+ok 9 - 09 dispatch joins the full stockroom flow
+  ---
+  duration_ms: 0.24488
+  type: 'test'
+  ...
+1..9
+# tests 9
+# suites 0
+# pass 9
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 46.443557

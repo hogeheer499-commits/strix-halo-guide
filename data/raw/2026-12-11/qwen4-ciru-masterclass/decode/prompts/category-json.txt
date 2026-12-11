@@ -1,0 +1,1 @@
+Return a JSON cluster spec with four nodes, placement constraints, replica counts, health probes, and per-service resource limits. Use nested objects, with no extra prose.

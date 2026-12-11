@@ -1,0 +1,93 @@
+{
+  "reference": "def sack_peaks(entries):\n    total = 0\n    peak = None\n    peaks = []\n    for item in entries + [None]:\n        if item is None:\n            if peak is not None:\n                peaks.append(peak)\n            total = 0\n            peak = None\n        else:\n            total += item\n            peak = total if peak is None else max(peak, total)\n    return peaks",
+  "cases": [
+    {
+      "call": "sack_peaks",
+      "args": [
+        []
+      ],
+      "expected": []
+    },
+    {
+      "call": "sack_peaks",
+      "args": [
+        [
+          null,
+          null
+        ]
+      ],
+      "expected": []
+    },
+    {
+      "call": "sack_peaks",
+      "args": [
+        [
+          -6,
+          -3,
+          null,
+          -2,
+          1
+        ]
+      ],
+      "expected": [
+        -6,
+        -1
+      ]
+    },
+    {
+      "call": "sack_peaks",
+      "args": [
+        [
+          null,
+          3,
+          -4,
+          7,
+          null,
+          null,
+          0,
+          null
+        ]
+      ],
+      "expected": [
+        6,
+        0
+      ]
+    },
+    {
+      "call": "sack_peaks",
+      "args": [
+        [
+          5,
+          -8,
+          2,
+          null,
+          4,
+          -1,
+          9
+        ]
+      ],
+      "expected": [
+        5,
+        12
+      ]
+    },
+    {
+      "call": "sack_peaks",
+      "args": [
+        [
+          0,
+          -1,
+          null,
+          -1,
+          -1,
+          5
+        ]
+      ],
+      "expected": [
+        0,
+        3
+      ]
+    }
+  ],
+  "unchanged_args": false
+}

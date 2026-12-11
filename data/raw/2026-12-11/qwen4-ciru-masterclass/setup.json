@@ -1,0 +1,24 @@
+{
+  "window_cet": {
+    "start": "2026-12-11T00:30:18.127+01:00",
+    "last_agent_run_ended": "2026-12-11T03:22:32.541+01:00",
+    "reported_end": "03:25"
+  },
+  "hardware": {
+    "system": "Beelink GTR9 Pro",
+    "ram_gb": 128
+  },
+  "masterclass": {
+    "release": "v6.0",
+    "revision": "c73767c24778e5fc823a8f7071a034061012755b",
+    "loom": "0.3.0"
+  },
+  "llama_cpp": {
+    "build": "b13023",
+    "revision": "7258196bf",
+    "backend": "Vulkan",
+    "gguf": "Q4_K_M",
+    "model_revision": "06c1bf24"
+  },
+  "template_test_context": 65536
+}

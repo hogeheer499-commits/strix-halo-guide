@@ -1,0 +1,97 @@
+{
+  "reference": "def spare_tags(requests, stock):\n    remaining = stock.copy()\n    missing = []\n    for key in requests:\n        if remaining.get(key, 0) > 0:\n            remaining[key] -= 1\n        else:\n            missing.append(key)\n    return missing",
+  "cases": [
+    {
+      "call": "spare_tags",
+      "args": [
+        [],
+        {}
+      ],
+      "expected": []
+    },
+    {
+      "call": "spare_tags",
+      "args": [
+        [
+          "a",
+          "a",
+          "b",
+          "a"
+        ],
+        {
+          "a": 1,
+          "b": 0
+        }
+      ],
+      "expected": [
+        "a",
+        "b",
+        "a"
+      ]
+    },
+    {
+      "call": "spare_tags",
+      "args": [
+        [
+          "A",
+          "a",
+          "a"
+        ],
+        {
+          "a": 2
+        }
+      ],
+      "expected": [
+        "A"
+      ]
+    },
+    {
+      "call": "spare_tags",
+      "args": [
+        [
+          "",
+          "x",
+          ""
+        ],
+        {
+          "": 1
+        }
+      ],
+      "expected": [
+        "x",
+        ""
+      ]
+    },
+    {
+      "call": "spare_tags",
+      "args": [
+        [
+          "z",
+          "y",
+          "z"
+        ],
+        {}
+      ],
+      "expected": [
+        "z",
+        "y",
+        "z"
+      ]
+    },
+    {
+      "call": "spare_tags",
+      "args": [
+        [
+          "b",
+          "a"
+        ],
+        {
+          "a": 4,
+          "b": 1
+        }
+      ],
+      "expected": []
+    }
+  ],
+  "unchanged_args": true
+}

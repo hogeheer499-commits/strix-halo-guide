@@ -1,0 +1,8 @@
+{
+  "reference": "{\"lead\":\"Sol\",\"backup\":\"Mira\",\"note\":\"Door says \\\"pull\\\".\"}",
+  "expected": {
+    "lead": "Sol",
+    "backup": "Mira",
+    "note": "Door says \"pull\"."
+  }
+}

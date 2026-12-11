@@ -1,0 +1,19 @@
+{
+  "ran": true,
+  "version": "opencode v2.4.5",
+  "exit": 0,
+  "changed": [
+    "ledger.mjs",
+    "report.mjs"
+  ],
+  "files": [
+    "ledger.mjs",
+    "report.mjs",
+    "test-ledger.mjs"
+  ],
+  "verification_exit": 0,
+  "tests_passed": 4,
+  "client_errors": [],
+  "wall_s": 14.608777077010018,
+  "passed": true
+}

@@ -1,0 +1,14 @@
+{
+  "kind": "text",
+  "rows": 1,
+  "max_sessions": 1,
+  "context_capacity": 33024,
+  "prefill_capacity": 16384,
+  "max_tokens": 256,
+  "checkpoint_capacity": 0,
+  "draft_depth": 15,
+  "continuation_epochs": 2,
+  "prefix_cache_capacity": 0,
+  "session_cache_capacity": 0,
+  "cache_target_bytes": 0
+}

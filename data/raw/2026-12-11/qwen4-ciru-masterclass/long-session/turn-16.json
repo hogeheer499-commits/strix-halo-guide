@@ -1,0 +1,36 @@
+{
+  "01-call": {
+    "messages": [
+      {
+        "role": "system",
+        "content": "You are reviewing an English expense ledger. For each audit turn use ledger_chunk\nexactly once for the requested batch. Read the tool's rows and report the integer\ncents for the requested invoice. Return only the specified compact JSON object.\nIf asked for the opening receipt, use the receipt in the batch-01 tool result.\nThe JSON is an audit record. Never invent a field or repeat the tool call."
+      },
+      {
+        "role": "user",
+        "content": "Audit batch-16. Use ledger_chunk for batch-16. Return JSON with keys batch, invoice and cents for invoice focus-0016-Z. Also include the exact opening receipt, from the batch-01 tool message, under opening_receipt."
+      }
+    ],
+    "settings": {
+      "temperature": 0,
+      "seed": 42,
+      "max_tokens": 4096
+    }
+  },
+  "02-answer": {
+    "messages": [
+      {
+        "role": "system",
+        "content": "You are reviewing an English expense ledger. For each audit turn use ledger_chunk\nexactly once for the requested batch. Read the tool's rows and report the integer\ncents for the requested invoice. Return only the specified compact JSON object.\nIf asked for the opening receipt, use the receipt in the batch-01 tool result.\nThe JSON is an audit record. Never invent a field or repeat the tool call."
+      },
+      {
+        "role": "tool",
+        "content": "Ledger batch batch-16. Tracking receipt: RPT-698820261. Columns: invoice | cents | category | state.\nfocus-0016-Z | 519130 | corrections | posted\nIN-16-0000-259712 | -985153 | training | posted\nIN-16-0001-166155 | 98089 | repairs | held\nIN-16-0002-774698 | -699712 | courier | held\nIN-16-0003-284906 | -188713 | courier | held\nIN-16-0004-490320 | 493954 | software | review\nIN-16-0005-736847 | 653832 | equipment | review\nIN-16-0006-263892 | 464730 | training | posted\nIN-16-0007-757161 | -34432 | travel | posted\nIN-16-0008-654837 | 16653 | software | review\nIN-16-0009-473436 | 721439 | courier | review\nIN-16-0010-455880 | -713005 | courier | posted\nIN-16-0011-739930 | -128612 | training | review\nIN-16-0012-900201 | 352356 | equipment | posted\nIN-16-0013-670177 | 95624 | travel | review\nIN-16-0014-690775 | -890185 | repairs | review\nIN-16-0015-756802 | 509570 | repairs | review\nIN-16-0016-574293 | -536274 | travel | review\nIN-16-0017-991849 | -316073 | repairs | review\nIN-16-0018-874864 | 872835 | courier | held\nIN-16-0019-764538 | -133838 | repairs | review\nIN-16-0020-764630 | -701976 | training | review\nIN-16-0021-632942 | -658432 | stationery | held\nIN-16-0022-677313 | 257270 | training | review\nIN-16-0023-920780 | -786520 | training | held\nIN-16-0024-551852 | -816300 | repairs | held\nIN-16-0025-697096 | -436095 | travel | held\nIN-16-0026-338333 | -163660 | training | review\nIN-16-0027-540370 | -519739 | software | posted\nIN-16-0028-799759 | 63247 | repairs | posted\nIN-16-0029-245205 | -550893 | equipment | posted\nIN-16-0030-592541 | 277842 | equipment | posted\nIN-16-0031-493433 | -546566 | equipment | held\nIN-16-0032-210447 | -696460 | stationery | posted\nIN-16-0033-407456 | 795836 | stationery | review\nIN-16-0034-435424 | -206735 | software | held\nIN-16-0035-362487 | 132327 | repairs | posted\nIN-16-0036-628062 | -795471 | travel | posted\nIN-16-0037-429499 | -780433 | training | posted\nIN-16-0038-309016 | 416215 | repairs | posted\nIN-16-0039-817942 | 565392 | travel | review\nIN-16-0040-981757 | 529533 | repairs | review\nIN-16-0041-807533 | -612026 | software | review\nIN-16-0042-337008 | -607084 | stationery | posted\nIN-16-0043-424924 | -480873 | training | posted\nIN-16-0044-353229 | -608335 | stationery | posted\nIN-16-0045-168890 | -3627 | repairs | posted\nIN-16-0046-954028 | -308273 | software | posted\nIN-16-0047-836367 | 589083 | training | held\nIN-16-0048-213742 | -812508 | stationery | held\nIN-16-0049-296598 | 834696 | stationery | review\nIN-16-0050-390833 | 476211 | travel | review\nIN-16-0051-252121 | 384098 | courier | posted\nIN-16-0052-393039 | -304466 | courier | review\nIN-16-0053-767680 | 997158 | equipment | review\nIN-16-0054-331276 | 525769 | stationery | posted\nIN-16-0055-208258 | -427766 | equipment | held\nIN-16-0056-218307 | -754774 | software | held\nIN-16-0057-250710 | 280603 | repairs | posted\nIN-16-0058-576008 | -19661 | training | posted\nIN-16-0059-657868 | 578456 | courier | posted\nEnd of ledger batch. audit audit audit audit audit audit audit audit audit audit audit audit audit audit audit audit audit"
+      }
+    ],
+    "settings": {
+      "temperature": 0,
+      "seed": 42,
+      "max_tokens": 4096
+    }
+  }
+}

@@ -1143,7 +1143,7 @@ In the same report, `CiruHaloUltra` retrieved an exact code at 31,994 prompt tok
 
 #### Ciru MASTERCLASS
 
-**Ciru MASTERCLASS v6.0** ([`ciruai/Qwen4-35B-A3B-Ciru-MASTERCLASS`](https://huggingface.co/ciruai/Qwen4-35B-A3B-Ciru-MASTERCLASS/tree/dc001c12c613709035cf9ea5185a0a2a48781c21)) is a Qwen4-35B-A3B release by Ciru.ai (`@ciruai`), published on Hugging Face on December 9, 2026 and tuned for Strix Halo. Ciru packages the model for HRX/Loom and gives setup instructions for Loom 0.3.0 on Linux ([`hrx-loom` 0.3.0](https://pypi.org/project/hrx-loom/0.3.0/)). The release includes both DFlash2 and MTP draft models. We have not measured it on our Beelink yet, so everything below is the maker's claim, not our result.
+**Ciru MASTERCLASS v6.0** ([`ciruai/Qwen4-35B-A3B-Ciru-MASTERCLASS`](https://huggingface.co/ciruai/Qwen4-35B-A3B-Ciru-MASTERCLASS/tree/dc001c12c613709035cf9ea5185a0a2a48781c21)) is a Qwen4-35B-A3B release by Ciru.ai (`@ciruai`), published on Hugging Face on December 9, 2026 and tuned for Strix Halo. Ciru packages the model for HRX/Loom and gives setup instructions for Loom 0.3.0 on Linux ([`hrx-loom` 0.3.0](https://pypi.org/project/hrx-loom/0.3.0/)). The release includes both DFlash2 and MTP draft models. The maker's claims come first. Our own measurements on the Beelink, from December 11, follow under "Measured on our Beelink".
 
 What the maker reports ([model card](https://huggingface.co/ciruai/Qwen4-35B-A3B-Ciru-MASTERCLASS/blob/dc001c12c613709035cf9ea5185a0a2a48781c21/README.md) · [`v60-dflash2-sozo.json`](https://huggingface.co/ciruai/Qwen4-35B-A3B-Ciru-MASTERCLASS/blob/dc001c12c613709035cf9ea5185a0a2a48781c21/benchmarks/v60-dflash2-sozo.json)):
 
@@ -1157,6 +1157,59 @@ What the maker's own files show about that claim:
 - The model card and benchmark file describe the six tasks but omit the prompt text needed to repeat them word for word.
 
 These figures come from a different runtime, quantization and prompt set than our `llama.cpp` tables, so they are not a like-for-like comparison with our numbers.
+
+**Measured on our Beelink (December 11).** We ran MASTERCLASS v6.0 (revision `c73767c2`) with Loom 0.3.0 on the same 128 GB Beelink GTR9 Pro as the rest of this guide, on December 11, 2026 between 00:30 and 03:25 CET. Because this machine is shared, we capped Loom's memory pool at 24 GB instead of the 110 GB in the maker's README (26 GB for one MTP run, 42 GB for one run with the maker's eight-row preset). The comparison is our published `llama.cpp` recipe on the same machine: build `b13023` on Vulkan, ggml-org `Q4_K_M` with MTP draft depth 2. Ciru's package uses a different quantization and a different runtime, so this compares two complete setups, not two engines on the same file.
+
+*Reading a fresh prompt.* The same English text at three lengths, nothing cached, one request at a time. Speed is prompt tokens divided by the time to the first output token; each cell is the median of three requests.
+
+| Setup | 2,049 tokens | 8,192 tokens | 32,768 tokens | Wait at 32,768 |
+|---|---:|---:|---:|---:|
+| Ciru, DFlash2 preset | 3,418.4 tok/s | 3,561.4 | 3,594.8 | 9.1 s |
+| Ciru, MTP-3 preset | 3,275.3 | 3,408.9 | 3,470.2 | 9.4 s |
+| `llama.cpp` recipe, MTP depth 2 | 1,141.7 | 1,176.8 | 999.7 | 32.8 s |
+| `llama.cpp`, no draft | 1,231.6 | 1,279.6 | 1,081.4 | 30.3 s |
+
+At 32,768 tokens Ciru started answering 3.6 times sooner than our recipe. The maker's own DFlash2 sweep lists 3,898.7 tok/s at this length after a cooldown and a median of 3,634.0 over three warm rounds, with his text and his eight-row preset. With that preset and a 42 GB pool we measured 3,683.2.
+
+*Writing.* Five prompts of our own in the maker's categories (his prompts are not published), 256 output tokens, temperature 0, thinking off, one request at a time. Decode tok/s after the first token, median of three runs.
+
+| Prompt | Ciru, no draft | Ciru, MTP-3 | Ciru, DFlash2 | `llama.cpp`, MTP depth 2 | `llama.cpp`, MTP depth 4 | Maker, DFlash2 (his prompts) |
+|---|---:|---:|---:|---:|---:|---:|
+| Code (Dijkstra) | 77.82 | 143.80 | 165.77 | 76.09 | 78.02 | 172.19 |
+| Math (ridge derivation) | 77.63 | 170.06 | 226.42 | 85.94 | 98.36 | 215.51 |
+| JSON (cluster spec) | 77.84 | 162.64 | 172.47 | 83.68 | 90.55 | 178.47 |
+| Prose (technical essay) | 77.86 | 111.07 | 99.98 | 61.73 | 56.29 | 131.66 |
+| Refactor (rate limiter) | 77.53 | 140.14 | 142.56 | 77.25 | 82.03 | 290.15 |
+| Pooled | 77.73 | 142.31 | 150.33 | 75.87 | 78.12 | 185.16 (six prompts) |
+
+DFlash2 wrote about twice as fast as our recipe on these prompts and stayed below the maker's pooled figure. Code, math and JSON came close to his numbers; prose and the refactor did not. The refactor figure depends on how much of the file returns unchanged: when we asked for one narrow edit and the rest verbatim, the same setup reached 305.91 tok/s.
+
+With the model card's default sampling (temperature 1.0, top-p 0.95, top-k 20, fixed seed) over eight prompts, DFlash2 wrote 135.93 tok/s, Ciru without drafting 77.24, and our recipe 69.95 (69.47 at draft depth 4). The maker reports 170.78 on his prompts.
+
+*Is the output the same as without drafting?* With one request at a time, yes in every case we checked. At temperature 0 the visible text matched Ciru without drafting in 15 of 15 runs for MTP-3 and 15 of 15 for DFlash2; at temperature 1.0 with the same seed, DFlash2 matched in 24 of 24. Loom's API returns no token IDs, so we compared the text, not the tokens. With four requests at once this did not hold: the text differed from the same prompt run alone in 12 of 12 cases.
+
+*Four requests at once.* 201.56 tok/s in total with four rows (the maker lists 201.68), or 50 to 63 tok/s per stream. With the maker's eight-row preset we measured 197.99.
+
+*Quality and a coding agent.* On our 40 short graded tasks, DFlash2 passed 25 of 40 with thinking off, with every answer identical across two fresh server starts. Arithmetic scored 0 of 8, mostly on our number-only output format. OpenCode 2.4.5 completed a two-file JavaScript repair in 3 of 3 runs, and tool calls worked.
+
+*Does it loop in an agent?* On December 10 the maker changed the chat template so that thinking is on unless a client turns it off, "to prevent non-thinking agent loops" ([commit `dc001c12`](https://huggingface.co/ciruai/Qwen4-35B-A3B-Ciru-MASTERCLASS/commit/dc001c12c613709035cf9ea5185a0a2a48781c21)). We ran a longer OpenCode task (eight regressions in eight files, nine tests, 24 to 28 agent steps per run) three times in each of four settings: old and new template, thinking setting left out or explicitly off.
+
+| Template | Thinking setting in the request | Runs passing 9 of 9 tests | Median run time |
+|---|---|---:|---:|
+| Before the change (`c73767c2`) | left out | 3 of 3 | 24.6 s |
+| Before the change | off | 3 of 3 | 25.1 s |
+| After the change (`dc001c12`) | left out, so thinking is on | 3 of 3 | 53.6 s |
+| After the change | off | 3 of 3 | 25.9 s |
+
+No run looped, with either template. So we could not reproduce the loop, and we cannot say whether the change prevents it. Our requests set temperature 0, which leaves out one part of the condition the commit describes. With the new default the same task took about twice as long, and the 40 tasks scored 27 of 40 instead of 25 at about 3.3 to 3.7 times the total API response time. In a separate 16-turn session that grew to 61,440 input tokens, all 16 short answers were correct.
+
+One thing to know if you use OpenCode: it sends background requests to summarize the conversation, and Loom refused 29 of 30 of those with HTTP 409 because the session already had a request running. The runs still finished.
+
+*What it costs.* The package is 42.9 GB against 32.9 GB for the ggml-org `Q4_K_M` files. Loom 0.3.0 was released on November 21, 2026, and the MASTERCLASS package got two releases (v5.7 and v6.0) and a chat template fix on December 9 and 10. The recipes earlier in this guide are unchanged.
+
+*What we did not test.* The maker's own prompts (not published), 32 requests at once, thinking-on decode throughput, prompts longer than 65,536 tokens, image input, and agent sessions that run for hours. During prompt reading our GPU clock was lower than in the maker's rows (about 2,373 MHz against his 2,770 to 2,877), with a power limit active; how much of the remaining gap that explains is unproven.
+
+Raw runs, exact commands, prompts and outputs: [`data/raw/2026-12-11/qwen4-ciru-masterclass/`](data/raw/2026-12-11/qwen4-ciru-masterclass/README.md). Credit to Ciru.ai for the package, RadixArk for the DFlash2 drafter and AMD's HRX/Loom team for the runtime.
 
 #### What Qwen4 can actually build unattended — Box Wrench (`@boxwrenchx`)
 

@@ -1,0 +1,37 @@
+{
+  "exit": 0,
+  "version": "opencode v2.4.5",
+  "changed": [
+    "policy.mjs",
+    "clock.mjs",
+    "quantity.mjs",
+    "events.mjs",
+    "ledger.mjs",
+    "holds.mjs",
+    "summary.mjs",
+    "report.mjs"
+  ],
+  "files": [
+    "README.md",
+    "clock.mjs",
+    "events.mjs",
+    "holds.mjs",
+    "ledger.mjs",
+    "policy.mjs",
+    "quantity.mjs",
+    "report.mjs",
+    "stock.test.mjs",
+    "summary.mjs"
+  ],
+  "valid_layout": true,
+  "tests": {
+    "exit": 0,
+    "tests": 9,
+    "pass": 9,
+    "fail": 0
+  },
+  "wall_s": 24.28116339999542,
+  "client_errors": [],
+  "requests": 27,
+  "passed": true
+}

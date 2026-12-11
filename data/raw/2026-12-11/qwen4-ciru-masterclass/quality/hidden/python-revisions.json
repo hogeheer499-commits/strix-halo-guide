@@ -1,0 +1,143 @@
+{
+  "reference": "def active_cards(changes):\n    chosen = {}\n    for key, revision, live in changes:\n        if key not in chosen or revision >= chosen[key][0]:\n            chosen[key] = (revision, live)\n    return [key for key, (_, live) in chosen.items() if live]",
+  "cases": [
+    {
+      "call": "active_cards",
+      "args": [
+        []
+      ],
+      "expected": []
+    },
+    {
+      "call": "active_cards",
+      "args": [
+        [
+          [
+            "a",
+            5,
+            false
+          ],
+          [
+            "a",
+            1,
+            true
+          ]
+        ]
+      ],
+      "expected": []
+    },
+    {
+      "call": "active_cards",
+      "args": [
+        [
+          [
+            "z",
+            1,
+            false
+          ],
+          [
+            "a",
+            1,
+            true
+          ],
+          [
+            "z",
+            2,
+            true
+          ]
+        ]
+      ],
+      "expected": [
+        "z",
+        "a"
+      ]
+    },
+    {
+      "call": "active_cards",
+      "args": [
+        [
+          [
+            "k",
+            0,
+            true
+          ],
+          [
+            "k",
+            0,
+            false
+          ],
+          [
+            "b",
+            -2,
+            true
+          ]
+        ]
+      ],
+      "expected": [
+        "b"
+      ]
+    },
+    {
+      "call": "active_cards",
+      "args": [
+        [
+          [
+            "",
+            1,
+            false
+          ],
+          [
+            "x",
+            -5,
+            false
+          ],
+          [
+            "x",
+            -5,
+            true
+          ],
+          [
+            "",
+            1,
+            true
+          ]
+        ]
+      ],
+      "expected": [
+        "",
+        "x"
+      ]
+    },
+    {
+      "call": "active_cards",
+      "args": [
+        [
+          [
+            "p",
+            5,
+            true
+          ],
+          [
+            "q",
+            2,
+            true
+          ],
+          [
+            "p",
+            3,
+            false
+          ],
+          [
+            "q",
+            8,
+            false
+          ]
+        ]
+      ],
+      "expected": [
+        "p"
+      ]
+    }
+  ],
+  "unchanged_args": false
+}

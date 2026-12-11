@@ -22,7 +22,7 @@ SECTION = PAGE.split("## MTP draft depth\n", 1)[1].split("\n## ", 1)[0]
 RECIPE = SECTION.split("### Code recipe with draft depth 4\n", 1)[1]
 DEC9 = PAGE.split("## December 9: new MTP weights, old against new\n", 1)[1].split("\n## ", 1)[0]
 DEC9_TRY = DEC9.split("### Try the new MTP file with the Q4 recipe\n", 1)[1]
-CIRU = PAGE.split("#### Ciru MASTERCLASS\n", 1)[1].split("\n#### ", 1)[0]
+CIRU = PAGE.split("#### Ciru MASTERCLASS\n", 1)[1].split("**Measured on our Beelink", 1)[0]
 OLD_DRAFT = "qwen4-35b-a3b-gguf/mtp-Qwen4-35B-A3B-Q8_0.gguf"
 NEW_DRAFT = "qwen4-mtp-a13293c9/mtp-Qwen4-35B-A3B-Q8_0.gguf"
 DEPTHS = {"new": (2, 3, 4, 5, 7), "old": (2, 4)}
@@ -377,7 +377,9 @@ class ReadmeStartLineTests(unittest.TestCase):
         first = block.split("\n", 1)[0]
         self.assertEqual(first, "**New, December 10:** [Qwen4 on the NPU](QWEN4_STRIX_HALO.md#qwen4-on-the-npu-december-10)"
                                 " · [deeper MTP drafts for code](QWEN4_STRIX_HALO.md#mtp-draft-depth)"
-                                f" · [Compare your Qwen4 results]({DISCUSSION})")
+                                f" · [Compare your Qwen4 results]({DISCUSSION})"
+                                " · [Ciru MASTERCLASS measured on our Beelink (December 11)]"
+                                "(QWEN4_STRIX_HALO.md#ciru-masterclass)")
         self.assertTrue(block.split("\n\n", 2)[1].startswith("**128 GB + Ubuntu 24.04?**"))
 
 
@@ -398,7 +400,7 @@ class CiruMasterclassTests(unittest.TestCase):
         self.assertNotIn("It does not run in stock", CIRU)
         self.assertIn('"100% 0-ULP lossless"', CIRU)
 
-    def test_narrower_parity_and_no_own_numbers(self):
+    def test_narrower_maker_parity(self):
         self.assertIn("at MTP draft depth 3 (4 of 4 prompts) and no match at depths 4 and 5 (0 of 4 each)", CIRU)
         self.assertEqual(CIRU_PARITY_1207, {3: "4/4", 4: "0/4", 5: "0/4"})
         self.assertEqual(len(CIRU_V60_MATCHES), 2)
@@ -409,7 +411,7 @@ class CiruMasterclassTests(unittest.TestCase):
                       "separate results for MTP at depths 4 and 5.", CIRU)
         # The maker's prompts are not public: said next to the comparison.
         self.assertIn("describe the six tasks but omit the prompt text needed to repeat them word for word", CIRU)
-        self.assertIn("We have not measured it on our Beelink yet", CIRU)
+        self.assertIn("The maker's claims come first.", CIRU)
         allowed = {f"{v:.2f}" for v in list(CIRU_POOLED.values()) + list(CIRU_DFLASH.values())}
         numbers = set(re.findall(r"\b\d+\.\d+\b", re.sub(r"\d+\.\d+\.\d+", "", CIRU))) - {"6.0"}
         self.assertTrue(numbers <= allowed, numbers - allowed)

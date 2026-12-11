@@ -1,0 +1,80 @@
+{
+  "reference": "\"\"\"Cutting desk, dimensions in millimeters.\"\"\"\n\nKERF_MM = 2\n\n\ndef cut_count(length, piece):\n    return (length + KERF_MM) // (piece + KERF_MM)\n\n\ndef plan(lengths, piece):\n    return [cut_count(length, piece) for length in lengths]",
+  "prefix": "\"\"\"Cutting desk, dimensions in millimeters.\"\"\"\n\nKERF_MM = 2\n\n\ndef cut_count(length, piece):\n",
+  "suffix": "\n\n\ndef plan(lengths, piece):\n    return [cut_count(length, piece) for length in lengths]",
+  "original": "\"\"\"Cutting desk, dimensions in millimeters.\"\"\"\n\nKERF_MM = 2\n\n\ndef cut_count(length, piece):\n    return length // piece\n\n\ndef plan(lengths, piece):\n    return [cut_count(length, piece) for length in lengths]",
+  "cases": [
+    {
+      "call": "cut_count",
+      "args": [
+        0,
+        5
+      ],
+      "expected": 0
+    },
+    {
+      "call": "cut_count",
+      "args": [
+        4,
+        5
+      ],
+      "expected": 0
+    },
+    {
+      "call": "cut_count",
+      "args": [
+        5,
+        5
+      ],
+      "expected": 1
+    },
+    {
+      "call": "cut_count",
+      "args": [
+        10,
+        5
+      ],
+      "expected": 1
+    },
+    {
+      "call": "cut_count",
+      "args": [
+        12,
+        5
+      ],
+      "expected": 2
+    },
+    {
+      "call": "cut_count",
+      "args": [
+        24,
+        5
+      ],
+      "expected": 3
+    },
+    {
+      "call": "cut_count",
+      "args": [
+        4,
+        1
+      ],
+      "expected": 2
+    },
+    {
+      "call": "plan",
+      "args": [
+        [
+          5,
+          11,
+          12
+        ],
+        5
+      ],
+      "expected": [
+        1,
+        1,
+        2
+      ]
+    }
+  ]
+}

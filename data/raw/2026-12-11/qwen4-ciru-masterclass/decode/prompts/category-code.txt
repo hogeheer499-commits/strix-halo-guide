@@ -1,0 +1,1 @@
+Implement Dijkstra's shortest paths in Python with heapq for a weighted adjacency list. Return distances and show one small worked example.

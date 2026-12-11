@@ -1,0 +1,27 @@
+[
+  {
+    "id": "dc001c12c613709035cf9ea5185a0a2a48781c21",
+    "date": "2026-12-10T14:25:23.000Z",
+    "title": "Fix chat.loom default reasoning_effort to official Qwen4 high (thinking ON) to prevent non-thinking agent loops"
+  },
+  {
+    "id": "c73767c24778e5fc823a8f7071a034061012755b",
+    "date": "2026-12-09T20:11:31.000Z",
+    "title": "Add Cinderblade (Strix Halo Toolbox Discord) and AMD Rama prefill/decode credits to README, NOTICE, and SHA256SUMS"
+  },
+  {
+    "id": "ae2fe8a1b6e7ee24f35012f83228343ef0ab40df",
+    "date": "2026-12-09T20:11:19.000Z",
+    "title": "Release Ciru MASTERCLASS v6.0: Hybrid Q4_K Burst-Gated B=16 DFlash2, Logistic Dinkelbach, 98K shortlist G4 head, and 0-ULP M=1..16 parity"
+  },
+  {
+    "id": "a79337b0bdd55b7185ce0f00a32628e1c5183f94",
+    "date": "2026-12-09T11:33:56.000Z",
+    "title": "Clarify README: all 201 core tensors are pure Wave32 G4 (no G3)"
+  },
+  {
+    "id": "21aa0c7dce726ff52bdff84ca32abb254bbd627e",
+    "date": "2026-12-09T11:32:01.000Z",
+    "title": "Release Ciru MASTERCLASS v5.7: fix LDLQ transpose bug, per-expert MoE gate_up, and clean lm_head"
+  }
+]

@@ -1,0 +1,1 @@
+Write a technical essay of 220 words on Walsh-Hadamard transforms in post-training quantization. Explain outlier smoothing, calibration, deployment cost, and a limitation of the technique.

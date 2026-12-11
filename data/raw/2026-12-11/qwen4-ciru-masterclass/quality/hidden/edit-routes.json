@@ -1,0 +1,81 @@
+{
+  "reference": "\"\"\"Compact labels for the route board.\"\"\"\n\nSEP = ' / '\n\n\ndef route_pair(parts):\n    return SEP.join([part for part in parts if part != ''][:2])\n\n\ndef route_card(parts):\n    return '<' + route_pair(parts) + '>'",
+  "prefix": "\"\"\"Compact labels for the route board.\"\"\"\n\nSEP = ' / '\n\n\ndef route_pair(parts):\n",
+  "suffix": "\n\n\ndef route_card(parts):\n    return '<' + route_pair(parts) + '>'",
+  "original": "\"\"\"Compact labels for the route board.\"\"\"\n\nSEP = ' / '\n\n\ndef route_pair(parts):\n    return SEP.join(parts[:2])\n\n\ndef route_card(parts):\n    return '<' + route_pair(parts) + '>'",
+  "cases": [
+    {
+      "call": "route_pair",
+      "args": [
+        []
+      ],
+      "expected": ""
+    },
+    {
+      "call": "route_pair",
+      "args": [
+        [
+          "",
+          ""
+        ]
+      ],
+      "expected": ""
+    },
+    {
+      "call": "route_pair",
+      "args": [
+        [
+          "",
+          "up",
+          "",
+          "down",
+          "tail"
+        ]
+      ],
+      "expected": "up / down"
+    },
+    {
+      "call": "route_pair",
+      "args": [
+        [
+          " ",
+          "x"
+        ]
+      ],
+      "expected": "  / x"
+    },
+    {
+      "call": "route_pair",
+      "args": [
+        [
+          "a",
+          "",
+          "a",
+          "b"
+        ]
+      ],
+      "expected": "a / a"
+    },
+    {
+      "call": "route_pair",
+      "args": [
+        [
+          "",
+          "a"
+        ]
+      ],
+      "expected": "a"
+    },
+    {
+      "call": "route_card",
+      "args": [
+        [
+          "",
+          "B",
+          "C"
+        ]
+      ],
+      "expected": "<B / C>"
+    }
+  ]
+}

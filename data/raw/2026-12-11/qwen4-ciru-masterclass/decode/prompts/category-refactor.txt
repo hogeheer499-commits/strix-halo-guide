@@ -1,0 +1,32 @@
+Refactor this Python TokenBucketLimiter. Inject the clock, separate the refill calculation from admission, and retain the public API and behavior. Return the complete class and tests. Include a clock fake so the tests can run without waiting.
+
+```python
+import time
+
+class TokenBucketLimiter:
+    def __init__(self, capacity, rate):
+        self.capacity = float(capacity)
+        self.rate = float(rate)
+        self.tokens = self.capacity
+        self.last = time.monotonic()
+
+    def allow(self, cost=1.0):
+        now = time.monotonic()
+        elapsed = max(0.0, now - self.last)
+        self.last = now
+        self.tokens = min(self.capacity, self.tokens + elapsed * self.rate)
+        if self.tokens < cost:
+            return False
+        self.tokens -= cost
+        return True
+
+    def retry_after(self, cost=1.0):
+        now = time.monotonic()
+        elapsed = max(0.0, now - self.last)
+        available = min(self.capacity, self.tokens + elapsed * self.rate)
+        if available >= cost:
+            return 0.0
+        if self.rate <= 0.0:
+            return float("inf")
+        return (cost - available) / self.rate
+```

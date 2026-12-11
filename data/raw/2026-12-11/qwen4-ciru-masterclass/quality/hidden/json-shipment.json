@@ -1,0 +1,11 @@
+{
+  "reference": "{\"bay\":\"C7\",\"seal\":\"0041\",\"shipped\":[\"Fern\",\"Pine\"]}",
+  "expected": {
+    "bay": "C7",
+    "seal": "0041",
+    "shipped": [
+      "Fern",
+      "Pine"
+    ]
+  }
+}

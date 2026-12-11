@@ -1,0 +1,138 @@
+{
+  "reference": "def valve_pick(readings, target):\n    best = None\n    label = None\n    for name, pressure, enabled in readings:\n        rank = (abs(pressure - target), pressure)\n        if enabled and (best is None or rank < best):\n            best, label = rank, name\n    return label",
+  "cases": [
+    {
+      "call": "valve_pick",
+      "args": [
+        [],
+        5
+      ],
+      "expected": null
+    },
+    {
+      "call": "valve_pick",
+      "args": [
+        [
+          [
+            "bad",
+            10,
+            false
+          ]
+        ],
+        10
+      ],
+      "expected": null
+    },
+    {
+      "call": "valve_pick",
+      "args": [
+        [
+          [
+            "high",
+            7,
+            true
+          ],
+          [
+            "lo",
+            3,
+            true
+          ]
+        ],
+        5
+      ],
+      "expected": "lo"
+    },
+    {
+      "call": "valve_pick",
+      "args": [
+        [
+          [
+            "z",
+            2,
+            true
+          ],
+          [
+            "a",
+            2,
+            true
+          ],
+          [
+            "ideal",
+            4,
+            false
+          ]
+        ],
+        3
+      ],
+      "expected": "z"
+    },
+    {
+      "call": "valve_pick",
+      "args": [
+        [
+          [
+            "",
+            -4,
+            true
+          ],
+          [
+            "other",
+            -9,
+            true
+          ]
+        ],
+        -6
+      ],
+      "expected": ""
+    },
+    {
+      "call": "valve_pick",
+      "args": [
+        [
+          [
+            "a",
+            5,
+            true
+          ],
+          [
+            "b",
+            2,
+            true
+          ],
+          [
+            "c",
+            4,
+            true
+          ]
+        ],
+        3
+      ],
+      "expected": "b"
+    },
+    {
+      "call": "valve_pick",
+      "args": [
+        [
+          [
+            "off",
+            0,
+            false
+          ],
+          [
+            "far",
+            15,
+            true
+          ],
+          [
+            "exact",
+            0,
+            true
+          ]
+        ],
+        0
+      ],
+      "expected": "exact"
+    }
+  ],
+  "unchanged_args": false
+}

@@ -1,0 +1,23 @@
+{
+  "tool_calls": [
+    {
+      "index": 0,
+      "id": "call_12_0",
+      "type": "function",
+      "function": {
+        "name": "lookup_capital",
+        "arguments": "{\"country\":\"France\"}"
+      }
+    }
+  ],
+  "text": "",
+  "finish_reason": "tool_calls",
+  "usage": {
+    "prompt_tokens": 178,
+    "completion_tokens": 32,
+    "total_tokens": 210,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    }
+  }
+}

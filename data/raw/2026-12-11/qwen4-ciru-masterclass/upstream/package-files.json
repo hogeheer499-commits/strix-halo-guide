@@ -1,0 +1,722 @@
+{
+  "masterclass": [
+    {
+      "path": ".gitattributes",
+      "size": 1950
+    },
+    {
+      "path": ".loom-fetch.lock",
+      "size": 0
+    },
+    {
+      "path": "LICENSE",
+      "size": 11544
+    },
+    {
+      "path": "LICENSE-Loom",
+      "size": 1078
+    },
+    {
+      "path": "NOTICE.md",
+      "size": 3255
+    },
+    {
+      "path": "README.md",
+      "size": 18072
+    },
+    {
+      "path": "SHA256SUMS",
+      "size": 17585
+    },
+    {
+      "path": "assets/masterclass-v5.2.jpg",
+      "size": 146320
+    },
+    {
+      "path": "assets/masterclass-v6.png",
+      "size": 54225
+    },
+    {
+      "path": "benchmarks/fast102-and-context.json",
+      "size": 9311
+    },
+    {
+      "path": "benchmarks/humaneval-sweep.json",
+      "size": 3324
+    },
+    {
+      "path": "benchmarks/mtp-1207-sozo.json",
+      "size": 7168
+    },
+    {
+      "path": "benchmarks/v57-upgrade-sozo-ciru.json",
+      "size": 6280
+    },
+    {
+      "path": "benchmarks/v60-dflash2-sozo.json",
+      "size": 5729
+    },
+    {
+      "path": "llm_config.json",
+      "size": 8145
+    },
+    {
+      "path": "model.json",
+      "size": 30445
+    },
+    {
+      "path": "model.json.lock",
+      "size": 27613
+    },
+    {
+      "path": "parameter/dflash2-qwen4-q4_k.gguf",
+      "size": 299329408
+    },
+    {
+      "path": "parameter/mmproj-Qwen4-35B-A3B-BF16.gguf",
+      "size": 902822368
+    },
+    {
+      "path": "parameter/mtp-foundry-g4.gguf",
+      "size": 1015483776
+    },
+    {
+      "path": "parameter/ple-00002-of-00002.gguf",
+      "size": 21760487520
+    },
+    {
+      "path": "parameter/winner-v5e-core-00001-of-00002.gguf",
+      "size": 18883861088
+    },
+    {
+      "path": "program/attention.loom",
+      "size": 2437
+    },
+    {
+      "path": "program/config.loom",
+      "size": 7446
+    },
+    {
+      "path": "program/dflash_propose.loom",
+      "size": 25706
+    },
+    {
+      "path": "program/dflash_propose_q4k.loom",
+      "size": 25150
+    },
+    {
+      "path": "program/dflash_warm.loom",
+      "size": 6989
+    },
+    {
+      "path": "program/dflash_weights.loom",
+      "size": 432
+    },
+    {
+      "path": "program/dispatch/capture.loom",
+      "size": 5494
+    },
+    {
+      "path": "program/dispatch/embedding.loom",
+      "size": 644
+    },
+    {
+      "path": "program/dispatch/experts.loom",
+      "size": 36019
+    },
+    {
+      "path": "program/dispatch/gdn.loom",
+      "size": 21728
+    },
+    {
+      "path": "program/dispatch/gdn_fusion.loom",
+      "size": 2473
+    },
+    {
+      "path": "program/dispatch/hyperconnection.loom",
+      "size": 25852
+    },
+    {
+      "path": "program/dispatch/ple_consumer.loom",
+      "size": 2671
+    },
+    {
+      "path": "program/dispatch/ple_hash.loom",
+      "size": 1942
+    },
+    {
+      "path": "program/dispatch/ple_lookup.loom",
+      "size": 679
+    },
+    {
+      "path": "program/dispatch/projection.loom",
+      "size": 22320
+    },
+    {
+      "path": "program/dispatch/qsa_split_attention.loom",
+      "size": 6312
+    },
+    {
+      "path": "program/dispatch/routing.loom",
+      "size": 10620
+    },
+    {
+      "path": "program/dispatch/vision.loom",
+      "size": 19445
+    },
+    {
+      "path": "program/dispatch/weights_prepare.loom",
+      "size": 1413
+    },
+    {
+      "path": "program/epoch.loom",
+      "size": 28722
+    },
+    {
+      "path": "program/ffn.loom",
+      "size": 3840
+    },
+    {
+      "path": "program/head.loom",
+      "size": 63100
+    },
+    {
+      "path": "program/identity.loom",
+      "size": 258
+    },
+    {
+      "path": "program/kernel/dflash_attn_lds.loom",
+      "size": 27739
+    },
+    {
+      "path": "program/kernel/dflash_ops.loom",
+      "size": 62916
+    },
+    {
+      "path": "program/kernel/dflash_q4k.loom",
+      "size": 27011
+    },
+    {
+      "path": "program/kernel/dflash_selector.loom",
+      "size": 50609
+    },
+    {
+      "path": "program/kernel/draft_vocab.loom",
+      "size": 18373
+    },
+    {
+      "path": "program/kernel/embedding.loom",
+      "size": 10157
+    },
+    {
+      "path": "program/kernel/experts.loom",
+      "size": 38074
+    },
+    {
+      "path": "program/kernel/f32_projection.loom",
+      "size": 38077
+    },
+    {
+      "path": "program/kernel/g4_gdn_fusion.loom",
+      "size": 16554
+    },
+    {
+      "path": "program/kernel/g4g3_vperm_tier.loom",
+      "size": 451269
+    },
+    {
+      "path": "program/kernel/gdn.loom",
+      "size": 26376
+    },
+    {
+      "path": "program/kernel/gdn_beta_alpha_q8.loom",
+      "size": 8781
+    },
+    {
+      "path": "program/kernel/gdn_commit_fused.loom",
+      "size": 64750
+    },
+    {
+      "path": "program/kernel/gdn_decode.loom",
+      "size": 108233
+    },
+    {
+      "path": "program/kernel/gdn_fusion.loom",
+      "size": 31200
+    },
+    {
+      "path": "program/kernel/gdn_window.loom",
+      "size": 127342
+    },
+    {
+      "path": "program/kernel/head_q6_k.loom",
+      "size": 82734
+    },
+    {
+      "path": "program/kernel/hyperconnection.loom",
+      "size": 314424
+    },
+    {
+      "path": "program/kernel/hyperconnection_matrix.loom",
+      "size": 162164
+    },
+    {
+      "path": "program/kernel/hyperconnection_s4.loom",
+      "size": 10361
+    },
+    {
+      "path": "program/kernel/iq4nl_h32_attn.loom",
+      "size": 63575
+    },
+    {
+      "path": "program/kernel/last_layer.loom",
+      "size": 12889
+    },
+    {
+      "path": "program/kernel/lookup.loom",
+      "size": 22536
+    },
+    {
+      "path": "program/kernel/lookup_cohort.loom",
+      "size": 30527
+    },
+    {
+      "path": "program/kernel/mtp.loom",
+      "size": 24771
+    },
+    {
+      "path": "program/kernel/mtp_compact_head.loom",
+      "size": 138192
+    },
+    {
+      "path": "program/kernel/mtp_matrix.loom",
+      "size": 8884
+    },
+    {
+      "path": "program/kernel/mtp_state.loom",
+      "size": 16143
+    },
+    {
+      "path": "program/kernel/pages.loom",
+      "size": 12067
+    },
+    {
+      "path": "program/kernel/ple_cache.loom",
+      "size": 9937
+    },
+    {
+      "path": "program/kernel/ple_cache_lookup.loom",
+      "size": 4276
+    },
+    {
+      "path": "program/kernel/ple_consumer.loom",
+      "size": 30877
+    },
+    {
+      "path": "program/kernel/ple_hash.loom",
+      "size": 18521
+    },
+    {
+      "path": "program/kernel/ple_lookup.loom",
+      "size": 3831
+    },
+    {
+      "path": "program/kernel/projection.loom",
+      "size": 40530
+    },
+    {
+      "path": "program/kernel/projection_qkv.loom",
+      "size": 33300
+    },
+    {
+      "path": "program/kernel/q8.loom",
+      "size": 19372
+    },
+    {
+      "path": "program/kernel/q8_decode_sk8.loom",
+      "size": 103204
+    },
+    {
+      "path": "program/kernel/q8_matrix.loom",
+      "size": 20927
+    },
+    {
+      "path": "program/kernel/q8_matrix_pfmoe.loom",
+      "size": 26442
+    },
+    {
+      "path": "program/kernel/q8_projection.loom",
+      "size": 22715
+    },
+    {
+      "path": "program/kernel/qsa_attention.loom",
+      "size": 11611
+    },
+    {
+      "path": "program/kernel/qsa_attention_decode.loom",
+      "size": 95221
+    },
+    {
+      "path": "program/kernel/qsa_fused_qkv.loom",
+      "size": 38775
+    },
+    {
+      "path": "program/kernel/qsa_indexer.loom",
+      "size": 79384
+    },
+    {
+      "path": "program/kernel/qsa_rotary.loom",
+      "size": 4011
+    },
+    {
+      "path": "program/kernel/qsa_score_fused.loom",
+      "size": 177956
+    },
+    {
+      "path": "program/kernel/qsa_score_tiled.loom",
+      "size": 89282
+    },
+    {
+      "path": "program/kernel/qsa_select_decode.loom",
+      "size": 74934
+    },
+    {
+      "path": "program/kernel/qsa_selection.loom",
+      "size": 114146
+    },
+    {
+      "path": "program/kernel/qsa_split_attention.loom",
+      "size": 181444
+    },
+    {
+      "path": "program/kernel/qsa_wmma_packed.loom",
+      "size": 114829
+    },
+    {
+      "path": "program/kernel/quantized.loom",
+      "size": 17053
+    },
+    {
+      "path": "program/kernel/qwen4_moe_decode_coal.loom",
+      "size": 9438
+    },
+    {
+      "path": "program/kernel/qwen4_moe_down_0ulp.loom",
+      "size": 48596
+    },
+    {
+      "path": "program/kernel/qwen4_moe_gate_0ulp.loom",
+      "size": 39046
+    },
+    {
+      "path": "program/kernel/qwen4_moe_prefill.loom",
+      "size": 183428
+    },
+    {
+      "path": "program/kernel/qwen4_moe_s4_0ulp.loom",
+      "size": 174713
+    },
+    {
+      "path": "program/kernel/qwen4_router_sk8.loom",
+      "size": 58490
+    },
+    {
+      "path": "program/kernel/qwen4_shared_bf16_exact.loom",
+      "size": 67397
+    },
+    {
+      "path": "program/kernel/routing.loom",
+      "size": 22205
+    },
+    {
+      "path": "program/kernel/routing_matrix.loom",
+      "size": 10427
+    },
+    {
+      "path": "program/kernel/speculation.loom",
+      "size": 24623
+    },
+    {
+      "path": "program/kernel/weights_prepare.loom",
+      "size": 5770
+    },
+    {
+      "path": "program/kernel/work.loom",
+      "size": 7444
+    },
+    {
+      "path": "program/last_layer.loom",
+      "size": 13279
+    },
+    {
+      "path": "program/layer.loom",
+      "size": 1824
+    },
+    {
+      "path": "program/mtp.loom",
+      "size": 17526
+    },
+    {
+      "path": "program/mtp_compact_head_weights.loom",
+      "size": 3293
+    },
+    {
+      "path": "program/ple_cache_layout.loom",
+      "size": 6982
+    },
+    {
+      "path": "program/ple_control.loom",
+      "size": 12211
+    },
+    {
+      "path": "program/ple_epoch.loom",
+      "size": 4038
+    },
+    {
+      "path": "program/ple_prepare.loom",
+      "size": 6688
+    },
+    {
+      "path": "program/ple_residual.loom",
+      "size": 3780
+    },
+    {
+      "path": "program/prepare.loom",
+      "size": 61220
+    },
+    {
+      "path": "program/propose.loom",
+      "size": 14999
+    },
+    {
+      "path": "program/qsa_attention.loom",
+      "size": 47639
+    },
+    {
+      "path": "program/qsa_residual.loom",
+      "size": 2869
+    },
+    {
+      "path": "program/shared/kernel/sequence/qwen3_8/accept.loom",
+      "size": 14340
+    },
+    {
+      "path": "program/shared/kernel/sequence/qwen3_8/mtp_proposal.loom",
+      "size": 15268
+    },
+    {
+      "path": "program/shared/motif/cache/cohort.loom",
+      "size": 6683
+    },
+    {
+      "path": "program/shared/motif/format/ggml/iq4_nl.loom",
+      "size": 1951
+    },
+    {
+      "path": "program/shared/motif/format/ggml/q4_k.loom",
+      "size": 11801
+    },
+    {
+      "path": "program/shared/motif/format/ggml/q5_k.loom",
+      "size": 9177
+    },
+    {
+      "path": "program/shared/motif/format/ggml/q6_k.loom",
+      "size": 7881
+    },
+    {
+      "path": "program/shared/motif/format/ggml/q8_0.loom",
+      "size": 3543
+    },
+    {
+      "path": "program/shared/motif/linear/ggml/q8_0_bf16_matrix.loom",
+      "size": 65037
+    },
+    {
+      "path": "program/shared/motif/sequence/qwen3_8/continuation.loom",
+      "size": 17618
+    },
+    {
+      "path": "program/shared/motif/sequence/qwen3_8/draft_vocabulary.loom",
+      "size": 9390
+    },
+    {
+      "path": "program/shared/motif/sequence/qwen3_8/feedback.loom",
+      "size": 4797
+    },
+    {
+      "path": "program/shared/motif/sequence/qwen3_8/input.loom",
+      "size": 4241
+    },
+    {
+      "path": "program/shared/motif/sequence/qwen3_8/packet.loom",
+      "size": 10162
+    },
+    {
+      "path": "program/shared/motif/sequence/qwen3_8/span.loom",
+      "size": 11491
+    },
+    {
+      "path": "program/shared/motif/tensor/gated_delta.loom",
+      "size": 7702
+    },
+    {
+      "path": "program/shared/motif/tensor/matrix_publication.loom",
+      "size": 3436
+    },
+    {
+      "path": "program/shared/motif/tensor/random.loom",
+      "size": 3787
+    },
+    {
+      "path": "program/shared/motif/tensor/sampling.loom",
+      "size": 22274
+    },
+    {
+      "path": "program/shared/motif/vision/qwen3_8/attention.loom",
+      "size": 52113
+    },
+    {
+      "path": "program/shared/motif/vision/qwen3_8/ffn.loom",
+      "size": 31904
+    },
+    {
+      "path": "program/shared/motif/vision/qwen3_8/key_value.loom",
+      "size": 34315
+    },
+    {
+      "path": "program/shared/motif/vision/qwen3_8/merger.loom",
+      "size": 26088
+    },
+    {
+      "path": "program/shared/motif/vision/qwen3_8/normalization.loom",
+      "size": 13285
+    },
+    {
+      "path": "program/shared/motif/vision/qwen3_8/panels.loom",
+      "size": 4032
+    },
+    {
+      "path": "program/shared/motif/vision/qwen3_8/patch.loom",
+      "size": 17723
+    },
+    {
+      "path": "program/shared/motif/vision/qwen3_8/precision.loom",
+      "size": 6089
+    },
+    {
+      "path": "program/shared/motif/vision/qwen3_8/resize.loom",
+      "size": 21219
+    },
+    {
+      "path": "program/shared/motif/vision/qwen3_8/workspace.loom",
+      "size": 3979
+    },
+    {
+      "path": "program/shared/program/text/publication.h",
+      "size": 2329
+    },
+    {
+      "path": "program/shared/program/text/qwen3_8/chat.loom",
+      "size": 100724
+    },
+    {
+      "path": "program/shared/program/text/qwen3_8/chat_history.loom",
+      "size": 15093
+    },
+    {
+      "path": "program/shared/program/text/qwen3_8/chat_media.loom",
+      "size": 15741
+    },
+    {
+      "path": "program/shared/program/text/qwen3_8/encode.loom",
+      "size": 26517
+    },
+    {
+      "path": "program/shared/program/text/qwen3_8/epoch.loom",
+      "size": 9570
+    },
+    {
+      "path": "program/shared/program/text/qwen3_8/epoch_target.loom",
+      "size": 1345
+    },
+    {
+      "path": "program/shared/program/text/qwen3_8/media.loom",
+      "size": 14262
+    },
+    {
+      "path": "program/shared/program/text/qwen3_8/publish.cxx",
+      "size": 7333
+    },
+    {
+      "path": "program/shared/program/text/qwen3_8/speculation.loom",
+      "size": 8933
+    },
+    {
+      "path": "program/shared/program/text/qwen3_8/storage.loom",
+      "size": 9863
+    },
+    {
+      "path": "program/shared/program/text/qwen3_8/vision_control.loom",
+      "size": 10984
+    },
+    {
+      "path": "program/shared/program/text/qwen3_8/vision_geometry.loom",
+      "size": 10165
+    },
+    {
+      "path": "program/shared/program/text/qwen3_8/vision_pixels.loom",
+      "size": 16987
+    },
+    {
+      "path": "program/shared/program/text/qwen3_8/vision_prepare.loom",
+      "size": 3540
+    },
+    {
+      "path": "program/shared/program/text/qwen3_8/vision_stages.loom",
+      "size": 1981
+    },
+    {
+      "path": "program/speculation.loom",
+      "size": 13127
+    },
+    {
+      "path": "program/verify.loom",
+      "size": 12760
+    },
+    {
+      "path": "program/vision_control.loom",
+      "size": 2658
+    },
+    {
+      "path": "program/vision_prepare.loom",
+      "size": 1026
+    },
+    {
+      "path": "program/vision_projector.loom",
+      "size": 11565
+    },
+    {
+      "path": "program/weights.loom",
+      "size": 7220
+    },
+    {
+      "path": "tokenizer.json",
+      "size": 12809301
+    }
+  ],
+  "ggml_q4_k_m": [
+    {
+      "path": "Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf",
+      "size": 10948032
+    },
+    {
+      "path": "Qwen4-35B-A3B-Q4_K_M-00002-of-00003.gguf",
+      "size": 27989660224
+    },
+    {
+      "path": "Qwen4-35B-A3B-Q4_K_M-00003-of-00003.gguf",
+      "size": 4897230240
+    }
+  ]
+}

@@ -1,0 +1,57 @@
+{
+  "reference": "\"\"\"Shelf label names shared by the paper and screen views.\"\"\"\n\nARCHIVE = 'shelf'\n\n\ndef folder_slug(label):\n    words = label.replace('_', ' ').split(' ')\n    return '-'.join(word for word in words if word)\n\n\ndef shelf_path(label):\n    return ARCHIVE + '/' + folder_slug(label)",
+  "prefix": "\"\"\"Shelf label names shared by the paper and screen views.\"\"\"\n\nARCHIVE = 'shelf'\n\n\ndef folder_slug(label):\n",
+  "suffix": "\n\n\ndef shelf_path(label):\n    return ARCHIVE + '/' + folder_slug(label)",
+  "original": "\"\"\"Shelf label names shared by the paper and screen views.\"\"\"\n\nARCHIVE = 'shelf'\n\n\ndef folder_slug(label):\n    return label.replace(' ', '-')\n\n\ndef shelf_path(label):\n    return ARCHIVE + '/' + folder_slug(label)",
+  "cases": [
+    {
+      "call": "folder_slug",
+      "args": [
+        ""
+      ],
+      "expected": ""
+    },
+    {
+      "call": "folder_slug",
+      "args": [
+        " __ "
+      ],
+      "expected": ""
+    },
+    {
+      "call": "folder_slug",
+      "args": [
+        "  Red__Fox "
+      ],
+      "expected": "Red-Fox"
+    },
+    {
+      "call": "folder_slug",
+      "args": [
+        "A-__b"
+      ],
+      "expected": "A--b"
+    },
+    {
+      "call": "folder_slug",
+      "args": [
+        "a\tb__C"
+      ],
+      "expected": "a\tb-C"
+    },
+    {
+      "call": "folder_slug",
+      "args": [
+        "_É_x_y_"
+      ],
+      "expected": "É-x-y"
+    },
+    {
+      "call": "shelf_path",
+      "args": [
+        "a   B"
+      ],
+      "expected": "shelf/a-B"
+    }
+  ]
+}

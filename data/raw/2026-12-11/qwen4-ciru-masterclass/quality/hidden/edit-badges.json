@@ -1,0 +1,84 @@
+{
+  "reference": "\"\"\"Desk badge serials.\"\"\"\n\nCODE = 'B'\n\n\ndef issue_codes(names):\n    serials = {}\n    out = []\n    for name in names:\n        if name not in serials:\n            serials[name] = len(serials) + 1\n        out.append(f'{CODE}-{serials[name]}')\n    return out\n\n\ndef batch_label(names):\n    return ','.join(issue_codes(names))",
+  "prefix": "\"\"\"Desk badge serials.\"\"\"\n\nCODE = 'B'\n\n\ndef issue_codes(names):\n",
+  "suffix": "\n\n\ndef batch_label(names):\n    return ','.join(issue_codes(names))",
+  "original": "\"\"\"Desk badge serials.\"\"\"\n\nCODE = 'B'\n\n\ndef issue_codes(names):\n    return [f'{CODE}-{i}' for i, _ in enumerate(names, 1)]\n\n\ndef batch_label(names):\n    return ','.join(issue_codes(names))",
+  "cases": [
+    {
+      "call": "issue_codes",
+      "args": [
+        []
+      ],
+      "expected": []
+    },
+    {
+      "call": "issue_codes",
+      "args": [
+        [
+          "p",
+          "p",
+          "q"
+        ]
+      ],
+      "expected": [
+        "B-1",
+        "B-1",
+        "B-2"
+      ]
+    },
+    {
+      "call": "issue_codes",
+      "args": [
+        [
+          "Z",
+          "z",
+          "Z",
+          "x"
+        ]
+      ],
+      "expected": [
+        "B-1",
+        "B-2",
+        "B-1",
+        "B-3"
+      ]
+    },
+    {
+      "call": "issue_codes",
+      "args": [
+        [
+          "",
+          "A",
+          ""
+        ]
+      ],
+      "expected": [
+        "B-1",
+        "B-2",
+        "B-1"
+      ]
+    },
+    {
+      "call": "issue_codes",
+      "args": [
+        [
+          "n"
+        ]
+      ],
+      "expected": [
+        "B-1"
+      ]
+    },
+    {
+      "call": "batch_label",
+      "args": [
+        [
+          "a",
+          "b",
+          "a"
+        ]
+      ],
+      "expected": "B-1,B-2,B-1"
+    }
+  ]
+}

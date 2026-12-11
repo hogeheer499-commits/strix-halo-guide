@@ -1,0 +1,11 @@
+{
+  "reference": "{\"envelope\":\"A-0\",\"colors\":[\"orange\",\"lime\"],\"second_envelope\":null}",
+  "expected": {
+    "envelope": "A-0",
+    "colors": [
+      "orange",
+      "lime"
+    ],
+    "second_envelope": null
+  }
+}

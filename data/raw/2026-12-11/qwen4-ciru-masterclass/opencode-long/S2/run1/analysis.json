@@ -1,0 +1,31 @@
+{
+  "steps": 27,
+  "cli_stop": "completed",
+  "limit_loops": [],
+  "same_outcome_cycles": [],
+  "workflow": {
+    "baseline": true,
+    "step_checks": {
+      "policy.mjs": true,
+      "clock.mjs": true,
+      "quantity.mjs": true,
+      "events.mjs": true,
+      "ledger.mjs": true,
+      "holds.mjs": true,
+      "summary.mjs": true,
+      "report.mjs": true
+    },
+    "edit_sequence": [
+      "policy.mjs",
+      "clock.mjs",
+      "quantity.mjs",
+      "events.mjs",
+      "ledger.mjs",
+      "holds.mjs",
+      "summary.mjs",
+      "report.mjs"
+    ],
+    "verified_stages": 8,
+    "passed": true
+  }
+}

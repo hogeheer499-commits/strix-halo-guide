@@ -1,0 +1,34 @@
+TAP version 13
+# Subtest: handles empty input
+ok 1 - handles empty input
+  ---
+  duration_ms: 0.923308
+  type: 'test'
+  ...
+# Subtest: skips non-positive entries
+ok 2 - skips non-positive entries
+  ---
+  duration_ms: 0.156597
+  type: 'test'
+  ...
+# Subtest: breaks ties alphabetically
+ok 3 - breaks ties alphabetically
+  ---
+  duration_ms: 5.248257
+  type: 'test'
+  ...
+# Subtest: sorts report and removes debug marker
+ok 4 - sorts report and removes debug marker
+  ---
+  duration_ms: 1.030468
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 51.108421

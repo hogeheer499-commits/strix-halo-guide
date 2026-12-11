@@ -1,0 +1,14 @@
+{
+  "name": "hrx-loom",
+  "version": "0.3.0",
+  "files": [
+    {
+      "filename": "hrx_loom-0.3.0-py3-none-manylinux_2_39_x86_64.whl",
+      "upload_time_iso_8601": "2026-11-21T23:49:07.549997Z"
+    },
+    {
+      "filename": "hrx_loom-0.3.0-py3-none-win_amd64.whl",
+      "upload_time_iso_8601": "2026-11-21T23:49:10.122606Z"
+    }
+  ]
+}
