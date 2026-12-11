@@ -1,0 +1,15 @@
+# Client orchestration for the 40-task benchmark (all four settings)
+/usr/bin/python3 -B ./harness/experiment.py q-old q-new
+# context=32768; prefill=4096; pool=24000000000; temperature=0; seed=42; completion cap=8192 for every regular request; OpenCode per run timeout=900s; direct streaming wall limit=600s; long context=65536, completion cap=4096
+
+# Server launch, old, repeat 1 template
+/usr/bin/python3 -B ./harness/experiment.py --internal-guard '<PROCESS>' vision-dflash --afgesproken-venster --context 32768 --prefill 4096 --pool 24000000000 --max-tokens 8192 --output ./runs/q-old-03
+
+# Server launch, old, repeat 2 template
+/usr/bin/python3 -B ./harness/experiment.py --internal-guard '<PROCESS>' vision-dflash --afgesproken-venster --context 32768 --prefill 4096 --pool 24000000000 --max-tokens 8192 --output ./runs/q-old-05
+
+# Server launch, new, repeat 1 template
+/usr/bin/python3 -B ./harness/experiment.py --internal-guard '<PROCESS>' vision-dflash --afgesproken-venster --context 32768 --prefill 4096 --pool 24000000000 --max-tokens 8192 --output ./runs/q-new-03 --overlay
+
+# Server launch, new, repeat 2 template
+/usr/bin/python3 -B ./harness/experiment.py --internal-guard '<PROCESS>' vision-dflash --afgesproken-venster --context 32768 --prefill 4096 --pool 24000000000 --max-tokens 8192 --output ./runs/q-new-05 --overlay

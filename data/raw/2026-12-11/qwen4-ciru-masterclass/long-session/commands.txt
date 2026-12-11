@@ -1,3 +1,7 @@
+# Client orchestration (long-session phase in the recorded invocation)
+/usr/bin/python3 -B ./harness/experiment.py oc-old oc-new q-old q-new long
+# context=32768; prefill=4096; pool=24000000000; temperature=0; seed=42; completion cap=8192 for every regular request; OpenCode per run timeout=900s; direct streaming wall limit=600s; long context=65536, completion cap=4096
+
 # command.txt
 /usr/bin/python3 -B ./harness/experiment.py --internal-guard '<PROCESS>' vision-dflash --afgesproken-venster --context 65536 --prefill 4096 --pool 24000000000 --max-tokens 4096 --output ./runs/long-session --overlay
 

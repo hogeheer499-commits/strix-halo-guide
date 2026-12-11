@@ -718,5 +718,10 @@
       "path": "Qwen4-35B-A3B-Q4_K_M-00003-of-00003.gguf",
       "size": 4897230240
     }
-  ]
+  ],
+  "ggml_mtp_draft": {
+    "path": "mtp-Qwen4-35B-A3B-Q8_0.gguf",
+    "size": 2006806176,
+    "source": "https://huggingface.co/ggml-org/Qwen4-35B-A3B-GGUF/blob/06c1bf24df22f0045948928730f4ac8169a81f30/mtp-Qwen4-35B-A3B-Q8_0.gguf"
+  }
 }

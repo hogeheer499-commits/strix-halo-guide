@@ -3,6 +3,7 @@ from datetime import datetime
 import json
 from pathlib import Path
 import re
+import shlex
 from statistics import median
 import unittest
 
@@ -58,9 +59,9 @@ class SetupAndPrefillTests(unittest.TestCase):
         ciru, llama = record["masterclass"], record["llama_cpp"]
         self.assertIn(f"MASTERCLASS {ciru['release']} (revision `{ciru['revision'][:8]}`) with Loom {ciru['loom']}", SECTION)
         self.assertIn(f"build `{llama['build']}` on {llama['backend']}, ggml-org `{llama['gguf']}` with MTP draft depth 2", SECTION)
-        command = (RAW / "prefill/llama-mtp2/commands.txt").read_text()
+        llama_command = (RAW / "prefill/llama-mtp2/commands.txt").read_text()
         for arg in ("--ctx-size 33792", "--batch-size 2048", "--ubatch-size 2048", "--spec-draft-n-max 2"):
-            self.assertIn(arg, command)
+            self.assertIn(arg, llama_command)
         caps = {}
         for folder in ("prefill/ciru-dflash2", "prefill/ciru-mtp3", "eight-rows"):
             command = (RAW / folder / "commands.txt").read_text()
@@ -70,10 +71,20 @@ class SetupAndPrefillTests(unittest.TestCase):
         self.assertIn(f"{caps['prefill/ciru-mtp3']:g} GB for one MTP run, {caps['eight-rows']:g} GB for one run", SECTION)
         self.assertEqual(payload("eight-rows/preset.json")["rows"], 8)
         files = payload("upstream/package-files.json")
-        ciru_gb, ggml_gb = (sum(row["size"] for row in files[name]) / 1e9
-                            for name in ("masterclass", "ggml_q4_k_m"))
+        ciru_bytes, weights_bytes = (sum(row["size"] for row in files[name])
+                                    for name in ("masterclass", "ggml_q4_k_m"))
+        draft = files["ggml_mtp_draft"]
+        draft_bytes = draft["size"]
+        recipe_bytes = weights_bytes + draft_bytes
         self.assertEqual(len(files["ggml_q4_k_m"]), 3)
-        self.assertIn(f"{ciru_gb:.1f} GB against {ggml_gb:.1f} GB", SECTION)
+        self.assertEqual((ciru_bytes, weights_bytes, draft_bytes, recipe_bytes),
+                         (42_880_399_477, 32_897_838_496, 2_006_806_176, 34_904_644_672))
+        recipe_file = json.loads((ROOT / "data/qwen4_recipes.json").read_text())["artifacts"][draft["path"]]
+        self.assertEqual((draft_bytes, draft["source"]), (recipe_file["bytes"], recipe_file["source"]))
+        self.assertIn(f"--spec-draft-model ./models/{draft['path']}", llama_command)
+        self.assertIn(f"The package is {ciru_bytes / 1e9:.1f} GB; our `llama.cpp` recipe uses "
+                      f"{recipe_bytes / 1e9:.1f} GB of model files ({weights_bytes / 1e9:.1f} GB of "
+                      f"ggml-org `Q4_K_M` weights plus the {draft_bytes / 1e9:.1f} GB MTP draft).", SECTION)
         pypi = payload("upstream/loom-release.json")
         release = min(item["upload_time_iso_8601"] for item in pypi["files"])
         self.assertIn(f"Loom {pypi['version']} was released on {datetime.fromisoformat(release):%B %d, %Y}", SECTION)
@@ -87,7 +98,6 @@ class SetupAndPrefillTests(unittest.TestCase):
         self.assertIn('"to prevent non-thinking agent loops"', SECTION)
         self.assertIn("to prevent non-thinking agent loops", fix["title"])
         self.assertIn("%default_thinking = scalar.constant true", (RAW / "upstream/template-changes.txt").read_text())
-        self.assertIn(f"prompts longer than {record['template_test_context']:,} tokens", SECTION)
         self.assertIn("32 requests at once, thinking-on decode throughput", SECTION)
 
     def test_prefill_table_and_maker_comparison(self):
@@ -112,13 +122,16 @@ class SetupAndPrefillTests(unittest.TestCase):
             self.assertEqual(table_row(label)[1:], cells + [f"{waits[-1]:.1f} s"])
         self.assertTrue(all(values == prompt_sets[0] for values in prompt_sets))
         self.assertIn(f"At 32,768 tokens Ciru started answering {waits[2] / waits[0]:.1f} times sooner", SECTION)
+        largest_prompt = max(length for length, _ in prompt_sets[0])
+        self.assertIn(f"fresh prompts longer than {largest_prompt:,} tokens", SECTION)
 
         sweep = payload("upstream/prefill.json")
         cooled, = [r for r in sweep["points"] if r["target_tokens"] == 32768]
         warm = [r["prefill_tok_s"] for run in sweep["other_passes"] for r in run["points"]
                 if r["target_tokens"] == 32768]
         self.assertEqual(len(warm), 3)
-        self.assertIn(f"{cooled['prefill_tok_s']:,.1f} tok/s at this length after a cooldown and a median of {median(warm):,.1f}", SECTION)
+        self.assertIn(f"{cooled['prefill_tok_s']:,.1f} tok/s at {cooled['prompt_tokens']:,} input tokens after "
+                      f"a cooldown and a median of {median(warm):,.1f}", SECTION)
         records = [r for r in rows("eight-rows/prefill.jsonl") if r["phase"] == "measure" and r["prompt_tokens"] == 32768]
         self.assertEqual(len(records), 3)
         self.assertIn(f"we measured {median(r['prompt_tokens'] / r['ttft_s'] for r in records):,.1f}", SECTION)
@@ -129,9 +142,10 @@ class SetupAndPrefillTests(unittest.TestCase):
         samples = rows("eight-rows/gpu-clock.jsonl")
         active = [r["gpu_sclk_mhz"] for r in samples if r["busy"] >= 80
                   and any(start <= r["monotonic_ns"] <= end for start, end in intervals)]
-        cooled = [r["sclk_mhz"] for r in payload("upstream/prefill.json")["points"]
-                  if r["target_tokens"] in (2048, 8192, 32768)]
-        self.assertIn(f"about {median(active):,.0f} MHz against his {min(cooled):,.0f} to {max(cooled):,.0f}", SECTION)
+        cooled, = [r for r in payload("upstream/prefill.json")["points"] if r["target_tokens"] == 32768]
+        self.assertIn(f"During our 32K prompt reading the median GPU clock was {median(active):,.0f} MHz "
+                      f"with a power limit active; the maker lists {cooled['sclk_mhz']:,.0f} MHz for his full "
+                      "32K request, without saying in which phase it was measured.", SECTION)
         firmware = rows("eight-rows/firmware.jsonl")
         for counter in ("throttle_residency_fppt", "throttle_residency_sppt"):
             delta = sum(b[counter] - a[counter] for a, b in zip(firmware, firmware[1:])
@@ -166,9 +180,16 @@ class DecodeAndConcurrencyTests(unittest.TestCase):
         for category in ("code", "math", "json"):
             test = [decode_rate(r) for r in data[2] if r["key"] == f"category-{category}"]
             self.assertLess(abs(median(test) / maker[category] - 1), 0.06)
+        control = measured("refactor/runs.jsonl", "greedy")
+        original = [row for row in control if row["key"] == "category-refactor"]
         narrow = measured("refactor/runs.jsonl", "refactor-control")
-        self.assertEqual(len(narrow), 3)
-        self.assertIn(f"reached {median(map(decode_rate, narrow)):.2f} tok/s", SECTION)
+        self.assertEqual((len(original), len(narrow)), (3, 3))
+        self.assertEqual({row["prompt_sha256"] for row in original},
+                         {row["prompt_sha256"] for row in data[2] if row["key"] == "category-refactor"})
+        self.assertEqual(payload("decode/ciru-dflash2/preset.json")["prefill_capacity"], 4096)
+        self.assertEqual(payload("refactor/preset.json")["prefill_capacity"], 16384)
+        self.assertIn(f"with a larger prefill capacity, DFlash2 reached {median(map(decode_rate, original)):.2f} "
+                      f"tok/s on our refactor prompt and {median(map(decode_rate, narrow)):.2f} tok/s", SECTION)
 
     def test_sampling_and_serial_parity(self):
         model = payload("upstream/decode.json")["additional_modes"]["stochastic_default"]
@@ -181,7 +202,7 @@ class DecodeAndConcurrencyTests(unittest.TestCase):
             self.assertEqual({tuple(r["request_settings"][k] for k in ("temperature", "top_p", "top_k", "seed"))
                               for r in data}, {(1.0, 0.95, 20, 2417)})
         a, b, c, d = (pooled(data) for data in sampling)
-        self.assertIn(f"over eight prompts, DFlash2 wrote {a:.2f} tok/s, Ciru without drafting {b:.2f}, and our recipe "
+        self.assertIn(f"and our fixed seed 2417 over eight prompts, DFlash2 wrote {a:.2f} tok/s, Ciru without drafting {b:.2f}, and our recipe "
                       f"{c:.2f} ({d:.2f} at draft depth 4). The maker reports {model['v60_dflash_tg_tps']:.2f}", SECTION)
 
         def outputs(data):
@@ -213,7 +234,9 @@ class DecodeAndConcurrencyTests(unittest.TestCase):
             different.extend(r["text"] != serial[r["key"], group["repeat"], r["prompt_sha256"]]
                              for r in group["requests"])
         self.assertTrue(all(different))
-        self.assertIn(f"run alone in {sum(different)} of {len(different)} cases", SECTION)
+        self.assertIn("the DFlash2 text differed from the same prompt run alone on the same server in "
+                      f"{sum(different)} of {len(different)} cases; we did not run four requests at once "
+                      "without drafting.", SECTION)
 
 
 class QualityAndAgentTests(unittest.TestCase):
@@ -238,11 +261,25 @@ class QualityAndAgentTests(unittest.TestCase):
                     self.assertTrue(all(r["reason"] == "not the exact requested number" and r["status"] == "fail"
                                         for r in math))
             self.assertEqual(*outputs)
-        baseline = [t for stand in ("S1", "S2", "S4") for t in all_times[stand]]
-        lo, hi = min(all_times["S3"]) / max(baseline), max(all_times["S3"]) / min(baseline)
-        self.assertIn(f"27 of {len(task_ids)} instead of 25 at about {lo:.1f} to {hi:.1f} times the total API response time", SECTION)
+        first, second = (new / old for new, old in zip(all_times["S3"], all_times["S1"]))
+        self.assertIn(f"27 of {len(task_ids)} instead of 25, taking {first:.1f} and {second:.1f} times "
+                      "as long as the old default in our two repeats.", SECTION)
         self.assertIn(f"passed 25 of {len(task_ids)} with thinking off", SECTION)
         self.assertIn("Arithmetic scored 0 of 8", SECTION)
+
+    def test_quality_commands_include_the_measurement_and_launch_settings(self):
+        record = (RAW / "quality/commands.txt").read_text()
+        self.assertIn("[shared measurement command and launch settings](quality/commands.txt)",
+                      (RAW / "README.md").read_text())
+        self.assertIn("temperature=0; seed=42; completion cap=8192", record)
+        client, *launches = (shlex.split(line) for line in record.splitlines() if line.startswith("/usr/bin/python3"))
+        self.assertEqual(client, ["/usr/bin/python3", "-B", "./harness/experiment.py", "q-old", "q-new"])
+        self.assertEqual(len(launches), 4)
+        self.assertEqual([("--overlay" in launch) for launch in launches], [False, False, True, True])
+        for launch in launches:
+            for flag, value in (("--context", "32768"), ("--prefill", "4096"),
+                                ("--pool", "24000000000"), ("--max-tokens", "8192")):
+                self.assertEqual(launch[launch.index(flag) + 1], value)
 
     def test_short_opencode_repairs_and_tool_calls(self):
         for stand in STANDS:
@@ -257,6 +294,11 @@ class QualityAndAgentTests(unittest.TestCase):
         self.assertIn("OpenCode 2.4.5 completed a two-file JavaScript repair in 3 of 3 runs", SECTION)
 
     def test_long_opencode_steps_medians_and_compaction(self):
+        fixture = RAW / "opencode-long/task"
+        modules = {path.name for path in fixture.glob("*.mjs") if not path.name.endswith(".test.mjs")}
+        self.assertEqual(len(modules), 8)
+        self.assertEqual(len(list(fixture.glob("*.test.mjs"))), 1)
+        self.assertTrue((fixture / "README.md").is_file())
         summarize = []
         steps = []
         medians = {}
@@ -266,7 +308,7 @@ class QualityAndAgentTests(unittest.TestCase):
                 prefix = f"opencode-long/{stand}/run{run}/"
                 result = payload(prefix + "result.json")
                 self.assertTrue(result["passed"])
-                self.assertEqual(len(result["changed"]), 8)
+                self.assertEqual(set(result["changed"]), modules)
                 self.assertEqual(result["tests"]["pass"], result["tests"]["tests"])
                 self.assertEqual(result["tests"]["pass"], 9)
                 self.assertIn("# pass 9", (RAW / prefix / "verification.stdout").read_text())
@@ -286,15 +328,23 @@ class QualityAndAgentTests(unittest.TestCase):
         self.assertIn("eight regressions in eight files, nine tests", SECTION)
         self.assertEqual(re.findall(r"\| 3 of 3 \| (\d+\.\d) s \|", SECTION), [f"{m:.1f}" for m in medians.values()])
         self.assertAlmostEqual(medians["S3"] / medians["S1"], 2, delta=0.2)
-        refused = sum(r["http"] == 409 for r in summarize)
-        self.assertIn(f"refused {refused} of {len(summarize)} of those with HTTP 409", SECTION)
+        refused = [r for r in summarize if r["http"] == 409]
+        error_messages = {r["response"]["error"]["message"] for r in refused}
+        self.assertEqual(error_messages, {"session already has an active or queued request"})
+        self.assertIn(f"answered {len(refused)} of {len(summarize)} of those with HTTP 409, reporting that "
+                      "the session already had an active or queued request.", SECTION)
 
     def test_long_cached_session(self):
         data = rows("long-session/turns.jsonl")
         self.assertEqual(len(data), 16)
         self.assertTrue(all(r["tool_correct"] and r["passed"] and r["observed"] == r["expected"] for r in data))
-        self.assertIn(f"{len(data)}-turn session that grew to {max(r['prompt_tokens'] for r in data):,} input tokens, "
+        longest = max(r["prompt_tokens"] for r in data)
+        self.assertIn(f"{len(data)}-turn session that grew to {longest:,} input tokens, "
                       f"all {len(data)} short answers were correct", SECTION)
+        self.assertIn(f"conversations longer than {longest:,} tokens", SECTION)
+        capacity = payload("long-session/preset.json")["context_capacity"]
+        self.assertIn(f"The {longest:,}-token conversation used session caching with a {capacity:,}-token context capacity.",
+                      (RAW / "README.md").read_text())
 
 
 class RawPrivacyTests(unittest.TestCase):

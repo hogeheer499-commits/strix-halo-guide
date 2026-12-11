@@ -1169,7 +1169,7 @@ These figures come from a different runtime, quantization and prompt set than ou
 | `llama.cpp` recipe, MTP depth 2 | 1,141.7 | 1,176.8 | 999.7 | 32.8 s |
 | `llama.cpp`, no draft | 1,231.6 | 1,279.6 | 1,081.4 | 30.3 s |
 
-At 32,768 tokens Ciru started answering 3.6 times sooner than our recipe. The maker's own DFlash2 sweep lists 3,898.7 tok/s at this length after a cooldown and a median of 3,634.0 over three warm rounds, with his text and his eight-row preset. With that preset and a 42 GB pool we measured 3,683.2.
+At 32,768 tokens Ciru started answering 3.6 times sooner than our recipe. The maker's own DFlash2 sweep lists 3,898.7 tok/s at 32,766 input tokens after a cooldown and a median of 3,634.0 over three warm rounds, with his text and his eight-row preset. With that preset and a 42 GB pool we measured 3,683.2.
 
 *Writing.* Five prompts of our own in the maker's categories (his prompts are not published), 256 output tokens, temperature 0, thinking off, one request at a time. Decode tok/s after the first token, median of three runs.
 
@@ -1182,11 +1182,11 @@ At 32,768 tokens Ciru started answering 3.6 times sooner than our recipe. The ma
 | Refactor (rate limiter) | 77.53 | 140.14 | 142.56 | 77.25 | 82.03 | 290.15 |
 | Pooled | 77.73 | 142.31 | 150.33 | 75.87 | 78.12 | 185.16 (six prompts) |
 
-DFlash2 wrote about twice as fast as our recipe on these prompts and stayed below the maker's pooled figure. Code, math and JSON came close to his numbers; prose and the refactor did not. The refactor figure depends on how much of the file returns unchanged: when we asked for one narrow edit and the rest verbatim, the same setup reached 305.91 tok/s.
+DFlash2 wrote about twice as fast as our recipe on these prompts and stayed below the maker's pooled figure. Code, math and JSON came close to his numbers; prose and the refactor did not. The refactor figure depends heavily on the prompt: in a separate run with a larger prefill capacity, DFlash2 reached 143.09 tok/s on our refactor prompt and 305.91 tok/s when asked for one narrow edit and the rest verbatim.
 
-With the model card's default sampling (temperature 1.0, top-p 0.95, top-k 20, fixed seed) over eight prompts, DFlash2 wrote 135.93 tok/s, Ciru without drafting 77.24, and our recipe 69.95 (69.47 at draft depth 4). The maker reports 170.78 on his prompts.
+With the model card's default sampling (temperature 1.0, top-p 0.95, top-k 20) and our fixed seed 2417 over eight prompts, DFlash2 wrote 135.93 tok/s, Ciru without drafting 77.24, and our recipe 69.95 (69.47 at draft depth 4). The maker reports 170.78 on his prompts.
 
-*Is the output the same as without drafting?* With one request at a time, yes in every case we checked. At temperature 0 the visible text matched Ciru without drafting in 15 of 15 runs for MTP-3 and 15 of 15 for DFlash2; at temperature 1.0 with the same seed, DFlash2 matched in 24 of 24. Loom's API returns no token IDs, so we compared the text, not the tokens. With four requests at once this did not hold: the text differed from the same prompt run alone in 12 of 12 cases.
+*Is the output the same as without drafting?* With one request at a time, yes in every case we checked. At temperature 0 the visible text matched Ciru without drafting in 15 of 15 runs for MTP-3 and 15 of 15 for DFlash2; at temperature 1.0 with the same seed, DFlash2 matched in 24 of 24. Our streams returned visible text without token IDs, so we compared the text, not the tokens. With four requests at once, the DFlash2 text differed from the same prompt run alone on the same server in 12 of 12 cases; we did not run four requests at once without drafting.
 
 *Four requests at once.* 201.56 tok/s in total with four rows (the maker lists 201.68), or 50 to 63 tok/s per stream. With the maker's eight-row preset we measured 197.99.
 
@@ -1201,15 +1201,15 @@ With the model card's default sampling (temperature 1.0, top-p 0.95, top-k 20, f
 | After the change (`dc001c12`) | left out, so thinking is on | 3 of 3 | 53.6 s |
 | After the change | off | 3 of 3 | 25.9 s |
 
-No run looped, with either template. So we could not reproduce the loop, and we cannot say whether the change prevents it. Our requests set temperature 0, which leaves out one part of the condition the commit describes. With the new default the same task took about twice as long, and the 40 tasks scored 27 of 40 instead of 25 at about 3.3 to 3.7 times the total API response time. In a separate 16-turn session that grew to 61,440 input tokens, all 16 short answers were correct.
+No run looped, with either template. So we could not reproduce the loop, and we cannot say whether the change prevents it. Our requests set temperature 0, which leaves out one part of the condition the commit describes. With the new default the same task took about twice as long, and the 40 tasks scored 27 of 40 instead of 25, taking 3.5 and 3.7 times as long as the old default in our two repeats. In a separate 16-turn session that grew to 61,440 input tokens, all 16 short answers were correct.
 
-One thing to know if you use OpenCode: it sends background requests to summarize the conversation, and Loom refused 29 of 30 of those with HTTP 409 because the session already had a request running. The runs still finished.
+One thing to know if you use OpenCode: it sends background requests to summarize the conversation, and Loom answered 29 of 30 of those with HTTP 409, reporting that the session already had an active or queued request. The runs still finished.
 
-*What it costs.* The package is 42.9 GB against 32.9 GB for the ggml-org `Q4_K_M` files. Loom 0.3.0 was released on November 21, 2026, and the MASTERCLASS package got two releases (v5.7 and v6.0) and a chat template fix on December 9 and 10. The recipes earlier in this guide are unchanged.
+*What it costs.* The package is 42.9 GB; our `llama.cpp` recipe uses 34.9 GB of model files (32.9 GB of ggml-org `Q4_K_M` weights plus the 2.0 GB MTP draft). Loom 0.3.0 was released on November 21, 2026, and the MASTERCLASS package got two releases (v5.7 and v6.0) and a chat template fix on December 9 and 10. The recipes earlier in this guide are unchanged.
 
-*What we did not test.* The maker's own prompts (not published), 32 requests at once, thinking-on decode throughput, prompts longer than 65,536 tokens, image input, and agent sessions that run for hours. During prompt reading our GPU clock was lower than in the maker's rows (about 2,373 MHz against his 2,770 to 2,877), with a power limit active; how much of the remaining gap that explains is unproven.
+*What we did not test.* The maker's own prompts (not published), 32 requests at once, thinking-on decode throughput, fresh prompts longer than 32,768 tokens, conversations longer than 61,440 tokens, image input, and agent sessions that run for hours. During our 32K prompt reading the median GPU clock was 2,373 MHz with a power limit active; the maker lists 2,871 MHz for his full 32K request, without saying in which phase it was measured. How much of the remaining gap that explains is unproven.
 
-Raw runs, exact commands, prompts and outputs: [`data/raw/2026-12-11/qwen4-ciru-masterclass/`](data/raw/2026-12-11/qwen4-ciru-masterclass/README.md). Credit to Ciru.ai for the package, RadixArk for the DFlash2 drafter and AMD's HRX/Loom team for the runtime.
+Raw runs, commands with neutralized paths, prompts and outputs: [`data/raw/2026-12-11/qwen4-ciru-masterclass/`](data/raw/2026-12-11/qwen4-ciru-masterclass/README.md). Credit to Ciru.ai for the package, RadixArk for the DFlash2 drafter and AMD's HRX/Loom team for the runtime.
 
 #### What Qwen4 can actually build unattended — Box Wrench (`@boxwrenchx`)
 
