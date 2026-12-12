@@ -1,0 +1,358 @@
+{
+  "tasks_sha256": "cad0b63993c73f3efb3732cf26ae439fc1032caf85521b8fb897d071c4273eb7",
+  "input_sha256": "97a031aa62df53eeeeb666d1a1c3e49abf60b6b785f582d797d15184a8b186c3",
+  "totals": {
+    "all": {
+      "pass": 28,
+      "fail": 12,
+      "truncated": 0
+    },
+    "fact": {
+      "pass": 6,
+      "fail": 2,
+      "truncated": 0
+    },
+    "math": {
+      "pass": 0,
+      "fail": 8,
+      "truncated": 0
+    },
+    "json": {
+      "pass": 8,
+      "fail": 0,
+      "truncated": 0
+    },
+    "python": {
+      "pass": 7,
+      "fail": 1,
+      "truncated": 0
+    },
+    "edit": {
+      "pass": 7,
+      "fail": 1,
+      "truncated": 0
+    }
+  },
+  "tasks": [
+    {
+      "id": "fact-flux",
+      "kind": "fact",
+      "status": "pass",
+      "reason": "all checks passed",
+      "tokens": 2,
+      "max_tokens": 256
+    },
+    {
+      "id": "math-chairs",
+      "kind": "math",
+      "status": "fail",
+      "reason": "not the exact requested number",
+      "tokens": 94,
+      "max_tokens": 384
+    },
+    {
+      "id": "json-shipment",
+      "kind": "json",
+      "status": "pass",
+      "reason": "all checks passed",
+      "tokens": 42,
+      "max_tokens": 768
+    },
+    {
+      "id": "python-wheel",
+      "kind": "python",
+      "status": "pass",
+      "reason": "all checks passed",
+      "tokens": 71,
+      "max_tokens": 1792
+    },
+    {
+      "id": "edit-ribbon",
+      "kind": "edit",
+      "status": "pass",
+      "reason": "all checks passed",
+      "tokens": 83,
+      "max_tokens": 2048
+    },
+    {
+      "id": "fact-logic",
+      "kind": "fact",
+      "status": "fail",
+      "reason": "name differs from accepted answer",
+      "tokens": 6,
+      "max_tokens": 256
+    },
+    {
+      "id": "math-vat",
+      "kind": "math",
+      "status": "fail",
+      "reason": "not the exact requested number",
+      "tokens": 93,
+      "max_tokens": 384
+    },
+    {
+      "id": "json-repair",
+      "kind": "json",
+      "status": "pass",
+      "reason": "all checks passed",
+      "tokens": 43,
+      "max_tokens": 768
+    },
+    {
+      "id": "python-quiet",
+      "kind": "python",
+      "status": "pass",
+      "reason": "all checks passed",
+      "tokens": 73,
+      "max_tokens": 1792
+    },
+    {
+      "id": "edit-folders",
+      "kind": "edit",
+      "status": "fail",
+      "reason": "changed or missing text outside the designated function body",
+      "tokens": 173,
+      "max_tokens": 2048
+    },
+    {
+      "id": "fact-phase",
+      "kind": "fact",
+      "status": "pass",
+      "reason": "all checks passed",
+      "tokens": 3,
+      "max_tokens": 256
+    },
+    {
+      "id": "math-shifts",
+      "kind": "math",
+      "status": "fail",
+      "reason": "not the exact requested number",
+      "tokens": 223,
+      "max_tokens": 384
+    },
+    {
+      "id": "json-shelves",
+      "kind": "json",
+      "status": "pass",
+      "reason": "all checks passed",
+      "tokens": 51,
+      "max_tokens": 768
+    },
+    {
+      "id": "python-sacks",
+      "kind": "python",
+      "status": "fail",
+      "reason": "hidden case 3: wrong return value or type",
+      "tokens": 97,
+      "max_tokens": 1792
+    },
+    {
+      "id": "edit-notches",
+      "kind": "edit",
+      "status": "pass",
+      "reason": "all checks passed",
+      "tokens": 80,
+      "max_tokens": 2048
+    },
+    {
+      "id": "fact-latitude",
+      "kind": "fact",
+      "status": "pass",
+      "reason": "all checks passed",
+      "tokens": 3,
+      "max_tokens": 256
+    },
+    {
+      "id": "math-crates",
+      "kind": "math",
+      "status": "fail",
+      "reason": "not the exact requested number",
+      "tokens": 157,
+      "max_tokens": 384
+    },
+    {
+      "id": "json-roster",
+      "kind": "json",
+      "status": "pass",
+      "reason": "all checks passed",
+      "tokens": 37,
+      "max_tokens": 768
+    },
+    {
+      "id": "python-stamps",
+      "kind": "python",
+      "status": "pass",
+      "reason": "all checks passed",
+      "tokens": 74,
+      "max_tokens": 1792
+    },
+    {
+      "id": "edit-parcel",
+      "kind": "edit",
+      "status": "pass",
+      "reason": "all checks passed",
+      "tokens": 86,
+      "max_tokens": 2048
+    },
+    {
+      "id": "fact-base",
+      "kind": "fact",
+      "status": "pass",
+      "reason": "all checks passed",
+      "tokens": 4,
+      "max_tokens": 256
+    },
+    {
+      "id": "math-blend",
+      "kind": "math",
+      "status": "fail",
+      "reason": "not the exact requested number",
+      "tokens": 257,
+      "max_tokens": 384
+    },
+    {
+      "id": "json-return",
+      "kind": "json",
+      "status": "pass",
+      "reason": "all checks passed",
+      "tokens": 79,
+      "max_tokens": 768
+    },
+    {
+      "id": "python-spares",
+      "kind": "python",
+      "status": "pass",
+      "reason": "all checks passed",
+      "tokens": 72,
+      "max_tokens": 1792
+    },
+    {
+      "id": "edit-counters",
+      "kind": "edit",
+      "status": "pass",
+      "reason": "all checks passed",
+      "tokens": 87,
+      "max_tokens": 2048
+    },
+    {
+      "id": "fact-prefix",
+      "kind": "fact",
+      "status": "pass",
+      "reason": "all checks passed",
+      "tokens": 2,
+      "max_tokens": 256
+    },
+    {
+      "id": "math-meters",
+      "kind": "math",
+      "status": "fail",
+      "reason": "not the exact requested number",
+      "tokens": 50,
+      "max_tokens": 384
+    },
+    {
+      "id": "json-schedule",
+      "kind": "json",
+      "status": "pass",
+      "reason": "all checks passed",
+      "tokens": 58,
+      "max_tokens": 768
+    },
+    {
+      "id": "python-valves",
+      "kind": "python",
+      "status": "pass",
+      "reason": "all checks passed",
+      "tokens": 119,
+      "max_tokens": 1792
+    },
+    {
+      "id": "edit-routes",
+      "kind": "edit",
+      "status": "pass",
+      "reason": "all checks passed",
+      "tokens": 103,
+      "max_tokens": 2048
+    },
+    {
+      "id": "fact-dactyl",
+      "kind": "fact",
+      "status": "fail",
+      "reason": "name differs from accepted answer",
+      "tokens": 4,
+      "max_tokens": 256
+    },
+    {
+      "id": "math-tokens",
+      "kind": "math",
+      "status": "fail",
+      "reason": "not the exact requested number",
+      "tokens": 234,
+      "max_tokens": 384
+    },
+    {
+      "id": "json-badges",
+      "kind": "json",
+      "status": "pass",
+      "reason": "all checks passed",
+      "tokens": 38,
+      "max_tokens": 768
+    },
+    {
+      "id": "python-bars",
+      "kind": "python",
+      "status": "pass",
+      "reason": "all checks passed",
+      "tokens": 166,
+      "max_tokens": 1792
+    },
+    {
+      "id": "edit-samples",
+      "kind": "edit",
+      "status": "pass",
+      "reason": "all checks passed",
+      "tokens": 71,
+      "max_tokens": 2048
+    },
+    {
+      "id": "fact-shape",
+      "kind": "fact",
+      "status": "pass",
+      "reason": "all checks passed",
+      "tokens": 5,
+      "max_tokens": 256
+    },
+    {
+      "id": "math-batches",
+      "kind": "math",
+      "status": "fail",
+      "reason": "not the exact requested number",
+      "tokens": 297,
+      "max_tokens": 384
+    },
+    {
+      "id": "json-reading",
+      "kind": "json",
+      "status": "pass",
+      "reason": "all checks passed",
+      "tokens": 30,
+      "max_tokens": 768
+    },
+    {
+      "id": "python-revisions",
+      "kind": "python",
+      "status": "pass",
+      "reason": "all checks passed",
+      "tokens": 96,
+      "max_tokens": 1792
+    },
+    {
+      "id": "edit-badges",
+      "kind": "edit",
+      "status": "pass",
+      "reason": "all checks passed",
+      "tokens": 92,
+      "max_tokens": 2048
+    }
+  ]
+}
