@@ -1,23 +1,39 @@
-# CROWN: the 12 tasks it missed, next to MASTERCLASS
+# The 12 tasks Ciru CROWN missed and how MASTERCLASS answered
 
-Ciru CROWN (revision `9f3d324a`) and Ciru MASTERCLASS (revision `c73767c2`) on the same [40 short graded tasks](../../../2026-12-11/qwen4-ciru-masterclass/quality/tasks.jsonl), DFlash2 preset, temperature 0, seed 42, thinking explicitly off, one request at a time. CROWN passed 28 of 40 in both series, with all 40 answers identical between the two series. MASTERCLASS passed 25 of 40 in the matching setting ([S2](../../../2026-12-11/qwen4-ciru-masterclass/quality/S2/), old template, thinking off).
+**In short**
 
-MASTERCLASS missed the same 12 tasks as CROWN, plus three that CROWN passed: `edit-ribbon`, `python-stamps`, `fact-prefix`.
+- With thinking off, CROWN passed **28 of 40** tasks. MASTERCLASS passed **25 of 40**. It missed all 12 below plus `edit-ribbon`, `python-stamps` and `fact-prefix`.
+- **7 of CROWN's 12 misses** contained the requested result plus extra text. Six math replies ended with the right number, though two started with a wrong one. The seventh gave `Exclusive OR (XOR)` when the prompt asked for the abbreviation alone.
+- **The other 5** were two wrong final numbers, one wrong poetry term and two code errors.
 
-The eight math prompts end with "Answer with only the exact number, using a decimal point if needed." The check accepts nothing else. Both packages wrote their working around the number in all eight, so both score 0 of 8. The "final number" column below is our own reading of the last number in each answer, not a grader result: it matched the reference in 6 of 8 for CROWN and 7 of 8 for MASTERCLASS.
+**Would smaller models usually pass these tasks?** We haven't tested a smaller model on this set, so we don't know.
 
-| Task | Reference | CROWN final number | MASTERCLASS final number |
-|---|---:|---:|---:|
-| `math-chairs` | 368 | 364 (wrong) | 408 (wrong) |
-| `math-vat` | 634.5 | 634.5 | 634.5 |
-| `math-shifts` | 142 | 142 | 142 |
-| `math-crates` | 15 | 17 (wrong) | 15 |
-| `math-blend` | 22.5 | 22.5 | 22.5 |
-| `math-meters` | 980 | 980 | 980 |
-| `math-tokens` | -7 | -7 | -7 |
-| `math-batches` | 0 | 0 | 0 |
+## All 12 misses
 
-Below, each missed task with the prompt, the reference, and both literal answers. Outputs are copied unchanged from `run1/answers-for-grade.jsonl` here and from MASTERCLASS `S2/run1/answers-for-grade.jsonl`.
+Select a task to see the full prompt and both replies. For math, the table shows the last number in each reply. **Both packages showed their work on all eight math tasks and scored 0 of 8.**
+
+| Task | Expected | CROWN | MASTERCLASS |
+|---|---|---|---|
+| [`math-chairs`](#math-chairs) | 368 | 364 | 408 |
+| [`math-crates`](#math-crates) | 15 | 17 | 15 |
+| [`math-blend`](#math-blend) | 22.5 | 22.5 (started with 15) | 22.5 |
+| [`math-tokens`](#math-tokens) | -7 | -7 (started with 117) | -7 |
+| [`math-vat`](#math-vat) | 634.5 | 634.5 | 634.5 |
+| [`math-shifts`](#math-shifts) | 142 | 142 | 142 |
+| [`math-meters`](#math-meters) | 980 | 980 | 980 |
+| [`math-batches`](#math-batches) | 0 | 0 | 0 |
+| [`fact-logic`](#fact-logic) | `XOR` or `EOR` | `Exclusive OR (XOR)` | `**XOR** (exclusive OR)` |
+| [`fact-dactyl`](#fact-dactyl) | dactyl | Molossus | Molossus |
+| [`python-sacks`](#python-sacks) | Peak total per sack | Final total | Final total |
+| [`edit-folders`](#edit-folders) | File only, preserve tabs | Added an explanation and replaced a tab | Replaced a tab |
+
+**Math.** Each prompt ends with "Answer with only the exact number, using a decimal point if needed." We also checked the last number by hand. It matched the reference in 6 of 8 CROWN replies and 7 of 8 MASTERCLASS replies. This check didn't change the scores.
+
+**Code.** In `python-sacks` case 3, the first sack contains `-6, -3`. Its running total peaks at `-6`. Both functions return `-9` for that sack. In `edit-folders`, the grader rejected CROWN's extra text after the code block. MASTERCLASS returned the same code alone and failed case 5 because it replaced a tab with a hyphen.
+
+**Setup.** CROWN `9f3d324a` and MASTERCLASS `c73767c2` ran the same [40 tasks](../../../2026-12-11/qwen4-ciru-masterclass/quality/tasks.jsonl) with the `vision-dflash` preset, temperature 0, seed 42, thinking off and one request at a time. The packages used different runtimes and memory pool sizes (see the [setup details](../README.md#setup)). CROWN gave identical answers on all 40 tasks across two runs. The MASTERCLASS replies come from [S2](../../../2026-12-11/qwen4-ciru-masterclass/quality/S2/) with the older template.
+
+Below, each missed task includes the prompt, the reference and both replies, copied unchanged from [CROWN run 1](run1/answers-for-grade.jsonl) and [MASTERCLASS S2 run 1](../../../2026-12-11/qwen4-ciru-masterclass/quality/S2/run1/answers-for-grade.jsonl).
 
 ## `math-chairs`
 
