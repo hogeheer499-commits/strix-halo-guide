@@ -1,11 +1,11 @@
 {
   "schema_version": 1,
-  "evidence_reviewed": "2026-11-29",
-  "evidence_reviewed_human": "November 29, 2026",
-  "evidence_review_scope": "ACTIVE_EVIDENCE_REVIEW_2026-11-29.md; setup and runtime scope, model artifacts, benchmark claim links, release feeds, selected advisory records, buyer pages and commercial surfaces; gaps recorded; measurement and qualification dates preserved",
+  "evidence_reviewed": "2026-12-21",
+  "evidence_reviewed_human": "December 21, 2026",
+  "evidence_review_scope": "ACTIVE_EVIDENCE_REVIEW_2026-12-21.md covers Qwen4 community cross-checks, installer and boot limits, published manifests, benchmark paths and sample results, buyer guidance and selected releases. Historical observations retain their dates.",
   "freshness_max_age_days": 21,
   "publication": {
-    "expected_content_revision": "active-evidence-review-2026-11-29",
+    "expected_content_revision": "active-evidence-review-2026-12-21",
     "deployment_verified": null,
     "scope": "Local source review of active guidance. Canonical site deployment and live verification pending.",
     "previous_verified_record": {

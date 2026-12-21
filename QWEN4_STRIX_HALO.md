@@ -1239,6 +1239,8 @@ What to keep in mind:
 
 Gufo 0.41.0 (December 8) has since added a DFlash2 drafter and fixed an MTP bug near 125,000-token prompts. These numbers are from 0.40.0. [Issue #35 with raw rows][fs35] · [Gufo releases][gufo-rel]
 
+[Qwen4 on Strix Halo | Cross-checks for Fail-Safe](QWEN4_CROSS_CHECKS.md)
+
 #### Other community and vendor data points
 
 | Source | What was actually measured |

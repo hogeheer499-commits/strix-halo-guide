@@ -19,7 +19,7 @@ seo:
 
 # Best Strix Halo Mini PC for Local LLMs (2026)
 
-**Evidence reviewed:** November 29, 2026.
+**Evidence reviewed:** December 21, 2026.
 
 Choose the task first, then the memory, then the system. Start with
 [What can I run with my RAM?](models.md#what-can-i-run-with-my-ram): it gives a
