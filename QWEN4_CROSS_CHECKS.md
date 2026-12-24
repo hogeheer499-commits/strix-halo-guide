@@ -69,6 +69,28 @@ We asked Fail-Safe what would rule out an update on production machines, even wi
 
 The two reports above cover only part of this list: short coding tasks, 120K prompts and swap use. Tool calls, cache eviction, health endpoints and rollback were not tested, so check those on your own setup before you upgrade.
 
+## Is a larger model worth the wait?
+
+On December 24, Fail-Safe compared Qwen4-35B-A3B with Mistral's NemoChonk-Nano-95B-A7B-Preview on the same Corsair workstation, again capped at 2400 MHz with IOMMU off. [Issue #42](https://github.com/hogeheer499-commits/strix-halo-guide/issues/42) has the full settings. The figures below are as reported. We have not recalculated them or run the larger model ourselves.
+
+| Node B, Fail-Safe | Qwen4, Gufo 0.44.0 | NemoChonk Nano, Gufo 0.44.0 | NemoChonk Nano, Crucible 0.57.0 |
+| --- | ---: | ---: | ---: |
+| One code prompt, tokens/s | 162.5 | 86.1 | 142.3 |
+| One prose prompt, tokens/s | 69.8 | 62.4 | 90.9 |
+| First text on a new 32K prompt, seconds | 10.7 | 15.5 | 14.7 |
+| First text on a new 64K prompt, seconds | 21.3 | 31.6 | 30.4 |
+| Four requests at once, total tokens/s | 172.0 | 106.1 | 171.8 |
+| GSM8K math questions correct | 40/40 | 39/40 | 40/40 |
+| HumanEval coding tasks correct | 19/20 | 19/20 | 20/20 |
+| Hidden codes found in long prompts | 6/6 | 6/6 | 6/6 |
+| Tool calls correct | 7/8 | 8/8 | 7/8 |
+| Average time per math or coding task, seconds | 1.24 | 2.84 | 2.28 |
+| Lowest memory still available, GiB | 58.7 | 41.7 | 61.1 |
+
+- **Already using Qwen4:** these small checks give no clear quality reason to switch. The scores differ by one task at most, and Qwen4 gave its first text sooner and finished the math and coding tasks sooner. A harder test could still separate the models.
+- **Trying NemoChonk Nano:** Crucible wrote faster than Gufo here, but the weights differed. On Gufo the prose prompt used all 512 tokens on reasoning and never reached an answer, so the 62.4 in the table describes reasoning text. In a separate speed test, 13 of 18 Gufo replies had no answer either.
+- **Reasoning costs time:** Qwen4 ran with thinking off. NemoChonk Nano ran with reasoning set to `low`. On six tasks, `high` took 55% longer than `low` on Gufo and 43% longer on Crucible, and both settings passed all six.
+
 ## Six lookups from Fail-Safe
 
 [Fail-Safe's six rebuilt prompts](https://gist.github.com/Fail-Safe/f8a02ad018040815c7914f7693f6c6bd) are our reference set. The suffix gives the depth of a hidden code as a percentage of the text. All 18 Beelink replies returned just the right code. [Our replies](#beelink-replies) use one request per cell, temperature 0, seed 42, thinking off, a 32-token cap and zero cached tokens.
