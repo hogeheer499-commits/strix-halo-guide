@@ -1,6 +1,6 @@
 # Qwen4 on Strix Halo | Cross-checks for Fail-Safe
 
-20 December 2026
+20 December 2026, updated 24 December 2026
 
 Thank you, Fail-Safe. Your decision to revisit long prompts changed what we measured on the Beelink. We could reproduce the direction of the slowdown on CROWN, while MASTERCLASS was close to even. Below are the numbers behind that distinction. Your Corsair measurements are labelled separately throughout.
 
@@ -29,6 +29,45 @@ With IOMMU on, Gufo processed the prompt about 3.1 times as fast as llama.cpp. G
 | Generation on those documents, tokens/s | 76.40 | 80.30 | 9 |
 
 The Python prompt gained 33.7%. The first text on a fresh document still took 10.26 seconds. If document lookup is your main task, time the wait for the first answer separately from generation speed.
+
+## One user or eight at once?
+
+Fail-Safe ran three setups on the same Corsair workstation on December 18, with production traffic moved to the other two machines. The GPU was capped at 2400 MHz and IOMMU was off. Gufo used Unsloth `UD-Q4_K_XL` with MTP. Loom used Ciru MASTERCLASS with DFlash2, so the engine and the model files both differ.
+
+| Node B, Fail-Safe | Gufo 0.42.0 | Gufo 0.43.0 | Loom 0.3.0, MASTERCLASS |
+| --- | ---: | ---: | ---: |
+| One code prompt, tokens/s | 152.5 | 161.7 | 228.3 |
+| One prose prompt, tokens/s | 69.0 | 70.0 | 90.2 |
+| First text at about 32K tokens, seconds | 10.23 | 10.14 | 8.47 |
+| First text at about 120K tokens, seconds | 40.94 | 40.71 | 32.42 |
+| Four requests at once, total tokens/s | 150.5 | 173.1 | 182.1 |
+| Eight requests at once, total tokens/s | 191.8 | 232.9 | 225.9 |
+| GSM8K math questions correct | 40/40 | 40/40 | 39/40 |
+| HumanEval coding tasks correct | 19/20 | 19/20 | 19/20 |
+| Hidden codes found in long prompts | 6/6 | 6/6 | 6/6 |
+
+Speeds and waits are client-side medians of three. Both Gufo columns come from [issue #41](https://github.com/hogeheer499-commits/strix-halo-guide/issues/41). The Loom column comes from [issue #40](https://github.com/hogeheer499-commits/strix-halo-guide/issues/40), an earlier session that day in which Gufo 0.42.0 came within 1% of the figures above. We recalculated the speeds and waits from [Fail-Safe's raw files](https://github.com/user-attachments/files/36743329/strix-halo-guide-40-41-raw-scrubbed.zip) (SHA-256 `37de48c44a0b5dd064a15aed5699567995bf65cdd4798358f33664ff3d329997`).
+
+- **One person, long documents or code:** Loom with MASTERCLASS was faster. The first text on a 120K prompt came about 8 seconds sooner than on Gufo 0.43.0.
+- **Eight requests at once:** Gufo 0.43.0 and Loom were about 3% apart, in separate sessions. That gap is too small to base a choice on.
+- **Already on Gufo 0.42.0:** 0.43.0 raised total speed by 15% at four requests and 21% at eight. All 74 replies in the first single-request quality pass were identical between the two versions.
+
+**Energy.** At four requests, whole-system energy at the wall worked out to 0.67 joules per token on Loom and 0.89 on Gufo 0.43.0, warm-up included. The plug reports about every five seconds, so figures from runs this short are approximate. At eight it was 0.60 against 0.66, and that one is rougher still: during Loom's 72-second run the plug reported only twice, both in the first five seconds.
+
+The quality checks ran one request at a time. They don't show whether replies stay correct with eight requests running, and they didn't cover sampled output (temperature above 0) or replies with thinking on.
+
+## Four reasons to reject a faster update
+
+We asked Fail-Safe what would rule out an update on production machines, even with 20% more throughput. [The answer](https://github.com/hogeheer499-commits/strix-halo-guide/issues/41#issuecomment-7980153144), roughly in order:
+
+> 1. Correctness regressions in coding or tool calls. Malformed tool calls, broken streaming/SSE framing, or quiet quality drift on coding and reasoning tasks would sink it. 20% faster wrong code, or agent loops that break, is a net loss.
+> 2. Memory and long-context stability. OOMs, swap pressure, or prefix-cache eviction problems at 128K context, especially with other models sharing a node, because one crash takes that node out of rotation.
+> 3. Breaking the server or OpenAI-API contract. Dropped headers or endpoints, or changed /ready, /health or metrics behavior that breaks the load balancer's health checks and prefix-cache routing.
+> 4. Operational friction. If I can't roll it out one node at a time and roll back to the previous image in seconds when it misbehaves under real agent traffic, I'd hold off.
+>
+> Fail-Safe
+
+The two reports above cover only part of this list: short coding tasks, 120K prompts and swap use. Tool calls, cache eviction, health endpoints and rollback were not tested, so check those on your own setup before you upgrade.
 
 ## Six lookups from Fail-Safe
 

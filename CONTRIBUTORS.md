@@ -32,9 +32,12 @@ Fail-Safe materially expanded the guide's evidence base with a Corsair AI Workst
 - important root-cause correction showing that two systems had booted without the out-of-tree `ec_su_axb35` module after a kernel update, leaving dependent fan/power services failed; preserved as a plausible contributor rather than a falsely proven sole cause
 - evidence that led to an upstream candidate patch resetting fans to `AUTO` when the EC module unloads
 - Qwen4-35B-A3B 40-task hidden-test coding eval on Gufo 0.40.0 (ROCm/HIP) across two Corsair nodes, with agent-session speed, whole-system wall power per token, a `gufo bench` row on the same Unsloth file as the guide, and a 2400 vs 2900 MHz clock/power A/B (issue #35)
+- Qwen4-35B-A3B comparisons on one Corsair node: Gufo 0.40.0 to 0.43.0, built-in MTP against DFlash2 on long agent prompts, and Loom 0.3.0 with Ciru MASTERCLASS, with quality checks and, for the last two reports, public raw files (issues [#37](https://github.com/hogeheer499-commits/strix-halo-guide/issues/37), [#38](https://github.com/hogeheer499-commits/strix-halo-guide/issues/38), [#39](https://github.com/hogeheer499-commits/strix-halo-guide/issues/39), [#40](https://github.com/hogeheer499-commits/strix-halo-guide/issues/40) and [#41](https://github.com/hogeheer499-commits/strix-halo-guide/issues/41))
+- four reasons to reject a faster update on production machines, quoted in [`QWEN4_CROSS_CHECKS.md`](QWEN4_CROSS_CHECKS.md#four-reasons-to-reject-a-faster-update)
 
 Relevant docs:
 
+- [`QWEN4_CROSS_CHECKS.md`](QWEN4_CROSS_CHECKS.md)
 - [`COMMUNITY_RESULTS.md`](COMMUNITY_RESULTS.md)
 - [`COMMUNITY_RPC.md`](COMMUNITY_RPC.md)
 - [`USB4_CLUSTER_TUNING.md`](USB4_CLUSTER_TUNING.md)
