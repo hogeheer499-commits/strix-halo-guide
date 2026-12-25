@@ -120,10 +120,12 @@ still need redaction.
 
 **Still stuck at boot, GPU setup or browser chat?** The checks here and
 [GitHub Discussions](https://github.com/hogeheer499-commits/strix-halo-guide/discussions)
-are free. [Setup Rescue](https://strixhaloguide.com/services/#setup-rescue)
-is paid personal help: one 128GB machine on Ubuntu 24.04, up to 90 minutes,
-ending in a working path or a documented blocker. Other configurations get a
-bounded diagnosis only, after an intake.
+are free. [Live Setup](https://strixhaloguide.com/services/?from=fixes#live-setup)
+is paid personal help for one 128GB machine on Ubuntu 24.04: we start at the
+step that failed, on your own PC, and you see every command before it runs. One
+session of up to 90 minutes, at a fixed price, ending in a working path or a
+documented blocker. Other configurations get a bounded diagnosis only, after an
+intake.
 
 ## Ollama Runs, But Falls Back To CPU
 

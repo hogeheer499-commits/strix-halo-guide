@@ -1,6 +1,6 @@
 # Qwen4-35B-A3B on AMD Strix Halo
 
-[Choose your PC and get setup steps](https://strixhaloguide.com/qwen4-strix-halo/#config-builder), or [see the tested settings and benchmark charts](https://strixhaloguide.com/qwen4-strix-halo/).
+[Choose your PC and get setup steps](https://strixhaloguide.com/qwen4-strix-halo/?from=qwen4#config-builder), or [see the tested settings and benchmark charts](https://strixhaloguide.com/qwen4-strix-halo/?from=qwen4).
 
 **Qwen4 runs well on a 128 GB Strix Halo, but the default settings leave speed behind and one memory-saving option breaks it.** We ran 55 tests on a Beelink GTR9 Pro (Radeon 8060S, Dec 6, 2026) to find out which settings are worth changing.
 
@@ -37,9 +37,9 @@ From the guide folder, run this command and open the address it prints.
 python3 scripts/qwen4_wizard.py --folder ~/qwen4-setup
 ```
 
-Use a new folder in your home directory that only you can write to. Files the helper downloads are checked against a pinned SHA-256 before use. Everything the helper saves lands in the one folder you choose. Its offline Radeon check uses b12992 with the Q4 text weights at 2K and stops when the check finishes. Choose **Start Qwen4** to run the documents or Q8_0 recipe until you press **Stop Qwen4** or Ctrl+C. [View the launcher script](scripts/qwen4_wizard.py). You can also [compare setups with the online recipe picker](https://strixhaloguide.com/qwen4-strix-halo/#config-builder).
+Use a new folder in your home directory that only you can write to. Files the helper downloads are checked against a pinned SHA-256 before use. Everything the helper saves lands in the one folder you choose. Its offline Radeon check uses b12992 with the Q4 text weights at 2K and stops when the check finishes. Choose **Start Qwen4** to run the documents or Q8_0 recipe until you press **Stop Qwen4** or Ctrl+C. [View the launcher script](scripts/qwen4_wizard.py). You can also [compare setups with the online recipe picker](https://strixhaloguide.com/qwen4-strix-halo/?from=qwen4#config-builder).
 
-**Need a hand?** The guide stays free. If you would rather have someone get it running with you, [Setup Rescue](SERVICES.md#setup-rescue) is one remote session at a fixed price. For a team setup, see the [custom proof of concept](SERVICES.md#custom-local-ai-proof-of-concept).
+**Rather do it together?** The guide stays free and complete. [Live Setup](https://strixhaloguide.com/services/?from=qwen4#live-setup) is one remote session on your own PC: you start the connection, we set up Qwen4, and you see every command before it runs. Up to 90 minutes, at a fixed price, for 128 GB with Ubuntu 24.04. It ends with Qwen4 answering, or with the exact blocker and the next steps in writing.
 
 ## Three things we learned
 
@@ -199,7 +199,7 @@ The Qwen4 catalog entry supports thinking, image input and tools. The **LM Studi
 
 ### Recommended Strix Halo recipes
 
-Use the [online setup picker](https://strixhaloguide.com/qwen4-strix-halo/#config-builder) to choose your PC or runtime. Compare the three measured recipes below. For the [local Linux setup helper](#use-the-local-linux-setup-helper), use a new folder in your home directory that only you can write to. Run the daily llama.cpp commands from that work folder after extracting b13023 alongside the model directories. For a manual start, download the named GGUF files from [the pinned revision][ggfiles] and save them at the paths in the command. Keep every numbered shard next to the first one.
+Use the [online setup picker](https://strixhaloguide.com/qwen4-strix-halo/?from=qwen4#config-builder) to choose your PC or runtime. Compare the three measured recipes below. For the [local Linux setup helper](#use-the-local-linux-setup-helper), use a new folder in your home directory that only you can write to. Run the daily llama.cpp commands from that work folder after extracting b13023 alongside the model directories. For a manual start, download the named GGUF files from [the pinned revision][ggfiles] and save them at the paths in the command. Keep every numbered shard next to the first one.
 
 Reusing files you already have? Copy each file into the subfolder listed under Model, files and disk space. Keep runtime archives in the folder you chose. The helper checks them before use. Before every start the helper checks the files again against their pinned SHA-256. A program already running as your user can still change a file between the check and its use.
 
@@ -554,7 +554,7 @@ curl -fL --create-dirs -o qwen4-mtp-a13293c9/mtp-Qwen4-35B-A3B-Q8_0.gguf \
 
 We have not tested the new file with the `Q8_0` recipe 3 yet. The local setup helper (`scripts/qwen4_wizard.py`) and the `llama.cpp` recipes above still use the older file from revision `06c1bf24`.
 
-Not working on your machine? [Setup Rescue](SERVICES.md#setup-rescue): one remote session of up to 90 minutes on your own 128 GB Strix Halo with Ubuntu 24.04. Launch price: €229 excluding VAT (€277.09 including VAT) for the first three customers, then €299 excluding VAT (€361.79 including VAT).
+Not working on your machine? Start with the [troubleshooting table](#troubleshooting).
 
 ## MTP draft depth
 
@@ -1065,7 +1065,7 @@ llama.cpp reused the prompt cache in all 29 follow-up requests, and the thinking
 
 We also ran Qwen3-Coder 30B-A3B on the same small OpenCode task. Both models passed 3 of 3 runs with no tool errors. Qwen4 needed fewer turns (5 against 7 or 8) and finished 1 to 3 seconds sooner per run. This is one small task: it does not show which model codes better in general. Qwen4 ran with its MTP helper, Qwen3-Coder without. [December 9 run data](data/raw/2026-12-09/qwen4-mtp-update/opencode-qwen4-vs-qwen3-coder/)
 
-Started recipe 2 (`qwen4-tuned`) or recipe 3 (`qwen4-q8-code`) by hand on 128 GB? Copy the matching [OpenCode config](https://strixhaloguide.com/qwen4-strix-halo/#opencode). For the manual 2K trial (`qwen4-check`), [send the first test request](#send-the-first-2k-test-request). Used **Start Qwen4** in the local helper? Copy the config from step 5 after the server starts, and copy it again after every restart. [Run data](data/raw/2026-12-07/qwen4-opencode.json)
+Started recipe 2 (`qwen4-tuned`) or recipe 3 (`qwen4-q8-code`) by hand on 128 GB? Copy the matching [OpenCode config](https://strixhaloguide.com/qwen4-strix-halo/?from=qwen4#opencode). For the manual 2K trial (`qwen4-check`), [send the first test request](#send-the-first-2k-test-request). Used **Start Qwen4** in the local helper? Copy the config from step 5 after the server starts, and copy it again after every restart. [Run data](data/raw/2026-12-07/qwen4-opencode.json)
 
 With OpenCode installed, save the copied text as `opencode.json` in your project folder. Keep Qwen4 running and start `opencode` from that folder.
 
@@ -1259,7 +1259,7 @@ Keep backend comparisons tied to the same model, build, batch size, cache types,
 
 ## Troubleshooting
 
-**Need a hand?** The guide stays free. If you would rather have someone get it running with you, [Setup Rescue](SERVICES.md#setup-rescue) is one remote session at a fixed price. For a team setup, see the [custom proof of concept](SERVICES.md#custom-local-ai-proof-of-concept).
+**Still stuck after the table below?** In a paid [Live Setup](https://strixhaloguide.com/services/?from=fixes#live-setup) session we start at the step that failed and debug it with you, live on your own PC. For 128 GB with Ubuntu 24.04.
 
 <small>Paid help never changes what we measure or publish.</small>
 

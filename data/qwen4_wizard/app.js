@@ -50,7 +50,8 @@ async function setup() {
   text("free-disk", fileSize(machine.free_gb));
   byId("troubleshooting").href = data.links.guide + "#troubleshooting";
   byId("smaller-link").href = data.links.smaller_model;
-  byId("help-link").href = data.links.setup_rescue;
+  byId("help-link").href = data.links.live_setup;
+  for (const n of [3, 4]) byId(`help${n}-link`).href = data.links.live_setup;
   byId("guide-link").href = data.links.guide;
   byId("builder-link").href = data.links.config_builder;
   byId("discussion-link").href = data.links.discussions;
@@ -261,6 +262,10 @@ async function setup() {
     } else if (mine && phase === "stopped") setStep(4, "todo", copy.phases.stopped);
     else if (failed && !downloadFailed) setStep(4, "attention", errorText());
     else if (profile) setStep(4, "todo", idle);
+
+    // Personal help is offered only where something failed, not while a job is paused or busy.
+    show("help3", downloadFailed);
+    show("help4", failed && !downloadFailed);
 
     ram.disabled = waiting;
     goal.disabled = waiting || windows;

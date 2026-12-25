@@ -104,9 +104,10 @@ does not change this setup boundary.
 - **Windows:** use [Starting on Windows](https://github.com/hogeheer499-commits/strix-halo-guide/blob/main/WINDOWS_START.md). It has its own community and runtime evidence; Linux boot values and results do not qualify Windows.
 
 If boot, GPU placement or browser chat fails, start with the free
-[troubleshooting checks](troubleshooting.md). Still stuck? [Setup Rescue](https://strixhaloguide.com/services/#setup-rescue)
-is paid personal help for a 128GB system on Ubuntu 24.04; other configurations
-get a bounded diagnosis only, after an intake.
+[troubleshooting checks](troubleshooting.md). Still stuck? [Live Setup](https://strixhaloguide.com/services/?from=fixes#live-setup)
+is paid personal help for a 128GB system on Ubuntu 24.04: we start at the step
+that failed and debug it with you, on your own PC. Other configurations get a
+bounded diagnosis only, after an intake.
 
 ## Short Answer
 

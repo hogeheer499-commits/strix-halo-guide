@@ -122,3 +122,5 @@ footer { border-top: 1px solid var(--line); margin-top: 2rem; padding-top: 0.5re
 @media (prefers-reduced-motion: no-preference) {
   .step { transition: border-color 0.2s; }
 }
+
+.step-help { margin: 0.75rem 0 0; padding-left: 0.75rem; border-left: 3px solid currentColor; }

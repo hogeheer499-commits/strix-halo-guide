@@ -109,6 +109,23 @@ const press = async (page, id) => { await page[id].events.click(); };
   assert.equal(page["step4-item"].hidden, true);
   assert.equal(page["step5-item"].hidden, true);
 
+  // Personal help appears only in the step that failed, and the link says where the visitor came from.
+  const offered = (target) => [1, 3, 4].filter((n) => target[`help${n}`]?.hidden === false);
+  assert.match(data.links.live_setup, /^https:\/\/strixhaloguide\.com\/services\/\?from=launcher#live-setup$/);
+  for (const n of [3, 4]) assert.equal(page[`help${n}-link`].href, data.links.live_setup);
+  assert.deepEqual(offered(page), []);
+  assert.deepEqual(offered(await setup({ ...machine, gpu: null })), []);
+  for (const [phase, code, expected] of [["error", "part-hash", [3]], ["error", "runtime", [4]], ["paused", undefined, []], ["downloading", undefined, []], ["error", "connection", []]]) {
+    const failing = { state: {} };
+    const target = await setup(machine, failing);
+    target.ram.value = "128";
+    target.goal.value = "documents";
+    target.ram.events.change();
+    failing.state = { phase, code, profile: data.recipes.find((item) => item.goal === "documents").id };
+    await target.poll();
+    assert.deepEqual(offered(target), expected, `${phase} ${code}`);
+  }
+
   // Ollama: the terminal commands stay folded and a downloadable alternative is available.
   page.ram.value = "128";
   page.goal.value = "chat";

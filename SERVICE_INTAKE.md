@@ -1,7 +1,8 @@
 # Service Intake
 
 Use this intake for a paid setup session, reproduction sprint, OEM buyer-path
-pilot, or custom local-AI proof of concept.
+pilot, or custom local-AI proof of concept. For Setup Review and Live Setup you
+can skip it: your PC, your goal and the step where you are now are enough.
 
 Send it privately to `info@strixhaloguide.com`. Do not put credentials, private
 model weights, personal information, or confidential logs in a public GitHub
@@ -17,7 +18,7 @@ issue.
 
 ## Requested Scope
 
-- Service: setup rescue / reproduction sprint / OEM pilot / custom
+- Service: setup review / live setup / team setup / reproduction sprint / OEM pilot / custom
 - Desired outcome:
 - Why this matters:
 - Desired deadline:
@@ -63,6 +64,6 @@ issue.
 ## Safety
 
 Do not send passwords, recovery keys, API tokens, SSH private keys, payment
-details, or unredacted personal data. A backup and access plan must be agreed
-before work begins.
+details, or unredacted personal data. Before a remote session you make your own
+backup and check that it works. We agree on the screen-sharing program first.
 

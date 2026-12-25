@@ -107,7 +107,7 @@ to a setting that boots and stop here. Do not try to make a different memory
 size fit the 128GB values; see the [BIOS reference](README.md#phase-1-bios-configuration).
 
 <!-- PAID_HELP_STEP: bios -->
-Stuck? Get free error help in [Discussions](https://github.com/hogeheer499-commits/strix-halo-guide/discussions) or [paid setup help on strixhaloguide.com](https://strixhaloguide.com/services/#setup-rescue).
+Stuck? Get free error help in [Discussions](https://github.com/hogeheer499-commits/strix-halo-guide/discussions), or work through this step with us in a paid [Live Setup](https://strixhaloguide.com/services/?from=fixes#live-setup) session.
 
 ### Step 2: Get And Review The Guide
 
@@ -163,7 +163,7 @@ in [If A Step Fails](#if-a-step-fails). Changes made before the error are still
 in place, so do not simply run the script again and again.
 
 <!-- PAID_HELP_STEP: setup -->
-Stuck? Get free error help in [Discussions](https://github.com/hogeheer499-commits/strix-halo-guide/discussions) or [paid setup help on strixhaloguide.com](https://strixhaloguide.com/services/#setup-rescue).
+Stuck? Get free error help in [Discussions](https://github.com/hogeheer499-commits/strix-halo-guide/discussions), or work through this step with us in a paid [Live Setup](https://strixhaloguide.com/services/?from=fixes#live-setup) session.
 
 ### Step 4: Activate And Check The Boot Settings
 
@@ -192,7 +192,7 @@ Ubuntu no longer boots, use the recovery path you prepared. The
 [manual undo table](README.md#undo-the-setup-script) is still untested on hardware.
 
 <!-- PAID_HELP_STEP: reboot -->
-Stuck? Get free error help in [Discussions](https://github.com/hogeheer499-commits/strix-halo-guide/discussions) or [paid setup help on strixhaloguide.com](https://strixhaloguide.com/services/#setup-rescue).
+Stuck? Get free error help in [Discussions](https://github.com/hogeheer499-commits/strix-halo-guide/discussions), or work through this step with us in a paid [Live Setup](https://strixhaloguide.com/services/?from=fixes#live-setup) session.
 
 ### Step 5: Get Your First Answer And Check A Known Task
 
@@ -243,7 +243,7 @@ service log with `journalctl -u ollama -n 50`. If you ask for help, share only
 the lines that show the error, with anything private removed.
 
 <!-- PAID_HELP_STEP: first-answer -->
-Stuck? Get free error help in [Discussions](https://github.com/hogeheer499-commits/strix-halo-guide/discussions) or [paid setup help on strixhaloguide.com](https://strixhaloguide.com/services/#setup-rescue).
+Stuck? Get free error help in [Discussions](https://github.com/hogeheer499-commits/strix-halo-guide/discussions), or work through this step with us in a paid [Live Setup](https://strixhaloguide.com/services/?from=fixes#live-setup) session.
 
 ### Step 6: Confirm GPU Use
 
@@ -270,7 +270,7 @@ is fast. A report can be complete and still show CPU or mixed allocation, so it
 does not replace this check or the known-answer check.
 
 <!-- PAID_HELP_STEP: gpu -->
-Stuck? Get free error help in [Discussions](https://github.com/hogeheer499-commits/strix-halo-guide/discussions) or [paid setup help on strixhaloguide.com](https://strixhaloguide.com/services/#setup-rescue).
+Stuck? Get free error help in [Discussions](https://github.com/hogeheer499-commits/strix-halo-guide/discussions), or work through this step with us in a paid [Live Setup](https://strixhaloguide.com/services/?from=fixes#live-setup) session.
 
 ### Step 7: Check Speed, Then Start Using It
 
@@ -333,15 +333,15 @@ changed, use the [manual undo table](README.md#undo-the-setup-script), which is
 **untested on hardware**.
 
 <!-- PAID_HELP_STEP: failure-table -->
-**Personal help, paid.** If Discussions does not get you unstuck, the maintainer
-offers [paid setup help](https://strixhaloguide.com/services/#setup-rescue) on
-strixhaloguide.com. Send the same information you would post in Discussions:
-the step where you stopped, your hardware and memory, the versions involved and
-the redacted error. A session covers one 128GB-class machine on Ubuntu 24.04
-and one goal, remotely, for up to 90 minutes. It ends in either a working path
-or a clearly described blocker, with a short written follow-up. Other
-configurations get a bounded diagnosis only, after an intake. It is a paid
-service; the scope and conditions are on that page.
+**Personal help, paid.** If Discussions does not get you unstuck, a
+[Live Setup](https://strixhaloguide.com/services/?from=fixes#live-setup) session
+picks up at the step where you stopped. You start the connection, we do the
+setup on your own PC, and you see every command before it runs. It ends with
+your goal working or with the exact blocker and the next steps in writing. It
+covers one goal on one 128GB-class machine with Ubuntu 24.04, for up to 90
+minutes; other configurations get a bounded diagnosis only, after an intake.
+Asking is free: send the same details as above, and you get the scope and the
+fixed price in writing before you pay.
 
 ## Your Result: Save And Share
 
@@ -494,7 +494,7 @@ get past a problem, and do not attach the volume of a working installation as
 an experiment.
 
 <!-- PAID_HELP_STEP: browser-ui -->
-Stuck? Get free error help in [Discussions](https://github.com/hogeheer499-commits/strix-halo-guide/discussions) or [paid setup help on strixhaloguide.com](https://strixhaloguide.com/services/#setup-rescue).
+Stuck? Get free error help in [Discussions](https://github.com/hogeheer499-commits/strix-halo-guide/discussions), or work through this step with us in a paid [Live Setup](https://strixhaloguide.com/services/?from=fixes#live-setup) session.
 
 <details>
 <summary>Why this exact image and these settings</summary>
@@ -550,7 +550,7 @@ working for the recorded paths only when the tunnel works and the direct
 connections fail. Record which devices, paths and ports you tested and when.
 
 <!-- PAID_HELP_STEP: remote-use -->
-Stuck? Get free error help in [Discussions](https://github.com/hogeheer499-commits/strix-halo-guide/discussions) or [paid setup help on strixhaloguide.com](https://strixhaloguide.com/services/#setup-rescue).
+Stuck? Get free error help in [Discussions](https://github.com/hogeheer499-commits/strix-halo-guide/discussions), or work through this step with us in a paid [Live Setup](https://strixhaloguide.com/services/?from=fixes#live-setup) session.
 
 ## 4. Acceptance: When Is The Installation Working?
 

@@ -234,16 +234,30 @@ class RecipeDataTests(unittest.TestCase):
         self.assertEqual(qwen38[1],
                          f"Newer model: Qwen4-35B-A3B on Strix Halo, with tested settings and a PC picker. {site}")
         self.assertEqual(PAGE.split("\n\n")[1],
-                         f"[Choose your PC and get setup steps]({site}#config-builder), or "
-                         f"[see the tested settings and benchmark charts]({site}).")
+                         f"[Choose your PC and get setup steps]({site}?from=qwen4#config-builder), or "
+                         f"[see the tested settings and benchmark charts]({site}?from=qwen4).")
         readme = (ROOT / "README.md").read_text()
         start = readme.split("\n## Run Qwen4 on your Strix Halo\n", 1)[1].split("\n| ", 1)[0]
         paragraphs = start.strip().split("\n\n")
         settings = paragraphs.index(
-            f"**All tested settings and charts:** [Qwen4 on Strix Halo]({site}) · [technical guide](QWEN4_STRIX_HALO.md)"
+            f"**All tested settings and charts:** [Qwen4 on Strix Halo]({site}?from=readme) · [technical guide](QWEN4_STRIX_HALO.md)"
         )
         self.assertTrue(paragraphs[settings - 1].startswith("**Other RAM size or Windows?**"))
-        self.assertTrue(paragraphs[settings + 1].startswith("**Stuck, or want it set up for your team?**"))
+        command = next(n for n, text in enumerate(paragraphs) if text.startswith("```bash"))
+        self.assertTrue(paragraphs[command + 1].startswith("**Rather do it together?** [Live Setup]("))
+
+    def test_paid_help_links_name_live_setup_and_their_source(self):
+        services = "https://strixhaloguide.com/services/"
+        sources = {"README.md": ("readme", "fixes"), "QWEN4_STRIX_HALO.md": ("qwen4", "fixes"), "LOCAL_CHAT_START.md": ("fixes",),
+                   "docs/troubleshooting.md": ("fixes",), "docs/amd-strix-halo-setup.md": ("fixes",)}
+        for name, allowed in sources.items():
+            text = (ROOT / name).read_text()
+            self.assertNotIn("Setup Rescue", text)
+            links = re.findall(re.escape(services) + r"[^)\s]*", text)
+            self.assertTrue(links, name)
+            for link in links:
+                self.assertRegex(link, r"\?from=(" + "|".join(allowed) + r")#(live-setup|team)$")
+        self.assertIn('<a id="setup-rescue"></a>', (ROOT / "SERVICES.md").read_text())
 
     def test_ollama_chat_command_matches_the_guide(self):
         chat = RECIPES[0]["chat_command"]
