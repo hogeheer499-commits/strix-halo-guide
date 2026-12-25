@@ -1,6 +1,6 @@
 # Qwen4 on Strix Halo | Cross-checks for Fail-Safe
 
-20 December 2026, updated 24 December 2026
+20 December 2026, updated 25 December 2026
 
 Thank you, Fail-Safe. Your decision to revisit long prompts changed what we measured on the Beelink. We could reproduce the direction of the slowdown on CROWN, while MASTERCLASS was close to even. Below are the numbers behind that distinction. Your Corsair measurements are labelled separately throughout.
 
@@ -87,9 +87,19 @@ On December 24, Fail-Safe compared Qwen4-35B-A3B with Mistral's NemoChonk-Nano-9
 | Average time per math or coding task, seconds | 1.24 | 2.84 | 2.28 |
 | Lowest memory still available, GiB | 58.7 | 41.7 | 61.1 |
 
-- **Already using Qwen4:** these small checks give no clear quality reason to switch. The scores differ by one task at most, and Qwen4 gave its first text sooner and finished the math and coding tasks sooner. A harder test could still separate the models.
+- **Already using Qwen4:** on these small checks the scores differ by one task at most, and Qwen4 gave its first text sooner and finished the math and coding tasks sooner. Fail-Safe's code audit below came out differently, so for reviewing large code changes the larger model may be worth a try.
 - **Trying NemoChonk Nano:** Crucible wrote faster than Gufo here, but the weights differed. On Gufo the prose prompt used all 512 tokens on reasoning and never reached an answer, so the 62.4 in the table describes reasoning text. In a separate speed test, 13 of 18 Gufo replies had no answer either.
 - **Reasoning costs time:** Qwen4 ran with thinking off. NemoChonk Nano ran with reasoning set to `low`. On six tasks, `high` took 55% longer than `low` on Gufo and 43% longer on Crucible, and both settings passed all six.
+
+**A harder test: auditing a real code change.** Because both models were near the top on the small checks, Fail-Safe [gave each the same job](https://github.com/hogeheer499-commits/strix-halo-guide/issues/42#issuecomment-8048735578): audit a 35-file merge in a public React and TypeScript project for bugs, through a coding agent, with the same prompt. Fail-Safe then checked every reported regression by hand against the code before and after the merge.
+
+| One run each, Fail-Safe | Qwen4, Gufo 0.44.0 | NemoChonk Nano, Crucible 0.57.0 |
+| --- | ---: | ---: |
+| Confirmed regressions found | 1 of 4 | 4 of 4 |
+| Runnable tests written to check its findings | 0 | 5 |
+| Time taken | 28 min 32 s | 46 min 16 s |
+
+This is one run per model on one code change, and Fail-Safe did the checking. The two setups also differed in engine, weights and context size (131K for Qwen4, 256K for NemoChonk Nano), so the result cannot be credited to the model alone. The four regressions are the ones that were found and confirmed, so there may be others that neither model caught. We have not repeated it.
 
 ## Six lookups from Fail-Safe
 
