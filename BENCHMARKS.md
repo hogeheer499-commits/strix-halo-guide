@@ -109,7 +109,9 @@ Historical benchmark runs below were measured on 2026-03-20, 2026-03-21, and 202
 
 ## 2026-07-16 Current Runtime And Model Sentinel
 
-These rows answer three practical questions: whether the multi-user Vulkan cliff still exists, whether the current Ollama version is slower, and which recent local-AI model routes are genuinely runnable on one 128 GB Strix Halo system. Direct, server/speculative, text-only, and multimodal results remain separate.
+**December 25 update.** [Eight vs nine](MOE_CONCURRENCY.md) on Qwen3-Coder 30B: aggregate writing speed fell 37% on b12321 in November. On December 25 we reproduced the drop on b12321 and saw no drop on b13682. One PC, Vulkan, benchmark batches.
+
+The historical rows below address three questions from July: whether the multi-user Vulkan cliff still exists, whether the current Ollama version is slower, and which recent local-AI model routes are genuinely runnable on one 128 GB Strix Halo system. Direct, server/speculative, text-only, and multimodal results remain separate.
 
 | Route | Result | Practical read |
 | --- | ---: | --- |

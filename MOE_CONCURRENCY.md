@@ -1,25 +1,35 @@
 # AMD MoE Concurrency: Density-Gate Evidence
 
-Status: controlled b9979 optimization evidence on 2026-07-13 plus official regression sentinels on b10034 (2026-07-16) and b12321 (2026-11-12, 30B model only); the Vulkan changes remain experimental and opt-in.
+**The drop we saw at nine parallel sequences was absent in the newer build we tested.** Here is what changed on one 128 GB Beelink GTR9 Pro with a Radeon 8060S.
 
-This page answers a practical server question:
+## What happens at nine?
 
-> Why can aggregate decode throughput fall when a ninth concurrent MoE sequence is added on Strix Halo, and which backend or dispatch policy should a buyer use?
+Imagine a PC writing eight replies at once. If it shares the same writing capacity across nine replies, each might slow down a little. What surprised us was that the PC wrote much less **in total**. A single-request test would miss that change.
 
-The short answer is that this is a fixable Vulkan dispatch problem, not a Strix Halo memory-capacity limit. Official `llama.cpp` b9979 uses fixed eight-column thresholds, and the drop was still present on official b12321 in November 2026. An AMD/RADV density gate removes most of the 8-to-9 cliff on both tested MoE shapes without changing concurrency 1-8. A separate dense threshold of 16 helps most at concurrency 9-12, but regresses the 30B and 80B rows at concurrency 16 versus the density gate alone, so it is not a universal default.
+We used `llama-batched-bench` on Vulkan with Qwen3-Coder 30B-A3B `UD-Q4_K_XL`. The tool generates 128 tokens per sequence after processing 512 input tokens per sequence. We compared separate batches of eight and nine. No user joined a running chat. These rates count writing only, across all sequences combined.
 
-Do not compare these aggregate server numbers with direct single-stream `llama-bench` headlines. At concurrency 9, nine sequences contribute to the reported aggregate decode rate.
+| Test date and build | 8 at once | 9 at once | Change in total writing rate |
+| --- | ---: | ---: | ---: |
+| Nov 12, 2026 · b12321 | 256.30 tok/s | 162.06 tok/s | −36.77% |
+| Dec 25, 2026 · b12321 | 254.62 tok/s | 150.62 tok/s | −40.84% |
+| Dec 25, 2026 · b13682 | 246.95 tok/s | 259.18 tok/s | +4.95% |
 
-## Latest Official Runtime Sentinel
+November used eight repeats. In December we started each build three times and ran 8, 9, 8, 9 after each start. The table compares means across all six pairs per build. With b12321 the loss was 40.3% to 41.2% in every pair. With b13682 the first comparison after each start gained 8.8% to 9.1%, the second just 0.4% to 2.0%. The first eight-stream run was slower each time. **We would not budget for a 5% gain.**
+
+We changed builds, so this test cannot credit a particular commit. It also cannot tell us whether the same change applies to the 80B model, Qwen4, a chat service or a different graphics backend. Check your own build at the number of simultaneous requests you expect.
+
+[December data and calculation script](data/raw/2026-12-25/strix-retests/README.md) · [November data](data/raw/2026-11-12/llamacpp-b12321-vulkan-sentinel/) · [Run the test](#run-the-8-versus-9-test-yourself)
+
+## November 2026 comparison
 
 Official `llama.cpp` b12321 was retested on 2026-11-12 with the same Qwen3-Coder 30B-A3B artifact, Q4_0 KV, pp512/tg128 per sequence, and concurrency 8/9 shape. b12321 includes upstream [PR #29182](https://github.com/ggml-org/llama.cpp/pull/29182) ("vulkan: MOE aware mul_mat_id tile selection"), merged on 2026-09-29. The official b10034 build from July ran in the same session as a control.
 
 | Build | Repeats | np8 | np9 | Change |
 | --- | ---: | ---: | ---: | ---: |
 | b10034, same-day control | 3 | 238.31 t/s | 143.97 t/s | **-39.59%** |
-| b12321, current official | 8 | 256.30 t/s | 162.06 t/s | **-36.77%** |
+| b12321, November release | 8 | 256.30 t/s | 162.06 t/s | **-36.77%** |
 
-The current official Vulkan release therefore does not remove the 8-to-9 cliff on this model. Both rates are higher than on the control (np8 +7.6%, np9 +12.6%), but the drop is about as deep. The b12321 np8 repeats ranged from 229.46 to 264.28 t/s, with the first run lowest; np9 stayed within 159.25-162.60 t/s. The Qwen3-Next 80B-A3B artifact was no longer on the test system and was not re-measured, and the density-gate patch was not rebuilt against b12321.
+The November Vulkan build retained the 8-to-9 cliff on this model. Both rates are higher than on the control (np8 +7.6%, np9 +12.6%), but the drop is about as deep. The b12321 np8 repeats ranged from 229.46 to 264.28 t/s, with the first run lowest; np9 stayed within 159.25-162.60 t/s. The Qwen3-Next 80B-A3B artifact was no longer on the test system and was not re-measured, and the density-gate patch was not rebuilt against b12321.
 
 Raw evidence: [`data/raw/2026-11-12/llamacpp-b12321-vulkan-sentinel/`](data/raw/2026-11-12/llamacpp-b12321-vulkan-sentinel/).
 
@@ -124,6 +134,8 @@ Charts:
 - [`charts/moe_density_gate_80b.svg`](charts/moe_density_gate_80b.svg)
 
 ## Practical Decision Table
+
+These choices describe the earlier b9979 experiments. For Qwen3-Coder at eight or nine streams, try the stock build first and check the [December retest](#what-happens-at-nine) before considering a patch.
 
 | Workload | Start with | Reason |
 | --- | --- | --- |

@@ -196,7 +196,7 @@
       "command": "cat <<'EOF' > Modelfile.qwen4-tuned\nFROM qwen4:35b-a3b\nPARAMETER num_ctx 4096\nPARAMETER draft_num_predict 2\nEOF\nollama create qwen4-tuned -f Modelfile.qwen4-tuned",
       "chat_command": "ollama run qwen4-tuned",
       "command_source": "QWEN4_STRIX_HALO.md#recommended-strix-halo-recipes",
-      "result_text": "Use the tuned Ollama model for everyday chat and code. Use one draft token if you write mostly long prose.",
+      "result_text": "The speeds are from December 6 on Ollama 0.40.21. The two-reply code average was lower in our December 25 container retest. Use one draft token if you write mostly long prose.",
       "preparation": [
         {
           "text": "Use local Ollama with Vulkan and cloud features disabled. Check the version of the running server first. Continue to the pull command when this check succeeds.",

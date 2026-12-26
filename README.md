@@ -24,7 +24,9 @@ python3 scripts/qwen4_wizard.py --folder ~/qwen4-setup
 
 Open the address printed in the terminal. The helper checks your PC and guides you through downloading and starting Qwen4.
 
-**Already use Ollama?** [Use the 3-line recipe](QWEN4_STRIX_HALO.md#recommended-strix-halo-recipes). It reached **92.2 tok/s** on our code test, versus 70.8 tok/s with the default settings.
+**Already use Ollama?** [Try the 3-line recipe](QWEN4_STRIX_HALO.md#recommended-strix-halo-recipes). The **92.2 tok/s** below came from two short code replies on December 6. [Our container retest](QWEN4_FIVE_SETUPS.md#why-ollama-gave-us-791-and-922) did not reproduce that average.
+
+**Working with long documents?** [We tried five Qwen4 setups on one 128 GB PC](QWEN4_FIVE_SETUPS.md). On a fresh 32K document, Crucible and Gufo started answering in 9 to 10 seconds. Two llama.cpp builds and Ollama took 30 to 33. The setups used different model files, and the order changed on a follow-up.
 
 **Want to keep the GPU free?** [Qwen4 also runs on the NPU](QWEN4_STRIX_HALO.md#qwen4-on-the-npu-december-10): 73.7 tok/s in a four-turn chat with MTP and 160.0 tok/s on a Python code edit on our Beelink, with the Radeon idle. We used IOMMU, updated the NPU firmware, built the runtime at commit `c7a6d9b` and kept the maker's 16-thread settings for speed (December 10).
 
@@ -49,7 +51,7 @@ Open the address printed in the terminal. The helper checks your PC and guides y
 >
 > We ran 55 tests on one 128 GB Beelink. Three results worth your time:
 >
-> - **Ollama's default holds Qwen4 back.** Out of the box, its draft-ahead speed-up made normal writing *slower* than switching it off (50.0 vs 63.6 t/s). A 3-line settings file fixes it: **92.2 t/s** on code (vs 70.8 default), **80.9** on short answers (vs 56.1), **64.8** on prose.
+> - **Ollama 0.40.21 on December 6.** A three-line settings file reached **92.2 t/s** on code (vs 70.8 default), **80.9** on short answers (vs 56.1) and **64.8** on prose (vs 50.0). [How the newer version behaved](QWEN4_FIVE_SETUPS.md#why-ollama-gave-us-791-and-922).
 > - On one 128K document the first lookup found the code after 151.9 seconds. The follow-up missed the second code. Skip the memory-saving `q8_0` cache option: in 1 of 3 runs at 64K it replied with nothing but `////`.
 > - **It can fix code on its own.** With the larger `Q8_0` file and thinking on, Qwen4 read the files, made the edits and ran the tests: **4/4** passing in **22.6 s**. It also solved our Python repair **3/3** (**45.45 s** median).
 >
@@ -371,7 +373,7 @@ Project website: <https://strixhaloguide.com/>. This GitHub repository remains t
 |------|---------|
 | [`REPRODUCIBILITY.md`](REPRODUCIBILITY.md) | Exact machine, BIOS/software state, commands, raw data paths, and chart generation. |
 | [`SERVER_SHOOTOUT.md`](SERVER_SHOOTOUT.md) | Practical local-AI-server comparison: Ollama, `llama-server`, Lemonade ROCm, and vLLM candidates. |
-| [`ENGINES.md`](ENGINES.md) | Inference engines for Strix Halo (Gufo, Halogen, forks, Lemonade, LM Studio, Ollama, `llama.cpp`): licence, claim class of each headline, what this guide verified (only its own `llama.cpp` and Ollama routes), questions to ask before running a community engine, and Ollama compared with other servers. |
+| [`ENGINES.md`](ENGINES.md) | Inference engines for Strix Halo (Gufo, Halogen, forks, Lemonade, LM Studio, Ollama, `llama.cpp`): licence, claim class of each headline, our [five Qwen4 setups](QWEN4_FIVE_SETUPS.md), questions to ask before running a community engine, and Ollama compared with other servers. |
 | [`WINDOWS_START.md`](WINDOWS_START.md) | Starting on Windows: Variable Graphics Memory and the open large-model loading reports, AMD's official Windows routes, LM Studio versions and open issues, display-off throttling. Community and vendor sources, not measured by this guide. |
 | [`LAPTOPS_AND_HOMELAB.md`](LAPTOPS_AND_HOMELAB.md) | Laptops and tablets, Proxmox/LXC and VMs, clusters (RPC, Ray), one 192GB box against two 128GB boxes, extra GPUs and the NAS form. Community sources, not measured by this guide. |
 | [`BACKEND_CROSSOVER.md`](BACKEND_CROSSOVER.md) | HIP versus Vulkan workload split: prompt processing versus token generation. |
@@ -1015,7 +1017,7 @@ ROCm 7.x/10.0; do not use it as current build guidance.
 |---|---|---|
 | Easiest working chat/API path | Ollama + Vulkan/RADV (system service) | Measured 60-73 t/s class on Qwen3.6, survives restarts, vision works. |
 | Fastest short-context generation | Direct llama.cpp / llama-server + Vulkan/RADV | ~100 t/s class on Qwen3-Coder 30B on official release binaries. |
-| More than 8 concurrent users on MoE | Compare stock Vulkan, opt-in density Vulkan, and Lemonade ROCm on your exact model | The Vulkan 8-to-9 concurrency cliff is reproduced in [`MOE_CONCURRENCY.md`](MOE_CONCURRENCY.md). |
+| More than 8 concurrent users on MoE | Check your build at the expected load | [Qwen3-Coder on Vulkan](MOE_CONCURRENCY.md) lost 41% of total writing speed going from eight to nine on b12321 in December. The drop disappeared on b13682. |
 | Long context or a specific workload | The matching measured route in [`BEST_KNOWN_PROFILES.md`](BEST_KNOWN_PROFILES.md) | Per-workload routes with caveats instead of stale one-line advice. |
 
 Note: an earlier version of this diagram recommended the rocWMMA-tuned ROCm branch for long context. That route measured a 73% regression on ROCm 7.2 and failed to load current Qwen3.6 GGUFs here — see [Things That DON'T Work](#things-that-dont-work-dont-waste-your-time) before copying it.
@@ -2745,7 +2747,7 @@ free, and paid work does not buy positive conclusions.
 - **Current agent/server route:** Step 3.7 Flash 198B-A11B ROCmFPX Q3 plus its Q8 MTP draft measured **34.50 t/s at 4K** and **33.83 t/s at 16K**, passed a native tool call, and allocated 256K context on one 128GB Beelink.
 - **ROCm 7.14 workaround reproduced:** in the pinned official ROCm 7.14 / PyTorch 2.11 / vLLM image, enabling hipBLASLt improved Qwen3-0.6B FP16 aggregate throughput by **40.50% / 38.96% / 41.54%** at concurrency 8/9/16. Concurrency 1 was unchanged and 4 was slightly slower, so this is a batch-8+ server profile rather than a universal tuning rule.
 - **HIP integrated-host-buffer allocation reproduced (historical scope):** official `llama.cpp` b10046 detected the full Strix Halo UMA pool and allocated `ROCm_Host` model/output/compute buffers without a gfx-version override. The 2026-08-25 recheck limits this to small-model allocation/setup evidence because later upstream long-context/multimodal correctness reports were outside this smoke's coverage.
-- **Current runtime checks:** official b10034 still showed the Vulkan MoE 8-to-9 sequence cliff on two model shapes; a same-cache Ollama 0.31.1/0.31.2/0.32.0 comparison found no material version regression; current Nemotron Omni, Cascade, AgentWorld, Audex, and CHADROCK routes were also rechecked with scoped evidence.
+- **July runtime checks:** b10034 showed a drop on two model shapes ([December update for Qwen3-Coder](MOE_CONCURRENCY.md)). A same-cache Ollama 0.31.1/0.31.2/0.32.0 comparison found no material version regression; current Nemotron Omni, Cascade, AgentWorld, Audex, and CHADROCK routes were also rechecked with scoped evidence.
 
 ### 2026-07-06 -- b9888 Vulkan Sentinel And DeepSeek V4 Flash Route Triage
 

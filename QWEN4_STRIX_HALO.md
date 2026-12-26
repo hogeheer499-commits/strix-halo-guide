@@ -4,6 +4,8 @@
 
 **Qwen4 runs well on a 128 GB Strix Halo, but the default settings leave speed behind and one memory-saving option breaks it.** We ran 55 tests on a Beelink GTR9 Pro (Radeon 8060S, Dec 6, 2026) to find out which settings are worth changing.
 
+**December 24–25 update.** [Compare five Qwen4 setups](QWEN4_FIVE_SETUPS.md), including Gufo and Crucible. The table below describes the original December 6 runs. Neither container in our [Ollama retest](QWEN4_FIVE_SETUPS.md#why-ollama-gave-us-791-and-922) matched the original two-reply code average.
+
 ## Pick your setup in 10 seconds
 
 | You want… | Use this | What we measured |
@@ -517,7 +519,7 @@ Six runs per file (nine for the 32K document), taken in turns. For code and pros
 | Extra: short answer (tok/s) | 62.03 · 60.40–62.35 · 6 | 63.64 · 62.15–64.41 · 6 | 53.6% (270/504) → 58.8% (282/480) | +2.6%, ranges just overlap | 60.5 tok/s |
 
 - Both files ran faster today than the 74.0 tok/s we published on December 6. We have not found out why yet, so compare old and new from today, not today against December 6.
-- Ollama's `qwen4:35b-a3b` still ships the older file. Our Ollama number, 92.2 tok/s, is unchanged.
+- At the time of this check, Ollama’s `qwen4:35b-a3b` shipped the older file. The 92.2 tok/s result belongs to [December 6](QWEN4_FIVE_SETUPS.md#why-ollama-gave-us-791-and-922).
 
 [Get the new file](#try-the-new-mtp-file-with-the-q4-recipe) · [Raw logs](data/raw/2026-12-09/qwen4-mtp-update/)
 

@@ -129,8 +129,8 @@ AMD also published the experimental `rocm-cli` local-AI workflow. A fresh PR #17
 
 | Model / route | Quant | Tool | Result | Read |
 | --- | --- | --- | ---: | --- |
-| Qwen3-Coder 30B-A3B latest-runtime sentinel | `UD-Q4_K_XL`, Q4_0 KV | official b12321 Vulkan, 2026-11-12 | np8 256.30 t/s vs np9 162.06 t/s mean over eight repeats; -36.77%. Same-day b10034 control: 238.31 vs 143.97 t/s over three repeats; -39.59% | The multi-user cliff persists on the latest measured official Vulkan runtime, after upstream PR #29182. July b10034 result: 232.69 vs 145.79 t/s; -37.34%. The b9979 density-gate campaign remains the source for the experimental recovery comparison. |
-| Qwen3-Next 80B-A3B latest-runtime sentinel | `UD-Q4_K_XL`, Q4_0 KV | official b10034 Vulkan | np8 144.61 t/s vs np9 98.78 t/s mean over three repeats; -31.69% | Confirms persistence on a second expert topology. This is regression evidence, not a positive speed headline. |
+| Qwen3-Coder 30B-A3B, 8 vs 9 | `UD-Q4_K_XL`, Q4_0 KV | Vulkan, Dec 25, 2026 | b12321: 254.62 to 150.62 tok/s. b13682: 246.95 to 259.18 tok/s. Six pairs per build. | The November drop returned on b12321 and was absent on b13682. [Order effects, earlier results and raw data](MOE_CONCURRENCY.md) |
+| Qwen3-Next 80B-A3B July 2026 check | `UD-Q4_K_XL`, Q4_0 KV | official b10034 Vulkan | np8 144.61 t/s vs np9 98.78 t/s mean over three repeats; -31.69% | Confirms persistence on a second expert topology. This is regression evidence, not a positive speed headline. |
 | Nemotron 3 Nano Omni 30B-A3B Reasoning | `MXFP4_MOE` | official b10034 Vulkan | 1286.15 pp512 / 64.26 tg128 | The exact b9747 artifact improved about 13.6% in generation versus its 56.56 t/s control. Do not generalize this to every FP4 model. |
 | Qwen3.6 35B-A3B | `Q4_K_M` Ollama model | controlled Ollama 0.31.1 / 0.31.2 / 0.32.0 local binaries | warm means 72.55 / 73.19 / 73.20 t/s | Same cache, environment, prompt, port shape, and nine warm requests. No version-wide 0.31.2 regression appears under controlled conditions. Ollama 0.32.0 also passed full iGPU offload, vision, and process restart checks. |
 | Qwen3.6 35B-A3B plus Qwen2.5-VL 7B | existing Ollama cache | isolated Ollama 0.32.3 Vulkan/RADV | 73.13 t/s versus 73.20 on 0.31.2; exact text outputs; vision and process restart passed | Clean isolated upgrade candidate. The installed 0.31.2 service remains the default until a normal package upgrade and full reboot pass. |
@@ -395,7 +395,7 @@ These are prioritized for buyer/vendor guide value, not social-media hooks:
 | 8 | Laguna S 2.1 official Q4_K_M on a current official Vulkan/RADV build | The 118B-total / ~8B-active coding MoE has a 96.03GB official GGUF and merged base-architecture support. Direct, server, tool-call, and 4K/16K checks would show whether it is genuinely practical on one box. |
 | 9 | Microsoft Fara 1.5 27B screenshot-agent smoke | The MIT-licensed screenshot-only browser agent and a fitting community GGUF can add a controlled perception/tool-call/safety route rather than another chat benchmark. |
 | 10 | Practical 27B/35B ROCm 7.14 vLLM follow-up | The small FP16 A/B reproduced AMD's hipBLASLt batch-8+ workaround. A larger supported model is needed before this becomes normal buyer/server guidance. |
-| 11 | Second-system reproduction of the b10034 MoE np8-to-np9 cliff | Independent Beelink/GMKtec/Corsair reproduction would turn the two-shape first-party result into stronger vendor and upstream engineering evidence. |
+| 11 | Second-system check of the 8-to-9 drop on b10034 and the December b12321 vs b13682 comparison | Independent Beelink/GMKtec/Corsair reproduction would turn the two-shape first-party result into stronger vendor and upstream engineering evidence. |
 
 ## Watch List
 
