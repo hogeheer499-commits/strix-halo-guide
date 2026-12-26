@@ -29,6 +29,8 @@ For one 128 GB Strix Halo PC on Ubuntu 24.04. Other memory sizes or Windows: dia
 
 €277 including VAT (€228.93 without) for the first three customers, then €361.79 including VAT (€299 without).
 
+Live Setup includes everything in [Setup Review](#setup-review).
+
 You pick one goal, such as Qwen4 answering on the GPU or a browser chat that works. You start the connection and we do the setup on your own PC, in one remote session of up to 90 minutes. You see every command before it runs.
 
 - **What you have at the end:** your goal works, or you have the exact blocker and the next steps in writing. Either way you get a short written follow-up with the commands, the settings we changed and how to undo them. Free extra: you may ask one follow-up question by email within 14 days.
@@ -46,7 +48,7 @@ Not included: reinstalling an operating system, repairing hardware, recovering d
 
 €1,089 including VAT (€900 without). For business customers only.
 
-We set up one 128 GB Strix Halo PC with Ubuntu 24.04 in your office as a private chat for your team.
+We set up one 128 GB Strix Halo PC with Ubuntu 24.04 in your office as a private chat for your team. We agree on the model before you pay. We have yet to verify Qwen4 with five people using the chat at once.
 
 - **What you get:** the chat for up to five people, a check after a restart and a written handover.
 - **What you don't have to work out alone:** which model and chat client fit, how your people log in, and who can reach the PC on your network. We agree on these in writing before you pay, with the checks that must pass and what happens if one fails. [The list is below](#when-an-installation-counts-as-delivered).
@@ -72,7 +74,7 @@ passing a text-only smoke test is not by itself completed delivery.
 
 **Starting price: EUR 950**
 
-For a model publisher, runtime team, developer, reviewer, or vendor that wants
+For a PC maker, model publisher, runtime team, developer, reviewer, or vendor that wants
 an independent Strix Halo reproduction of one clearly scoped claim or route.
 
 A normal sprint includes:
